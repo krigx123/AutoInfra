@@ -1,0 +1,100 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 1081 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE) '
+(DOCUMENT CODE: OEM-NSK-GUIDE-REV4) '
+(SECTION 1: VIBRATION MONITORING AND SIGNAL INTERPRETATION) '
+(Vibration analysis is the primary non-destructive condition monitoring technique for rolling element bearings.) '
+(1.1 Vibration Metrics for Failure Detection:) '
+(- Root Mean Square \(RMS\): Quantifies overall energy level; sensitive to late-stage unbalance and looseness.) '
+(- Kurtosis: Fourth statistical moment; highly sensitive to impulsive shock transients from early-stage spalling.) '
+(Baseline kurtosis for a pristine bearing is approximately 3.0 \(Gaussian\).) '
+(Kurtosis exceeding 3.5 indicates localized outer or inner raceway flaking.) '
+(1.2 Characteristic Defect Frequencies:) '
+(- BPFO \(Ball Pass Frequency Outer Race\): Repetitive shocks as balls traverse outer ring defect.) '
+(- BPFI \(Ball Pass Frequency Inner Race\): Modulated peaks as inner race defects rotate through load zone.) '
+(- BSF \(Ball Spin Frequency\) and FTF \(Fundamental Train Frequency / Cage\).) '
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 901 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(NSK INDUSTRIAL BEARING GUIDE \(PAGE 2\)) '
+(SECTION 2: TEMPERATURE MONITORING AND LUBRICANT SELECTION) '
+(2.1 Temperature Progression:) '
+(Incipient bearing defects typically exhibit acoustic and vibration anomalies weeks before thermal spikes occur.) '
+(A sudden temperature rise in a steady-state machine signifies catastrophic lubrication starvation or cage breakdown.) '
+(2.2 Grease Selection Criteria:) '
+(- Operating temperature below 80 deg C: Lithium-soap mineral grease \(NLGI 2\).) '
+(- Operating temperature 80 to 120 deg C: Polyurea synthetic or lithium-complex grease \(NLGI 2\).) '
+(- Heavy shock loads: Additives containing MoS2 or extreme pressure \(EP\) zinc dialkyldithiophosphate \(ZDDP\).) '
+(2.3 Re-Greasing Safety Guidelines:) '
+(Always clean grease nipples prior to application. Add fresh grease slowly while bearing is rotating at low speed.) '
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 904 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(NSK INDUSTRIAL BEARING GUIDE \(PAGE 3\)) '
+(SECTION 3: STEP-BY-STEP TROUBLESHOOTING AND REPLACEMENT CRITERIA) '
+(3.1 Rapid Troubleshooting Matrix:) '
+(- Symptom: High Kurtosis \(> 4.0\), Normal RMS -> Diagnostic: Early micro-spalling on race; Action: Lubricate & monitor.) '
+(- Symptom: High Kurtosis \(> 5.0\), Elevated RMS \(> 2x baseline\) -> Diagnostic: Advanced spalling; Action: Plan replacement.) '
+(- Symptom: High RMS, Normal Kurtosis -> Diagnostic: Unbalance, misalignment, or shaft looseness.) '
+(- Symptom: Continuous broadband acoustic hiss -> Diagnostic: Lubrication starvation or contaminated grease.) '
+(3.2 Bearing Replacement Protocol:) '
+(When vibration amplitude exceeds ISO Class III boundaries or visible metallic debris is observed in purge grease,) '
+(the bearing must be locked out, tagged out \(LOTO\), and replaced within 48 operating hours.) '
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000001456 00000 n 
+0000001582 00000 n 
+0000002534 00000 n 
+0000002660 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+3615
+%%EOF
