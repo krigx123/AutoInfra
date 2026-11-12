@@ -1,0 +1,38 @@
+[
+  {
+    "target": "BRG-01",
+    "train_ratio": 0.2,
+    "train_obs": 196,
+    "val_obs": 196,
+    "best_epoch": 146,
+    "train_loss": 0.06936018025645843,
+    "val_loss": 0.06704077009971325
+  },
+  {
+    "target": "BRG-01",
+    "train_ratio": 0.25,
+    "train_obs": 246,
+    "val_obs": 196,
+    "best_epoch": 148,
+    "train_loss": 0.07009012275375426,
+    "val_loss": 0.06010516303089949
+  },
+  {
+    "target": "BRG-01",
+    "train_ratio": 0.3,
+    "train_obs": 295,
+    "val_obs": 196,
+    "best_epoch": 143,
+    "train_loss": 0.07015717206032653,
+    "val_loss": 0.06915639799374801
+  },
+  {
+    "target": "BRG-01",
+    "train_ratio": 0.35,
+    "train_obs": 344,
+    "val_obs": 196,
+    "best_epoch": 146,
+    "train_loss": 0.07131332675503059,
+    "val_loss": 0.21871772150580698
+  }
+]

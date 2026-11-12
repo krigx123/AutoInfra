@@ -1,0 +1,6 @@
+model_name,best_epoch,best_val_loss,train_loss_at_best,checkpoint_path,history_path,param_count,approach,train_samples,val_samples
+BRG-01,148,0.07459933740588334,0.0765939272548023,/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-01.pt,/home/ashis/AutoInfra/outputs/models/training_history_BRG-01.json,77,Separate (Bearing-Wise),295,197
+BRG-02,140,0.09022216183634904,0.07482055358980831,/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-02.pt,/home/ashis/AutoInfra/outputs/models/training_history_BRG-02.json,77,Separate (Bearing-Wise),295,197
+BRG-03,13,0.329521133349492,0.16534101492480227,/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-03.pt,/home/ashis/AutoInfra/outputs/models/training_history_BRG-03.json,77,Separate (Bearing-Wise),295,197
+BRG-04,149,0.08613754694278423,0.07500784079495229,/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-04.pt,/home/ashis/AutoInfra/outputs/models/training_history_BRG-04.json,77,Separate (Bearing-Wise),295,197
+SHARED,146,0.06931180957704783,0.06778021823816202,/home/ashis/AutoInfra/outputs/models/autoencoder_SHARED.pt,/home/ashis/AutoInfra/outputs/models/training_history_SHARED.json,77,Shared (Pooled Bearings),1180,788

@@ -1,0 +1,135 @@
+{
+  "generation_time": "2026-11-05T23:03:23.628824",
+  "selected_features": [
+    "rms",
+    "kurtosis",
+    "peak_to_peak"
+  ],
+  "metadata_columns": [
+    "timestamp",
+    "machine_id",
+    "sensor_id",
+    "bearing_id",
+    "channel"
+  ],
+  "split_ratios": {
+    "train": 0.3,
+    "val": 0.2,
+    "test": 0.49999999999999994
+  },
+  "bearings": {
+    "BRG-01": {
+      "total_records": 984,
+      "train_records": 295,
+      "train_time_range": [
+        "2004-02-12T10:32:39",
+        "2004-02-14T11:32:39"
+      ],
+      "val_records": 197,
+      "val_time_range": [
+        "2004-02-14T11:42:39",
+        "2004-02-15T20:22:39"
+      ],
+      "test_records": 492,
+      "test_time_range": [
+        "2004-02-15T20:32:39",
+        "2004-02-19T06:22:39"
+      ],
+      "scaler_center": [
+        0.07728281753869194,
+        0.4252786985695489,
+        0.76
+      ],
+      "scaler_scale": [
+        0.001576483525373068,
+        0.12597858628741365,
+        0.08000000000000007
+      ]
+    },
+    "BRG-02": {
+      "total_records": 984,
+      "train_records": 295,
+      "train_time_range": [
+        "2004-02-12T10:32:39",
+        "2004-02-14T11:32:39"
+      ],
+      "val_records": 197,
+      "val_time_range": [
+        "2004-02-14T11:42:39",
+        "2004-02-15T20:22:39"
+      ],
+      "test_records": 492,
+      "test_time_range": [
+        "2004-02-15T20:32:39",
+        "2004-02-19T06:22:39"
+      ],
+      "scaler_center": [
+        0.09496679775469556,
+        0.18719392868634932,
+        0.882
+      ],
+      "scaler_scale": [
+        0.0013088788622292874,
+        0.07789427077129263,
+        0.10799999999999998
+      ]
+    },
+    "BRG-03": {
+      "total_records": 984,
+      "train_records": 295,
+      "train_time_range": [
+        "2004-02-12T10:32:39",
+        "2004-02-14T11:32:39"
+      ],
+      "val_records": 197,
+      "val_time_range": [
+        "2004-02-14T11:42:39",
+        "2004-02-15T20:22:39"
+      ],
+      "test_records": 492,
+      "test_time_range": [
+        "2004-02-15T20:32:39",
+        "2004-02-19T06:22:39"
+      ],
+      "scaler_center": [
+        0.10247992157575002,
+        1.3682988461680408,
+        1.403
+      ],
+      "scaler_scale": [
+        0.0037628800202172685,
+        0.5926703453003488,
+        0.28100000000000014
+      ]
+    },
+    "BRG-04": {
+      "total_records": 984,
+      "train_records": 295,
+      "train_time_range": [
+        "2004-02-12T10:32:39",
+        "2004-02-14T11:32:39"
+      ],
+      "val_records": 197,
+      "val_time_range": [
+        "2004-02-14T11:42:39",
+        "2004-02-15T20:22:39"
+      ],
+      "test_records": 492,
+      "test_time_range": [
+        "2004-02-15T20:32:39",
+        "2004-02-19T06:22:39"
+      ],
+      "scaler_center": [
+        0.05550670708346875,
+        0.12988516907112313,
+        0.486
+      ],
+      "scaler_scale": [
+        0.000894518711480323,
+        0.07834746148074578,
+        0.0495000000000001
+      ]
+    }
+  },
+  "provisional_baseline_caveat": "The initial 30% window (timestamps 1-295) is treated as a PROVISIONAL healthy baseline. Because physical test-rig data may contain early infant mortality or initial bedding-in transients, sensitivity analyses varying baseline size (20% to 35%) are recommended."
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "model_name": "BRG-01",
+    "best_epoch": 148,
+    "best_val_loss": 0.07459933740588334,
+    "train_loss_at_best": 0.0765939272548023,
+    "checkpoint_path": "/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-01.pt",
+    "history_path": "/home/ashis/AutoInfra/outputs/models/training_history_BRG-01.json",
+    "param_count": 77,
+    "approach": "Separate (Bearing-Wise)",
+    "train_samples": 295,
+    "val_samples": 197
+  },
+  {
+    "model_name": "BRG-02",
+    "best_epoch": 140,
+    "best_val_loss": 0.09022216183634904,
+    "train_loss_at_best": 0.07482055358980831,
+    "checkpoint_path": "/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-02.pt",
+    "history_path": "/home/ashis/AutoInfra/outputs/models/training_history_BRG-02.json",
+    "param_count": 77,
+    "approach": "Separate (Bearing-Wise)",
+    "train_samples": 295,
+    "val_samples": 197
+  },
+  {
+    "model_name": "BRG-03",
+    "best_epoch": 13,
+    "best_val_loss": 0.329521133349492,
+    "train_loss_at_best": 0.16534101492480227,
+    "checkpoint_path": "/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-03.pt",
+    "history_path": "/home/ashis/AutoInfra/outputs/models/training_history_BRG-03.json",
+    "param_count": 77,
+    "approach": "Separate (Bearing-Wise)",
+    "train_samples": 295,
+    "val_samples": 197
+  },
+  {
+    "model_name": "BRG-04",
+    "best_epoch": 149,
+    "best_val_loss": 0.08613754694278423,
+    "train_loss_at_best": 0.07500784079495229,
+    "checkpoint_path": "/home/ashis/AutoInfra/outputs/models/autoencoder_BRG-04.pt",
+    "history_path": "/home/ashis/AutoInfra/outputs/models/training_history_BRG-04.json",
+    "param_count": 77,
+    "approach": "Separate (Bearing-Wise)",
+    "train_samples": 295,
+    "val_samples": 197
+  },
+  {
+    "model_name": "SHARED",
+    "best_epoch": 146,
+    "best_val_loss": 0.06931180957704783,
+    "train_loss_at_best": 0.06778021823816202,
+    "checkpoint_path": "/home/ashis/AutoInfra/outputs/models/autoencoder_SHARED.pt",
+    "history_path": "/home/ashis/AutoInfra/outputs/models/training_history_SHARED.json",
+    "param_count": 77,
+    "approach": "Shared (Pooled Bearings)",
+    "train_samples": 1180,
+    "val_samples": 788
+  }
+]

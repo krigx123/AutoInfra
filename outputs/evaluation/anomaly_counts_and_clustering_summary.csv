@@ -1,0 +1,17 @@
+bearing_id,method,total_records,test_records,total_anomalies,test_anomalies,test_anomaly_rate_pct,late_stage_anomalies (last 184),late_clustering_pct
+BRG-01,Autoencoder (Bearing-Wise),984,492,458,452,91.87,184,40.17
+BRG-01,Autoencoder (Shared),984,492,356,352,71.54,184,51.69
+BRG-01,Isolation Forest,984,492,470,454,92.28,184,39.15
+BRG-01,Robust Z-Score,984,492,451,451,91.67,182,40.35
+BRG-02,Autoencoder (Bearing-Wise),984,492,144,138,28.05,126,87.5
+BRG-02,Autoencoder (Shared),984,492,83,74,15.04,70,84.34
+BRG-02,Isolation Forest,984,492,363,304,61.79,181,49.86
+BRG-02,Robust Z-Score,984,492,213,212,43.09,172,80.75
+BRG-03,Autoencoder (Bearing-Wise),984,492,114,112,22.76,109,95.61
+BRG-03,Autoencoder (Shared),984,492,10,10,2.03,10,100.0
+BRG-03,Isolation Forest,984,492,156,131,26.63,113,72.44
+BRG-03,Robust Z-Score,984,492,94,94,19.11,94,100.0
+BRG-04,Autoencoder (Bearing-Wise),984,492,235,232,47.15,160,68.09
+BRG-04,Autoencoder (Shared),984,492,89,82,16.67,76,85.39
+BRG-04,Isolation Forest,984,492,353,342,69.51,184,52.12
+BRG-04,Robust Z-Score,984,492,329,327,66.46,182,55.32

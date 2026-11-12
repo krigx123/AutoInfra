@@ -1,0 +1,15 @@
+# AutoInfra Root Requirements
+# To install all dependencies for full local execution:
+# pip install -r requirements.txt
+
+# Base shared dependencies
+pandas>=2.2.0
+numpy>=1.26.0
+pydantic>=2.6.0
+python-dotenv>=1.0.0
+pytest>=8.0.0
+
+# Modular components (optional per teammate workstream):
+-r requirements/database.txt
+-r requirements/rag.txt
+-r requirements/dashboard.txt

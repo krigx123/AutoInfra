@@ -1,0 +1,54 @@
+# ==========================================
+# AutoInfra Strict Non-Destructive .gitignore
+# ==========================================
+
+# 1. Python Environment & Caches
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.ipynb_checkpoints/
+*.egg-info/
+dist/
+build/
+
+# 2. Operating System & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# 3. Environment Variables & Secrets
+.env
+*.env
+*.pem
+*.key
+secrets.json
+
+# 4. Large Raw Datasets (Local Only)
+data/raw/
+*.zip
+*.rar
+*.tar.gz
+
+# 5. Heavy Model Checkpoints & Serialized Weights
+outputs/models/*.pt
+outputs/models/*.pth
+outputs/models/*.ckpt
+*.bin
+
+# 6. Vector Store Binary Indexes & PDF Sources
+outputs/faiss_index/*.index
+outputs/faiss_index/*.bin
+rag/faiss_index/
+rag/data/*.pdf
+
+# 7. Temporary & Spool Directories
+outputs/spool/
+temp/
+tmp/

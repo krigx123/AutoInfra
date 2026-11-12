@@ -1,0 +1,5 @@
+sentence-transformers>=2.3.1
+faiss-cpu>=1.7.4
+pymupdf>=1.23.8
+pypdf>=4.0.1
+torch>=2.1.0

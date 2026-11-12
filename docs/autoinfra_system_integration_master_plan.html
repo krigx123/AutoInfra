@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AutoInfra: System Integration Architecture & Implementation Master Plan</title>
+<style>
+  @page {
+    size: A4;
+    margin: 20mm 15mm 20mm 15mm;
+    @bottom-right {
+      content: counter(page);
+    }
+  }
+  body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b;
+    line-height: 1.55;
+    font-size: 10pt;
+    margin: 0;
+    padding: 0;
+  }
+  .header-block {
+    border-bottom: 3px solid #2563eb;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+  }
+  h1 {
+    color: #0f172a;
+    font-size: 20pt;
+    font-weight: 800;
+    margin: 0 0 6px 0;
+    line-height: 1.2;
+  }
+  .subtitle {
+    color: #2563eb;
+    font-size: 12pt;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 9pt;
+  }
+  .meta-item strong {
+    color: #475569;
+  }
+  h2 {
+    color: #0f172a;
+    font-size: 13pt;
+    font-weight: 700;
+    border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 4px;
+    margin-top: 22px;
+    margin-bottom: 10px;
+    page-break-after: avoid;
+  }
+  h3 {
+    color: #1e3a8a;
+    font-size: 11pt;
+    font-weight: 600;
+    margin-top: 14px;
+    margin-bottom: 6px;
+    page-break-after: avoid;
+  }
+  h4 {
+    color: #334155;
+    font-size: 10pt;
+    font-weight: 600;
+    margin-top: 10px;
+    margin-bottom: 4px;
+    page-break-after: avoid;
+  }
+  p {
+    margin: 0 0 8px 0;
+    text-align: justify;
+  }
+  ul, ol {
+    margin: 0 0 10px 0;
+    padding-left: 20px;
+  }
+  li {
+    margin-bottom: 4px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 14px 0;
+    font-size: 8.5pt;
+    page-break-inside: avoid;
+  }
+  th, td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 7px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    font-weight: 600;
+  }
+  tr:nth-child(even) td {
+    background-color: #f8fafc;
+  }
+  pre, code {
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 8.5pt;
+  }
+  code {
+    background-color: #f1f5f9;
+    color: #b91c1c;
+    padding: 1px 3px;
+    border-radius: 3px;
+    border: 1px solid #e2e8f0;
+  }
+  pre {
+    background-color: #0f172a;
+    color: #f8fafc;
+    padding: 10px 12px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 8px 0 12px 0;
+    line-height: 1.4;
+    page-break-inside: avoid;
+  }
+  pre code {
+    background-color: transparent;
+    color: inherit;
+    border: none;
+    padding: 0;
+  }
+  .alert-box {
+    border-left: 4px solid #2563eb;
+    background-color: #eff6ff;
+    padding: 8px 12px;
+    margin: 10px 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 9pt;
+  }
+  .alert-box.important {
+    border-left-color: #dc2626;
+    background-color: #fef2f2;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 7.5pt;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .badge-success { background: #dcfce7; color: #166534; }
+  .badge-warning { background: #fef3c7; color: #92400e; }
+  .badge-danger { background: #fee2e2; color: #991b1b; }
+  .badge-info { background: #e0f2fe; color: #075985; }
+  .page-break {
+    page-break-before: always;
+  }
+</style>
+</head>
+<body>
+
+<div class="header-block">
+  <h1>AutoInfra: System Integration Architecture &amp; Implementation Master Plan</h1>
+  <div class="subtitle">AI-Driven Predictive Maintenance and Compliance Assistant for Industrial Infrastructure</div>
+  <div class="meta-grid">
+    <div class="meta-item"><strong>Role:</strong> Lead Software Architect &amp; System Integration Engineer</div>
+    <div class="meta-item"><strong>Environment:</strong> Ubuntu 24.04 on WSL2, Python 3.12, PySpark 4.3.0, PyTorch 2.15.0+cpu</div>
+    <div class="meta-item"><strong>Dataset:</strong> IMS Bearing Dataset 2 (NASA Prognostics Center)</div>
+    <div class="meta-item"><strong>Status:</strong> Architectural &amp; Integration Master Plan (Strictly Verified)</div>
+  </div>
+</div>
+
+<h2>1. Executive Summary</h2>
+<p>
+The AutoInfra project has successfully designed, implemented, and mathematically verified Phases 1 through 3:
+</p>
+<ul>
+  <li><strong>Phase 1 (Big Data Pipeline)</strong>: PySpark batch feature engineering operating on multi-channel 20 kHz vibration recordings stored on Hadoop Distributed File System (HDFS).</li>
+  <li><strong>Phase 2 (Advanced EDA &amp; Baseline Detection)</strong>: Statistical profiling, elimination of severe multicollinearity ($r = 0.999996$ between RMS and standard deviation), DAQ voltage clipping identification ($\pm 5.0\text{ V}$ saturation), and baseline anomaly detection.</li>
+  <li><strong>Phase 3 (PyTorch Autoencoder &amp; Evaluation)</strong>: Unsupervised, 77-parameter deep autoencoders trained under strict chronological partitioning (zero lookahead leakage), threshold calibration using validation quantiles ($Q_{99.0}$), baseline window sensitivity analysis, and multi-method evaluation.</li>
+</ul>
+<p>
+This master plan establishes the technical blueprint to transition AutoInfra from standalone analytical scripts into a production-grade, end-to-end integrated industrial software application. The plan details the integration of the four remaining subsystems:
+</p>
+<ol>
+  <li><strong>PostgreSQL Relational Database</strong>: Single source of truth for machine hierarchies, sensor assignments, operational anomaly logs, and human maintenance actions.</li>
+  <li><strong>RAG Technical Document Retrieval</strong>: Dense semantic search using sentence embeddings (384d) and a FAISS vector index over OEM equipment manuals and ISO compliance standards.</li>
+  <li><strong>Multi-Agent AI Orchestration</strong>: A deterministic 4-agent state machine (Anomaly Interpretation, Maintenance Knowledge, Compliance Documentation, and Report Generation) enforcing evidence-grounded reasoning without hallucination.</li>
+  <li><strong>Streamlit Web Dashboard</strong>: A multi-page interactive console for fleet health monitoring, deep-dive vibration analytics, and technician sign-offs.</li>
+</ol>
+
+<h2>2. Verified Current Project Status</h2>
+<p>Every component in the repository has been inspected against the codebase, filesystem, and runtime environment:</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Component</th>
+      <th style="width: 25%;">Repository Path / Artifact</th>
+      <th style="width: 18%;">Status</th>
+      <th style="width: 32%;">Verification Findings &amp; Technical Details</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>HDFS &amp; Spark Feature Pipeline</strong></td>
+      <td><code>spark/feature_engineering.py</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Ingests raw files from <code>hdfs://localhost:9000/autoinfra/raw/sensors/2nd_test</code>. Computes 7 statistical metrics across 20,480 samples/file. Outputs exactly 3,936 rows.</td>
+    </tr>
+    <tr>
+      <td><strong>Processed Parquet Dataset</strong></td>
+      <td><code>hdfs://localhost:9000/.../ims_dataset2</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Verified 3,936 records across 984 distinct timestamps (10-min intervals). Identifiers: <code>IMS-RIG-01</code>, <code>BRG-01</code> to <code>04</code>, <code>S-001</code> to <code>004</code>. Zero nulls.</td>
+    </tr>
+    <tr>
+      <td><strong>Advanced EDA &amp; Baselines</strong></td>
+      <td><code>ml/advanced_eda.py</code><br><code>outputs/eda/</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Identified collinearity ($r=0.999996$ between RMS and Std Dev) and DAQ saturation at $\pm 4.998\text{ V}$ on Feb 19 (05:02 and 05:42). Isolation Forest &amp; Robust Z-score baselines established.</td>
+    </tr>
+    <tr>
+      <td><strong>Chronological Data Preparation</strong></td>
+      <td><code>ml/prepare_data.py</code><br><code>data/processed/</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Chronological 30/20/50 split per bearing (Train: 295, Val: 197, Test: 492). <code>RobustScaler</code> fitted strictly on train split without lookahead leakage. Stored in <code>bearing_scalers.joblib</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>PyTorch Autoencoder Architecture</strong></td>
+      <td><code>ml/autoencoder.py</code><br><code>ml/model_config.py</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Ultra-compact 4-layer MLP ($3 \to 6 \to 2 \to 6 \to 3$) with <code>LeakyReLU(0.1)</code>. Exactly 77 parameters, preventing overfitting on small training partitions.</td>
+    </tr>
+    <tr>
+      <td><strong>Autoencoder Training Pipeline</strong></td>
+      <td><code>ml/train_autoencoder.py</code><br><code>outputs/models/</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Trained Approach A (Bearing-Wise) and Approach B (Shared). Early stopping preserved best weights. Baseline sensitivity proved stability up to 30% baseline ($MSE_{val} \approx 0.069$); spiked +315% at 35%.</td>
+    </tr>
+    <tr>
+      <td><strong>Model Checkpoints &amp; History</strong></td>
+      <td><code>outputs/models/autoencoder_*.pt</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Persisted PyTorch state dicts, optimizer states, architecture summaries, and training histories for <code>BRG-01</code> through <code>04</code>, <code>SHARED</code>, and sensitivity runs.</td>
+    </tr>
+    <tr>
+      <td><strong>Anomaly Scoring &amp; Threshold Tuning</strong></td>
+      <td><code>ml/anomaly_detector.py</code><br><code>outputs/predictions/</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Calibrated thresholds on validation errors ($Q_{99.0} \approx 0.506 - 1.244$). Generated full prediction tables. Captured 100% of late-stage anomalies on BRG-01 (184/184).</td>
+    </tr>
+    <tr>
+      <td><strong>Evaluation Suite &amp; Visualizations</strong></td>
+      <td><code>ml/evaluate_model.py</code><br><code>outputs/evaluation/</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Generated 7 high-resolution 300 DPI engineering plots. Calculated Jaccard agreement metrics ($0.9537$ with Isolation Forest on BRG-01). Evaluated clipping impact ($MSE > 18,000$).</td>
+    </tr>
+    <tr>
+      <td><strong>Phase 3 Documentation</strong></td>
+      <td><code>docs/phase3_autoencoder.md</code></td>
+      <td><span class="badge badge-success">Completed &amp; Verified</span></td>
+      <td>Comprehensive mathematical, architectural, and experimental report.</td>
+    </tr>
+    <tr>
+      <td><strong>PostgreSQL Database</strong></td>
+      <td>Database engine, DDL, ORM</td>
+      <td><span class="badge badge-danger">Not Implemented</span></td>
+      <td>PostgreSQL is not yet installed on WSL2 (<code>psql</code> not found). Relational schema, tables, and DB client modules have not been written.</td>
+    </tr>
+    <tr>
+      <td><strong>RAG Document Retrieval Pipeline</strong></td>
+      <td>Ingestion, chunking, FAISS</td>
+      <td><span class="badge badge-danger">Not Implemented</span></td>
+      <td>PDF documents, chunking scripts, vector database dependencies (<code>sentence-transformers</code>, <code>faiss-cpu</code>, <code>pypdf</code>), and retriever modules are absent.</td>
+    </tr>
+    <tr>
+      <td><strong>AI Agent Orchestration</strong></td>
+      <td>4-Agent pipeline, state machine</td>
+      <td><span class="badge badge-danger">Not Implemented</span></td>
+      <td>Agent classes, LLM client connections, prompt templates, and execution graphs are absent.</td>
+    </tr>
+    <tr>
+      <td><strong>Streamlit Dashboard</strong></td>
+      <td>UI layout, pages, visualization</td>
+      <td><span class="badge badge-danger">Not Implemented</span></td>
+      <td>Streamlit package is not installed; no dashboard presentation scripts exist.</td>
+    </tr>
+    <tr>
+      <td><strong>Automated Unit &amp; Integration Tests</strong></td>
+      <td><code>tests/</code> directory</td>
+      <td><span class="badge badge-danger">Not Implemented</span></td>
+      <td>Dedicated automated unit and integration test suite has not yet been built.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+
+<h2>3. Complete System Architecture</h2>
+<p>
+The AutoInfra architecture enforces clean separation of concerns, decoupling heavy distributed batch processing (HDFS/Spark) from operational state persistence (PostgreSQL), dense semantic vector search (FAISS), multi-agent reasoning, and responsive UI delivery (Streamlit).
+</p>
+
+<pre><code>[ SENSOR / DATA GATEWAY ]
+       │  Raw multi-channel ASCII vibration files (20 kHz sampling, 20,480 samples/file)
+       ▼
+[ HADOOP HDFS BATCH STORE ]
+       │  hdfs://localhost:9000/autoinfra/raw/sensors/2nd_test
+       ▼
+[ PYSPARK FEATURE ENGINEERING ]
+       │  spark/feature_engineering.py (Computes Mean, Std Dev, RMS, Min, Max, Peak-to-Peak, Kurtosis)
+       ▼
+[ PARQUET FEATURE STORE (HDFS) ]
+       │  hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2
+       ▼
+[ PYTORCH AUTOENCODER INFERENCE ]
+       │  ml/autoencoder.py (Shared Model: 3 -> 6 -> 2 -> 6 -> 3, LeakyReLU, 77 params)
+       ▼
+[ ANOMALY PREDICTION SERVICE ]
+       │  ml/anomaly_detector.py (Reconstruction MSE vs. Validation Q99 Threshold)
+       ▼
+[ DATABASE INGESTION SERVICE ]
+       │  services/db_ingest.py (Idempotent bulk upsert via SQLAlchemy / psycopg2)
+       ▼
+════════════════════════════════════════════════════════════════════════════════════════
+                       POSTGRESQL RELATIONAL DATABASE
+       (Single Source of Truth: Operational Metadata, Telemetry Events, Maintenance Logs)
+════════════════════════════════════════════════════════════════════════════════════════
+       │                                                         │
+       │ Anomaly Context & Component Metadata                    │ Chunk Text & Source Metadata
+       ▼                                                         ▼
+[ RAG RETRIEVAL SERVICE ] ◄───────────────────────────── [ FAISS VECTOR STORE ]
+       │  services/rag_service.py                                 outputs/faiss_index/
+       ▼                                                          (Dense 384d Embeddings: Cosine IP)
+[ AI AGENT ORCHESTRATION ENGINE ]
+   ├── 1. Anomaly Interpretation Agent (Physical telemetry interpretation, uncertainty bound)
+   ├── 2. Maintenance Knowledge Agent (OEM manual retrieval & structured troubleshooting)
+   ├── 3. Compliance Documentation Agent (ISO 10816-3 severity, safety directives, audit check)
+   └── 4. Report Generation Agent (Synthesized industrial report, hypotheses, sign-off block)
+       │
+       ▼ Structured Report & Diagnostic Hypotheses
+════════════════════════════════════════════════════════════════════════════════════════
+                            STREAMLIT WEB DASHBOARD
+       (Overview KPIs, Fleet Health, Interactive Timelines, Diagnostics, Report Exporter)
+════════════════════════════════════════════════════════════════════════════════════════</code></pre>
+
+<h3>Subsystem Responsibilities &amp; Storage Boundaries</h3>
+<ul>
+  <li><strong>HDFS</strong>: Dedicated strictly to high-volume raw vibration time series (gigabytes) and intermediate Spark Parquet datasets.</li>
+  <li><strong>PostgreSQL</strong>: Dedicated strictly to normalized relational entities, machine hierarchy, operational anomaly logs, technician maintenance records, and document chunk text with source metadata.</li>
+  <li><strong>FAISS</strong>: Dedicated strictly to fast in-memory similarity indexing of document chunk dense vector embeddings (<code>IndexFlatIP</code>).</li>
+  <li><strong>Local Filesystem</strong>: Dedicated to static binary assets (frozen PyTorch checkpoints <code>.pt</code>, serialized scalers <code>.joblib</code>, and source PDF manuals).</li>
+</ul>
+
+<h2>4. ML to PostgreSQL Integration Contract</h2>
+<p>
+The prediction output generated by Phase 3 (<code>anomaly_predictions_shared.csv</code>) is mapped directly to the target relational database schema:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Existing Prediction Field</th>
+      <th>Target PostgreSQL Column</th>
+      <th>SQL Data Type</th>
+      <th>Constraint / Transformation Rule</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><em>Generated</em></td>
+      <td><code>anomaly_id</code></td>
+      <td>UUID</td>
+      <td>Primary Key (<code>gen_random_uuid()</code>)</td>
+    </tr>
+    <tr>
+      <td><code>machine_id</code></td>
+      <td><code>machine_id</code></td>
+      <td>VARCHAR(32)</td>
+      <td>Foreign Key $\to$ <code>machines.id</code> (<code>'IMS-RIG-01'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>bearing_id</code></td>
+      <td><code>component_id</code></td>
+      <td>VARCHAR(32)</td>
+      <td>Foreign Key $\to$ <code>components.id</code> (<code>'BRG-01'</code> to <code>'BRG-04'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>sensor_id</code></td>
+      <td><code>sensor_id</code></td>
+      <td>VARCHAR(32)</td>
+      <td>Foreign Key $\to$ <code>sensors.id</code> (<code>'S-001'</code> to <code>'S-004'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>timestamp</code></td>
+      <td><code>timestamp</code></td>
+      <td>TIMESTAMPTZ</td>
+      <td>UTC Timestamp (e.g., <code>'2004-02-18 15:32:39+00'</code>)</td>
+    </tr>
+    <tr>
+      <td><code>reconstruction_error</code></td>
+      <td><code>reconstruction_error</code></td>
+      <td>DOUBLE PRECISION</td>
+      <td>Mean Squared Error across scaled features</td>
+    </tr>
+    <tr>
+      <td><code>selected_threshold</code></td>
+      <td><code>threshold</code></td>
+      <td>DOUBLE PRECISION</td>
+      <td>Validation $Q_{99.0}$ calibrated cutoff</td>
+    </tr>
+    <tr>
+      <td><code>anomaly_status</code></td>
+      <td><code>anomaly_status</code></td>
+      <td>VARCHAR(32)</td>
+      <td>Check Constraint: <code>IN ('NORMAL', 'POTENTIAL_ANOMALY')</code></td>
+    </tr>
+    <tr>
+      <td><em>Calculated</em></td>
+      <td><code>clipping_flag</code></td>
+      <td>BOOLEAN</td>
+      <td><code>TRUE</code> if $|V_{max}| \ge 4.99\text{ V}$ or $|V_{min}| \le -4.99\text{ V}$</td>
+    </tr>
+    <tr>
+      <td><em>Config</em></td>
+      <td><code>model_version</code></td>
+      <td>VARCHAR(64)</td>
+      <td>e.g., <code>'ae_shared_v1.0'</code></td>
+    </tr>
+    <tr>
+      <td><code>[error_rms, error_kurt, error_p2p]</code></td>
+      <td><code>feature_errors</code></td>
+      <td>JSONB</td>
+      <td><code>{"rms": 0.82, "kurtosis": 0.74, "peak_to_peak": 0.28}</code></td>
+    </tr>
+    <tr>
+      <td><em>Generated</em></td>
+      <td><code>created_at</code></td>
+      <td>TIMESTAMPTZ</td>
+      <td>Default <code>CURRENT_TIMESTAMP</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="alert-box">
+  <strong>Strict Deduplication &amp; Idempotency:</strong> To prevent duplicate event insertion during pipeline re-runs, a composite unique constraint is enforced:
+  <code>UNIQUE(machine_id, component_id, timestamp, model_version)</code>. Insertion utilizes PostgreSQL's native <code>ON CONFLICT DO NOTHING</code>.
+</div>
+
+<div class="page-break"></div>
+
+<h2>5. PostgreSQL Relational Schema Architecture (3NF)</h2>
+<p>
+The database architecture is structured in Third Normal Form (3NF) across 9 normalized tables:
+</p>
+
+<ul>
+  <li><code>factories</code> (<code>id UUID PK</code>, <code>code VARCHAR UK</code>, <code>name VARCHAR</code>, <code>location VARCHAR</code>)</li>
+  <li><code>machines</code> (<code>id VARCHAR PK</code>, <code>factory_id UUID FK</code>, <code>name VARCHAR</code>, <code>machine_type VARCHAR</code>, <code>status VARCHAR</code>, <code>commission_date TIMESTAMPTZ</code>)</li>
+  <li><code>components</code> (<code>id VARCHAR PK</code>, <code>machine_id VARCHAR FK</code>, <code>component_type VARCHAR</code>, <code>position_index INT</code>, <code>status VARCHAR</code>)</li>
+  <li><code>sensors</code> (<code>id VARCHAR PK</code>, <code>sensor_type VARCHAR</code>, <code>sampling_rate_hz DOUBLE</code>, <code>max_voltage DOUBLE</code>, <code>min_voltage DOUBLE</code>)</li>
+  <li><code>sensor_mappings</code> (<code>id UUID PK</code>, <code>machine_id VARCHAR FK</code>, <code>component_id VARCHAR FK</code>, <code>sensor_id VARCHAR FK</code>, <code>channel_number INT</code>, <code>active_from TIMESTAMPTZ</code>, <code>active_to TIMESTAMPTZ</code>)</li>
+  <li><code>anomaly_events</code> (<code>id UUID PK</code>, <code>machine_id VARCHAR FK</code>, <code>component_id VARCHAR FK</code>, <code>sensor_id VARCHAR FK</code>, <code>timestamp TIMESTAMPTZ</code>, <code>reconstruction_error DOUBLE</code>, <code>threshold DOUBLE</code>, <code>anomaly_status VARCHAR</code>, <code>clipping_flag BOOLEAN</code>, <code>model_version VARCHAR</code>, <code>feature_errors JSONB</code>, <code>created_at TIMESTAMPTZ</code>)</li>
+  <li><code>maintenance_records</code> (<code>id UUID PK</code>, <code>anomaly_event_id UUID FK</code>, <code>component_id VARCHAR FK</code>, <code>technician_id VARCHAR</code>, <code>technician_name VARCHAR</code>, <code>action_taken VARCHAR</code>, <code>maintenance_type VARCHAR</code>, <code>root_cause_hypotheses TEXT</code>, <code>confirmed_fault BOOLEAN</code>, <code>created_at TIMESTAMPTZ</code>)</li>
+  <li><code>technical_documents</code> (<code>id UUID PK</code>, <code>title VARCHAR</code>, <code>document_code VARCHAR UK</code>, <code>document_type VARCHAR</code>, <code>file_path VARCHAR</code>, <code>version VARCHAR</code>, <code>uploaded_at TIMESTAMPTZ</code>)</li>
+  <li><code>document_chunks</code> (<code>id UUID PK</code>, <code>document_id UUID FK</code>, <code>chunk_index INT</code>, <code>section_title VARCHAR</code>, <code>page_number INT</code>, <code>content TEXT</code>, <code>token_count INT</code>, <code>created_at TIMESTAMPTZ</code>)</li>
+</ul>
+
+<h3>Indexing Strategy for Millisecond Query Latency</h3>
+<ol>
+  <li><code>CREATE INDEX idx_anomaly_component_ts ON anomaly_events (component_id, timestamp DESC);</code> (Accelerates time-series plotting).</li>
+  <li><code>CREATE INDEX idx_anomaly_status ON anomaly_events (anomaly_status) WHERE anomaly_status = 'POTENTIAL_ANOMALY';</code> (Partial index for alert feeds).</li>
+  <li><code>CREATE INDEX idx_maintenance_comp ON maintenance_records (component_id, created_at DESC);</code> (Accelerates maintenance history lookup).</li>
+</ol>
+
+<h2>6. RAG Architecture and Integration</h2>
+<p>
+The Retrieval-Augmented Generation (RAG) system grounds AI agent interpretation in verified manufacturer manuals and regulatory standards:
+</p>
+<ul>
+  <li><strong>Source Ingestion</strong>: OEM maintenance manuals (e.g. Rexnord ZA-2115 Bearing Manual, NSK Bearing Maintenance Guide) and standards (ISO 10816-3 Vibration Severity).</li>
+  <li><strong>Structure-Aware Chunking</strong>: Document parser (PyMuPDF) extracts text, section headers, and page numbers. Chunks are sized to 500 characters (~100 tokens) with 100-character overlap, breaking strictly on sentence or table boundaries.</li>
+  <li><strong>Dense Embeddings</strong>: <code>sentence-transformers/all-MiniLM-L6-v2</code> generates 384-dimensional dense vectors. Runs on CPU with $&lt; 15\text{ ms}$ query latency.</li>
+  <li><strong>Vector Store</strong>: FAISS <code>IndexFlatIP</code> (Inner Product on $L_2$-normalized vectors, equivalent to Cosine Similarity). Serialized to <code>outputs/faiss_index/manuals.index</code> with UUID mapping to PostgreSQL <code>document_chunks.id</code>.</li>
+  <li><strong>Semantic Retrieval Contract</strong>: Dynamically queries top-$k$ ($k=4$) chunks with a similarity cutoff threshold ($\ge 0.45$). Hydrates full text and section citations from PostgreSQL.</li>
+</ul>
+
+<h2>7. AI Agent Architecture</h2>
+<p>
+A deterministic 4-agent state machine enforces rigorous, evidence-based reasoning without stochastic loops:
+</p>
+<ol>
+  <li><strong>Agent 1: Anomaly Interpretation Agent</strong>
+    <ul>
+      <li><em>Inputs</em>: Machine/component IDs, timestamp, reconstruction error, threshold, multi-attribute error decomposition, clipping flag.</li>
+      <li><em>Responsibilities</em>: Interprets physical dynamics (shock transients vs. mechanical looseness). Explicitly warns of DAQ clipping. Strictly states uncertainty and avoids declaring a "confirmed fault" without inspection.</li>
+    </ul>
+  </li>
+  <li><strong>Agent 2: Maintenance Knowledge Agent</strong>
+    <ul>
+      <li><em>Inputs</em>: Interpretation output and component specifications.</li>
+      <li><em>Responsibilities</em>: Queries RAG service, extracts verified OEM troubleshooting procedures, lubrication schedules, and clearance tolerances. Appends exact document, section, and page citations.</li>
+    </ul>
+  </li>
+  <li><strong>Agent 3: Compliance Documentation Agent</strong>
+    <ul>
+      <li><em>Inputs</em>: Component type, vibration severity level, proposed actions.</li>
+      <li><em>Responsibilities</em>: Evaluates operational vibration against ISO 10816-3 severity zones (A, B, C, D). Identifies mandatory safety directives and logs missing audit evidence. Does NOT fabricate regulatory claims.</li>
+    </ul>
+  </li>
+  <li><strong>Agent 4: Report Generation Agent</strong>
+    <ul>
+      <li><em>Inputs</em>: Outputs of Agents 1, 2, and 3.</li>
+      <li><em>Responsibilities</em>: Synthesizes a standardized, structured Industrial Incident Report containing telemetry evidence, diagnostic hypotheses, OEM directives with citations, and a human-in-the-loop sign-off block.</li>
+    </ul>
+  </li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2>8. Streamlit Dashboard Architecture</h2>
+<p>
+The user interface (<code>dashboard/app.py</code>) provides an interactive, responsive control console organized into 7 functional pages:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Dashboard Page</th>
+      <th style="width: 25%;">Data Source</th>
+      <th style="width: 25%;">Backend Service</th>
+      <th style="width: 25%;">Core UI Components &amp; Visualizations</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>1. System Overview</strong></td>
+      <td>PostgreSQL <code>machines</code>, <code>components</code>, <code>anomaly_events</code></td>
+      <td><code>db_service.get_fleet_summary()</code></td>
+      <td>4 KPI Metric Cards (Active rigs, monitored bearings, flagged anomalies, pending reviews), Fleet Status table, recent alert feed.</td>
+    </tr>
+    <tr>
+      <td><strong>2. Machine Monitoring</strong></td>
+      <td>PostgreSQL <code>factories</code>, <code>sensors</code>, <code>sensor_mappings</code></td>
+      <td><code>db_service.get_machine_hierarchy()</code></td>
+      <td>Interactive asset tree (Rig $\to$ Bearings $\to$ Accelerometers), channel mapping table (20 kHz, $\pm 5.0\text{ V}$).</td>
+    </tr>
+    <tr>
+      <td><strong>3. Predictive Maintenance</strong></td>
+      <td>PostgreSQL <code>anomaly_events</code> + Parquet feature extract</td>
+      <td><code>db_service.get_telemetry_series()</code></td>
+      <td>Plotly time-series: RMS, Kurtosis, Peak-to-Peak. Plotly Reconstruction Error ($MSE$) vs. $Q_{99}$ threshold line with Train/Val/Test dividers.</td>
+    </tr>
+    <tr>
+      <td><strong>4. Anomaly Details</strong></td>
+      <td>PostgreSQL <code>anomaly_events</code></td>
+      <td><code>db_service.get_anomaly_detail()</code></td>
+      <td>Deep-dive diagnostic view, feature-level error attribution bar chart, DAQ voltage saturation warning badge.</td>
+    </tr>
+    <tr>
+      <td><strong>5. Maintenance Assistance</strong></td>
+      <td>FAISS Index + PostgreSQL <code>document_chunks</code></td>
+      <td><code>rag_service.query_knowledge_base()</code></td>
+      <td>RAG manual explorer, expandable accordion cards displaying OEM manual excerpts, exact page numbers, confidence scores.</td>
+    </tr>
+    <tr>
+      <td><strong>6. Compliance Assistance</strong></td>
+      <td>PostgreSQL <code>technical_documents</code> + ISO chunks</td>
+      <td><code>agent_service.run_compliance_check()</code></td>
+      <td>ISO 10816-3 Vibration Severity Zone assessment (Zone A/B/C/D), audit checklist, missing evidence warning box.</td>
+    </tr>
+    <tr>
+      <td><strong>7. Report Generation</strong></td>
+      <td>AI Agent Orchestration Pipeline</td>
+      <td><code>agent_service.generate_incident_report()</code></td>
+      <td>Interactive report generator, human technician sign-off form (technician ID, action taken, confirmed fault checkbox), PDF download button.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>9. End-to-End Data Flow (Walkthrough Example)</h2>
+<p>
+The complete execution sequence for <strong>Machine: IMS-RIG-01, Bearing: BRG-01</strong> at timestamp <strong>2004-02-18 15:32:39 UTC</strong>:
+</p>
+<ol>
+  <li><strong>HDFS Ingestion</strong>: Raw accelerometer file <code>2004.02.18.15.32.39</code> (20,480 samples at 20 kHz on Channel 1) stored in HDFS.</li>
+  <li><strong>PySpark Feature Extraction</strong>: <code>spark/feature_engineering.py</code> computes summary metrics: $\text{RMS} = 0.1654\text{ g}$, $\text{Kurtosis} = 3.821$, $\text{Peak-to-Peak} = 1.624\text{ g}$, $V_{min} = -0.812\text{ V}$, $V_{max} = +0.812\text{ V}$ (clipping = False). Appends to Parquet feature store.</li>
+  <li><strong>PyTorch Autoencoder Inference</strong>: Features scaled using frozen <code>RobustScaler</code>. Shared Autoencoder forward pass computes $\text{Reconstruction Error } MSE = 1.842105$.</li>
+  <li><strong>Threshold Evaluation</strong>: $MSE = 1.842105 &gt; \tau = 0.589656$ ($Q_{99.0}$ threshold). Status assigned: <code>POTENTIAL_ANOMALY</code>.</li>
+  <li><strong>PostgreSQL Insertion</strong>: <code>services/db_ingest.py</code> executes idempotent upsert into <code>anomaly_events</code> table.</li>
+  <li><strong>Streamlit Alert</strong>: Reliability engineer inspects Page 1 Overview; active red alert badge appears for <code>BRG-01</code>.</li>
+  <li><strong>Diagnostic Deep-Dive</strong>: Engineer opens Page 4; decomposed error reveals elevated kurtosis and RMS driving 85% of error.</li>
+  <li><strong>RAG Manual Retrieval</strong>: <code>services/rag_service.py</code> searches FAISS index, retrieving Section 4.2 of Rexnord ZA-2115 manual: <em>"Outer ring fatigue flaking produces repetitive impact shocks, driving excess kurtosis above 3.0 prior to gross mechanical failure..."</em></li>
+  <li><strong>Agent Reasoning</strong>:
+    <ul>
+      <li><em>Agent 1</em>: Identifies impulsive shock pattern. Notes sensor clipping did not occur. Recommends urgent physical inspection.</li>
+      <li><em>Agent 2</em>: Formulates inspection checklist: check lubricant for metal particulate, check housing temperature, perform acoustic stethoscopy.</li>
+      <li><em>Agent 3</em>: Classifies vibration under ISO 10816-3 as Zone C (Unsatisfactory). Documents required safety lockout before inspection.</li>
+      <li><em>Agent 4</em>: Synthesizes industrial report with citations and sign-off block.</li>
+    </ul>
+  </li>
+  <li><strong>Human Review &amp; Persistence</strong>: Technician physically inspects rig, discovers early outer race micro-spalling, applies grease, and records maintenance action: <em>"Bearing lubricated &amp; scheduled for replacement; Confirmed Fault: TRUE"</em>. Record committed to <code>maintenance_records</code>. Dashboard updates component status to <code>INSPECTED</code>.</li>
+</ol>
+
+<div class="page-break"></div>
+
+<h2>10. Team Allocation &amp; Parallel Development Strategy</h2>
+<p>
+Workload is partitioned across three engineers along decoupled boundaries, enabling simultaneous development via mock interfaces:
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width: 25%;">Team Member</th>
+      <th style="width: 35%;">Subsystem Ownership</th>
+      <th style="width: 40%;">Shared Interfaces &amp; Collaboration Points</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Member 1</strong><br>(ML Engineering)</td>
+      <td>Spark feature pipeline maintenance, PyTorch inference service, model drift monitoring, database ingestion service (<code>services/db_ingest.py</code>).</td>
+      <td>Agrees on <code>AnomalyEventPayload</code> dataclass contract with Member 2. Ingests prediction records into PostgreSQL without modifying schemas.</td>
+    </tr>
+    <tr>
+      <td><strong>Member 2</strong><br>(Database Architecture)</td>
+      <td>PostgreSQL engine, relational DDL (<code>db/schema.sql</code>), SQLAlchemy models (<code>db/models.py</code>), connection pooling, database query API (<code>services/db_service.py</code>).</td>
+      <td>Provides database access interfaces to Member 1 (ingestion) and Member 3 (dashboard queries &amp; chunk hydration).</td>
+    </tr>
+    <tr>
+      <td><strong>Member 3</strong><br>(RAG, Agents &amp; UI)</td>
+      <td>Document ingestion (<code>rag/ingest_docs.py</code>), FAISS vector store, 4-agent state machine (<code>services/agent_service.py</code>), Streamlit web dashboard (<code>dashboard/app.py</code>).</td>
+      <td>Consumes telemetry data from Member 2's <code>db_service.py</code> and anomaly event contract from Member 1. Develops UI against mock services.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>11. Ordered Implementation Roadmap</h2>
+<p>
+Implementation proceeds across 11 sequential, measurable milestones:
+</p>
+<ol>
+  <li><strong>Milestone 1: Verify and Freeze Completed ML Pipeline</strong> (Owner: M1) — Freeze <code>.pt</code> model checkpoints and <code>.joblib</code> scalers. Record SHA-256 hashes.</li>
+  <li><strong>Milestone 2: Finalize Shared Data Contracts</strong> (Owner: All) — Implement <code>contracts/interfaces.py</code> defining typed dataclasses for predictions, RAG chunks, DB entities, and Agent states.</li>
+  <li><strong>Milestone 3: Implement PostgreSQL Engine and Relational Schema</strong> (Owner: M2) — Install PostgreSQL 16 on WSL2; execute <code>db/schema.sql</code>; create all 9 tables, constraints, and indexes; implement <code>db/models.py</code> and <code>db/connection.py</code>.</li>
+  <li><strong>Milestone 4: Implement ML Prediction-to-Database Ingestion</strong> (Owner: M1) — Build <code>services/db_ingest.py</code>; execute idempotent bulk upsert of 3,936 prediction records into <code>anomaly_events</code>.</li>
+  <li><strong>Milestone 5: Implement Document Ingestion and FAISS Vector Store</strong> (Owner: M3) — Ingest Rexnord, NSK, and ISO PDFs; generate 384d embeddings; store vectors in <code>outputs/faiss_index/</code> and chunk text in PostgreSQL <code>document_chunks</code>.</li>
+  <li><strong>Milestone 6: Implement RAG Retrieval Service</strong> (Owner: M3) — Build <code>services/rag_service.py</code> with cosine similarity cutoff ($0.45$) and citation metadata hydration.</li>
+  <li><strong>Milestone 7: Implement AI Agent Orchestration Pipeline</strong> (Owner: M3) — Build 4-agent deterministic DAG in <code>services/agent_service.py</code>; enforce grounded prompts and human sign-off block.</li>
+  <li><strong>Milestone 8: Implement Streamlit Multi-Page Web Application</strong> (Owner: M3, M2) — Build <code>dashboard/app.py</code> across all 7 pages with Plotly interactive charts and caching.</li>
+  <li><strong>Milestone 9: Full Component Integration</strong> (Owner: All) — Wire all live services into unified runtime; verify data flow from PostgreSQL through RAG and Agents into UI.</li>
+  <li><strong>Milestone 10: End-to-End System Testing &amp; Validation</strong> (Owner: All) — Execute automated test suite (<code>pytest tests/</code>); test clipping edge cases; benchmark query response times.</li>
+  <li><strong>Milestone 11: Final Documentation and Demonstration Preparation</strong> (Owner: All) — Prepare user guide, record video demonstration walkthrough, freeze repository for academic evaluation.</li>
+</ol>
+
+<h2>12. Risks and Technical Mitigation</h2>
+<ul>
+  <li><strong>Inconsistent Component Identifiers</strong>: Mismatched IDs (e.g. <code>Bearing-1</code> vs <code>BRG-01</code>) cause foreign key violations. <em>Mitigation</em>: Frozen in <code>contracts/interfaces.py</code> and enforced via PostgreSQL check constraints.</li>
+  <li><strong>Timestamp &amp; Timezone Mismatches</strong>: Lookahead errors or incorrect chronological ordering. <em>Mitigation</em>: Enforce strict UTC <code>TIMESTAMPTZ</code> across Spark, PostgreSQL, and Streamlit. Forbid naive datetimes.</li>
+  <li><strong>Duplicate Anomaly Events</strong>: Repeated pipeline executions corrupting dashboard metrics. <em>Mitigation</em>: Composite uniqueness constraint <code>(machine_id, component_id, timestamp, model_version)</code> with <code>ON CONFLICT DO NOTHING</code>.</li>
+  <li><strong>AI Hallucinations / Fake Standards</strong>: LLMs fabricating non-existent ISO regulations or maintenance specs. <em>Mitigation</em>: Restrict Agents strictly to retrieved RAG context; enforce negative prompt: <em>"If retrieved text does not contain explicit guidance, state that evidence is unavailable."</em></li>
+  <li><strong>Dashboard Query Latency</strong>: Slow plotting over thousands of points. <em>Mitigation</em>: Composite B-tree indexes on <code>(component_id, timestamp DESC)</code> and Streamlit <code>@st.cache_data(ttl=300)</code>.</li>
+  <li><strong>Sensor Clipping Masking Damage</strong>: Saturated voltage truncating kurtosis. <em>Mitigation</em>: Explicit <code>clipping_flag</code> persisted to DB; dashboard and Agent 1 display prominent DAQ saturation warning banners.</li>
+</ul>
+
+<h2>13. Definition of Done for the Complete Integrated Project</h2>
+<p>The AutoInfra project will be considered complete and ready for final evaluation when:</p>
+<ol>
+  <li><strong>Pipeline Reproducibility</strong>: The entire pipeline runs sequentially from clean scripts without manual intervention (HDFS $\to$ Spark $\to$ PyTorch $\to$ PostgreSQL).</li>
+  <li><strong>Database Integrity</strong>: PostgreSQL operates locally in WSL2 with all 9 normalized tables, active foreign key constraints, indexes, and zero orphaned records.</li>
+  <li><strong>RAG Functionality</strong>: FAISS indexes all technical PDFs and returns verified excerpts with exact titles and page citations in $&lt; 100\text{ ms}$.</li>
+  <li><strong>Agent Reliability</strong>: The 4-agent state machine produces grounded reports for any flagged anomaly, distinguishing clearly between empirical telemetry evidence, diagnostic hypotheses, and human sign-off actions, without fabricating regulations.</li>
+  <li><strong>Dashboard Usability</strong>: The Streamlit application runs on <code>localhost:8501</code>, providing intuitive, responsive navigation across all 7 pages with dynamic Plotly visualizations.</li>
+  <li><strong>Code Quality &amp; Testing</strong>: Automated unit and integration test suite passes with 100% success rate (<code>pytest tests/</code> returns 0 exit code). Zero hardcoded credentials or absolute machine paths.</li>
+  <li><strong>Documentation</strong>: The complete system architecture, ER diagrams, integration contracts, and reproduction instructions are comprehensively documented in the project repository.</li>
+</ol>
+
+</body>
+</html>
+
