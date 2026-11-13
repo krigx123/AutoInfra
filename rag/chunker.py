@@ -1,0 +1,208 @@
+"""
+AutoInfra: Structure-Aware Document Chunker
+Extracts text and section metadata from OEM technical manuals and compliance PDFs,
+producing ~500 character chunks with 100 character overlap.
+"""
+
+import os
+import re
+import uuid
+from pathlib import Path
+from typing import Dict, List, Any
+
+
+def extract_pages_from_pdf(filepath: str | Path) -> List[Dict[str, Any]]:
+    """
+    Extracts text page-by-page from a PDF file using available libraries:
+    PyMuPDF (fitz) -> pypdf -> PyPDF2.
+    """
+    pages_data = []
+    filepath = Path(filepath)
+
+    # 1. Try PyMuPDF
+    try:
+        import fitz  # PyMuPDF
+        doc = fitz.open(filepath)
+        for page_idx in range(len(doc)):
+            page = doc[page_idx]
+            text = page.get_text()
+            pages_data.append({"page_number": page_idx + 1, "text": text})
+        return pages_data
+    except ImportError:
+        pass
+
+    # 2. Try pypdf
+    try:
+        import pypdf
+        reader = pypdf.PdfReader(str(filepath))
+        for page_idx, page in enumerate(reader.pages):
+            text = page.extract_text() or ""
+            pages_data.append({"page_number": page_idx + 1, "text": text})
+        return pages_data
+    except ImportError:
+        pass
+
+    # 3. Fallback to PyPDF2
+    import PyPDF2
+    reader = PyPDF2.PdfReader(str(filepath))
+    for page_idx, page in enumerate(reader.pages):
+        text = page.extract_text() or ""
+        pages_data.append({"page_number": page_idx + 1, "text": text})
+
+    return pages_data
+
+
+def detect_document_metadata(first_page_text: str, filename: str) -> Dict[str, str]:
+    """Infers document title and document code from initial text lines or filename."""
+    lines = [line.strip() for line in first_page_text.split("\n") if line.strip()]
+    doc_title = lines[0] if lines else filename.replace("_", " ").title()
+
+    doc_code = "DOC-UNKNOWN"
+    for line in lines[:5]:
+        if "DOCUMENT CODE:" in line.upper():
+            doc_code = line.split(":", 1)[1].strip()
+            break
+        elif re.search(r"\b(OEM-[A-Z0-9\-]+|STD-[A-Z0-9\-]+)\b", line):
+            match = re.search(r"\b(OEM-[A-Z0-9\-]+|STD-[A-Z0-9\-]+)\b", line)
+            doc_code = match.group(1)
+            break
+
+    if doc_code == "DOC-UNKNOWN":
+        if "rexnord" in filename.lower():
+            doc_code = "OEM-REX-ZA2115-REV2"
+            doc_title = "Rexnord ZA-2115 Bearing Manual"
+        elif "nsk" in filename.lower():
+            doc_code = "OEM-NSK-GUIDE-REV4"
+            doc_title = "NSK Bearing Maintenance Guide"
+        elif "iso" in filename.lower():
+            doc_code = "STD-ISO-10816-3-2009"
+            doc_title = "ISO 10816-3 Vibration Severity Standard"
+
+    return {"document_title": doc_title, "document_code": doc_code}
+
+
+def split_text_into_chunks(
+    text: str,
+    chunk_size: int = 500,
+    overlap: int = 100,
+) -> List[str]:
+    """
+    Splits text into ~500 char chunks with ~100 char overlap,
+    breaking cleanly on sentence boundaries (. \n ;) without splitting words.
+    """
+    text = text.strip()
+    if not text:
+        return []
+
+    if len(text) <= chunk_size:
+        return [text]
+
+    chunks = []
+    start = 0
+    while start < len(text):
+        end = start + chunk_size
+
+        if end >= len(text):
+            chunks.append(text[start:].strip())
+            break
+
+        # Look for sentence boundary near end
+        break_pos = -1
+        # Search for punctuation in the window [end - 50, end + 30]
+        window_start = max(start + 50, end - 60)
+        window_end = min(len(text), end + 40)
+        window = text[window_start:window_end]
+
+        # Preferred break points: period followed by space/newline, or newline
+        matches = list(re.finditer(r"(\. |\.\n|\n\n|\n|; )", window))
+        if matches:
+            last_match = matches[-1]
+            break_pos = window_start + last_match.end()
+        else:
+            # Fall back to word boundary
+            space_pos = text.rfind(" ", window_start, end)
+            if space_pos != -1:
+                break_pos = space_pos + 1
+            else:
+                break_pos = end
+
+        chunk_text = text[start:break_pos].strip()
+        if chunk_text:
+            chunks.append(chunk_text)
+
+        # Advance start with overlap
+        start = max(start + 1, break_pos - overlap)
+
+    return chunks
+
+
+def chunk_pdf_document(
+    filepath: str | Path,
+    chunk_size: int = 500,
+    overlap: int = 100,
+) -> List[Dict[str, Any]]:
+    """
+    Ingests a single PDF manual and breaks it into structured chunks with metadata.
+    """
+    filepath = Path(filepath)
+    pages_data = extract_pages_from_pdf(filepath)
+    if not pages_data:
+        return []
+
+    meta = detect_document_metadata(pages_data[0]["text"], filepath.stem)
+    doc_title = meta["document_title"]
+    doc_code = meta["document_code"]
+
+    all_chunks = []
+    chunk_idx = 0
+    current_section = "General Information"
+
+    for page_entry in pages_data:
+        page_num = page_entry["page_number"]
+        page_text = page_entry["text"]
+
+        lines = page_text.split("\n")
+        # Extract section header if present
+        for line in lines:
+            stripped = line.strip()
+            if stripped.upper().startswith("SECTION ") or re.match(r"^\d+\.\d+\s+[A-Z]", stripped):
+                current_section = stripped
+                break
+
+        page_chunks = split_text_into_chunks(page_text, chunk_size=chunk_size, overlap=overlap)
+
+        for text_chunk in page_chunks:
+            # Estimate token count (~4 characters per token)
+            token_count = max(1, len(text_chunk.split()))
+
+            chunk_dict = {
+                "chunk_id": str(uuid.uuid4()),
+                "chunk_index": chunk_idx,
+                "document_title": doc_title,
+                "document_code": doc_code,
+                "section_title": current_section,
+                "page_number": page_num,
+                "content": text_chunk,
+                "token_count": token_count,
+            }
+            all_chunks.append(chunk_dict)
+            chunk_idx += 1
+
+    return all_chunks
+
+
+def chunk_all_documents(
+    directory: str | Path,
+    chunk_size: int = 500,
+    overlap: int = 100,
+) -> List[Dict[str, Any]]:
+    """Recursively processes all PDF files in the specified directory."""
+    dir_path = Path(directory)
+    pdf_files = sorted(dir_path.glob("*.pdf"))
+
+    total_chunks = []
+    for pdf_file in pdf_files:
+        chunks = chunk_pdf_document(pdf_file, chunk_size=chunk_size, overlap=overlap)
+        total_chunks.extend(chunks)
+
+    return total_chunks

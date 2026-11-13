@@ -1,0 +1,106 @@
+"""
+AutoInfra: AI Agent Orchestration Service
+Coordinates the deterministic 4-agent state machine DAG without stochastic drift or hallucinations:
+Agent 1 (Interpretation) -> Agent 2 (Maintenance/RAG) -> Agent 3 (Compliance) -> Agent 4 (Report)
+"""
+
+import logging
+from typing import Dict, Any, Optional
+
+from integration.contracts.interfaces import AnomalyEventPayload, AgentReportPayload
+from agents.interpretation_agent import AnomalyInterpretationAgent
+from agents.maintenance_agent import MaintenanceKnowledgeAgent
+from agents.compliance_agent import ComplianceDocumentationAgent
+from agents.report_agent import ReportGenerationAgent
+
+logger = logging.getLogger("AutoInfra.AgentOrchestrator")
+
+
+class AgentOrchestrator:
+    """
+    Deterministic multi-agent execution pipeline for industrial anomaly investigation.
+    """
+
+    def __init__(self):
+        self.agent1 = AnomalyInterpretationAgent()
+        self.agent2 = MaintenanceKnowledgeAgent()
+        self.agent3 = ComplianceDocumentationAgent()
+        self.agent4 = ReportGenerationAgent()
+
+    def generate_incident_report(self, event: AnomalyEventPayload) -> AgentReportPayload:
+        """
+        Executes the sequential 4-agent DAG for a given AnomalyEventPayload.
+        Returns a verified AgentReportPayload contract.
+        """
+        # Initialize context state
+        context: Dict[str, Any] = {
+            "machine_id": event.machine_id,
+            "component_id": event.component_id,
+            "sensor_id": event.sensor_id,
+            "timestamp": event.timestamp,
+            "reconstruction_error": event.reconstruction_error,
+            "threshold": event.anomaly_threshold,
+            "clipping_flag": event.clipping_flag,
+            "feature_errors": event.feature_errors,
+            "model_version": event.model_version,
+            "anomaly_status": event.anomaly_status,
+        }
+
+        # Step 1: Anomaly Interpretation
+        logger.info(f"Executing Agent 1: Interpretation for {event.component_id}")
+        state1 = self.agent1.execute(context)
+        context.update(state1)
+
+        # Step 2: Maintenance Knowledge Retrieval
+        logger.info(f"Executing Agent 2: Maintenance Knowledge for {event.component_id}")
+        state2 = self.agent2.execute(context)
+        context.update(state2)
+
+        # Step 3: Compliance & ISO 10816-3 Severity
+        logger.info(f"Executing Agent 3: Compliance Documentation for {event.component_id}")
+        state3 = self.agent3.execute(context)
+        context.update(state3)
+
+        # Step 4: Report Synthesis
+        logger.info("Executing Agent 4: Final Report Generation")
+        state4 = self.agent4.execute(context)
+
+        report_payload: AgentReportPayload = state4["incident_report_payload"]
+        return report_payload
+
+    def run_compliance_check(
+        self,
+        component_id: str = "BRG-01",
+        rms_velocity: float = 2.5,
+        machine_group: int = 2,
+    ) -> Dict[str, Any]:
+        """
+        Standalone compliance check API utilized by Dashboard Page 6.
+        """
+        zone_info = ComplianceDocumentationAgent.classify_iso_zone(rms_velocity, machine_group=machine_group)
+
+        from services.rag_service import get_rag_engine
+        rag_engine = get_rag_engine()
+        chunks = rag_engine.query_knowledge_base("ISO 10816-3 severity zones safety actions", top_k=2, min_similarity=0.2)
+
+        citations = []
+        for c in chunks:
+            citations.append({
+                "code": c.document_code,
+                "title": c.document_title,
+                "section": c.section_title,
+                "page": c.page_number,
+                "text": c.content[:160] + "...",
+            })
+
+        return {
+            "component_id": component_id,
+            "rms_velocity_mms": rms_velocity,
+            "machine_group": f"Group {machine_group} (Medium Machines 15-300 kW)",
+            "zone": zone_info["zone"],
+            "rating": zone_info["rating"],
+            "color": zone_info["color"],
+            "allow_operation": zone_info["allow_operation"],
+            "remedy_window_days": zone_info.get("remedy_days", 0),
+            "citations": citations,
+        }

@@ -1,0 +1,131 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R 10 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 957 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL) '
+(DOCUMENT CODE: OEM-REX-ZA2115-REV2) '
+(SECTION 1: GENERAL SPECIFICATIONS AND MOUNTING) '
+(The Rexnord ZA-2115 is a double-row self-aligning spherical roller bearing engineered) '
+(for heavy rotary equipment, industrial gearboxes, and shaker screens.) '
+(1.1 Physical Dimensions and Dynamic Ratings:) '
+(- Shaft Diameter: 3.500 in \(88.90 mm\)) '
+(- Dynamic Load Rating C: 64,500 lbf \(286.9 kN\)) '
+(- Static Load Rating C0: 89,200 lbf \(396.8 kN\)) '
+(- Maximum Permissible Operating Speed: 2,000 RPM \(continuous oil lubrication\)) '
+(- Limiting Speed under NLGI Grade 2 Grease: 1,400 RPM) '
+(1.2 Radial Internal Clearance \(RIC\):) '
+(Standard factory clearance corresponds to ISO C3 normal fit: 0.0028 in to 0.0042 in \(0.071 - 0.107 mm\).) '
+(Failure to verify shaft journal runout \(must not exceed 0.0005 in TIR\) will induce premature race distortion.) '
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 1016 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(REXNORD ZA-2115 TECHNICAL MANUAL \(PAGE 2\)) '
+(SECTION 2: LUBRICATION SPECIFICATIONS AND INTERVALS) '
+(Correct lubrication is critical to prevent boundary friction and micro-welding in roller contact zones.) '
+(2.1 Recommended Lubricants:) '
+(- Synthetic Polyalphaolefin \(PAO\) ISO VG 220 or mineral EP oil with sulfur-phosphorus additives.) '
+(- Premium lithium-complex NLGI Grade 2 grease containing EP rust/oxidation inhibitors.) '
+(2.2 Relubrication Frequency:) '
+(- Continuous 24/7 industrial duty at 1,000-1,500 RPM requires replenishment every 500 operating hours.) '
+(- Grease replenishment quantity per pillow block housing: 45 grams \(1.6 oz\).) '
+(- Over-greasing must be prevented: excessive cavity fill exceeding 40% causes churning, hydrodynamic drag,) '
+(and rapid temperature rise above the safe 95 deg C threshold.) '
+(2.3 Lubricant Condition Monitoring:) '
+(Inspect purge grease for black discoloration, metallic sparkle, or particulate grit during monthly PM.) '
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 965 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(REXNORD ZA-2115 TECHNICAL MANUAL \(PAGE 3\)) '
+(SECTION 3: FAILURE MODES AND ROOT CAUSE TROUBLESHOOTING) '
+(3.1 Outer Ring Fatigue Flaking \(Spalling\):) '
+(Outer ring fatigue flaking produces repetitive impact shocks when rolling elements pass the defect zone.) '
+(This drives excess vibration kurtosis above 3.0 prior to gross mechanical failure.) '
+(Root Cause: Sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate RIC.) '
+(Corrective Action: Replace bearing assembly immediately; inspect housing bore for fretting corrosion.) '
+(3.2 Inner Ring Cracking and Roller Skidding:) '
+(High acceleration under inadequate preload induces roller skidding, causing metal smearing and micro-spalling.) '
+(Root Cause: Inadequate radial load, excessive clearance, or abrupt speed transitions.) '
+(Corrective Action: Verify minimum load requirements \(P >= 0.02 C\); adjust pillow block adapter torque.) '
+ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 11 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+11 0 obj
+<< /Length 891 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(REXNORD ZA-2115 TECHNICAL MANUAL \(PAGE 4\)) '
+(SECTION 4: DIAGNOSTIC CLEARANCE TOLERANCES AND RETIREMENT LIMITS) '
+(4.1 Permissible Vibration and Temperature Boundaries:) '
+(- Maximum Continuous Housing Temperature: 82 deg C \(180 deg F\).) '
+(- Alarm Threshold: 95 deg C \(203 deg F\) requires immediate load reduction and lubricant audit.) '
+(- Trip / Emergency Shutdown: 105 deg C \(221 deg F\).) '
+(4.2 Peak-to-Peak Vibration Limits:) '
+(- Normal baseline: Peak-to-Peak vibration under 1.5 g.) '
+(- Alert threshold: Peak-to-Peak >= 3.0 g indicates incipient subsurface race defects.) '
+(- Danger / Shutdown threshold: Peak-to-Peak >= 5.0 g with DAQ voltage clipping indicates severe degradation.) '
+(4.3 Human Sign-off Protocol:) '
+(Field technician must verify lubrication level, measure unmounted radial clearance, and inspect magnetic drain plugs.) '
+ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000134 00000 n 
+0000000204 00000 n 
+0000000330 00000 n 
+0000001338 00000 n 
+0000001464 00000 n 
+0000002532 00000 n 
+0000002658 00000 n 
+0000003674 00000 n 
+0000003802 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+4745
+%%EOF

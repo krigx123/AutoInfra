@@ -1,0 +1,100 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [4 0 R 6 0 R 8 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 5 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+5 0 obj
+<< /Length 923 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD) '
+(DOCUMENT CODE: STD-ISO-10816-3-2009) '
+(SECTION 1: SCOPE AND MACHINE CLASSIFICATION) '
+(ISO 10816-3 specifies evaluation criteria for vibration severity measured on non-rotating parts) '
+(of industrial machines with power ratings above 15 kW and operating speeds between 120 RPM and 15,000 RPM.) '
+(1.1 Machine Group Classifications:) '
+(- Group 1: Large machines with rated power above 300 kW \(e.g. large electrical machines, blowers, heavy pumps\).) '
+(- Group 2: Medium-sized machines with rated power between 15 kW and 300 kW, or electrical machines with shaft height 160-315 mm.) '
+(1.2 Support Flexibility Categories:) '
+(- Rigid Support: Foundation natural frequency exceeds principal excitation frequency by at least 25%.) '
+(- Flexible Support: Foundation natural frequency is lower than principal excitation frequency.) '
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+7 0 obj
+<< /Length 1095 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(ISO 10816-3 COMPLIANCE STANDARD \(PAGE 2\)) '
+(SECTION 2: VIBRATION SEVERITY ZONES AND VELOCITY THRESHOLDS) '
+(Vibration severity is measured in broad-band RMS velocity \(mm/s\) in frequency range 10 Hz to 1,000 Hz.) '
+(2.1 Severity Zone Definitions for Group 2 Machines on Rigid Supports:) '
+(- Zone A \(Good\): RMS velocity < 1.4 mm/s. Newly commissioned machine; pristine vibration condition.) '
+(- Zone B \(Acceptable\): RMS velocity 1.4 mm/s to 2.8 mm/s. Machine is suitable for unrestricted long-term operation.) '
+(- Zone C \(Unsatisfactory\): RMS velocity 2.8 mm/s to 4.5 mm/s. Continuous operation is not recommended.) '
+(  Machine may operate for limited duration until corrective maintenance can be performed.) '
+(- Zone D \(Dangerous\): RMS velocity > 4.5 mm/s. Vibration severity is sufficient to cause damage.) '
+(  Immediate shutdown and physical inspection required.) '
+(2.2 Severity Zone Definitions for Group 1 Machines or Flexible Foundations:) '
+(- Zone A: < 2.3 mm/s | Zone B: 2.3 - 4.5 mm/s | Zone C: 4.5 - 7.1 mm/s | Zone D: > 7.1 mm/s.) '
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 9 0 R /Resources << /Font << /F1 3 0 R >> >> >>
+endobj
+9 0 obj
+<< /Length 962 >>
+stream
+BT
+/F1 10 Tf
+50 740 Td
+14 TL
+(ISO 10816-3 COMPLIANCE STANDARD \(PAGE 3\)) '
+(SECTION 3: MANDATORY SAFETY ACTIONS AND AUDIT COMPLIANCE) '
+(3.1 Mandatory Regulatory Directives:) '
+(- Zone A / B: Routine quarterly vibration logging. No corrective intervention required.) '
+(- Zone C: Mandatory notification of plant maintenance supervisor. Perform acoustic stethoscopy,) '
+(  inspect lubricant samples for particulate wear metals, verify shaft alignment, and schedule remedial action within 14 days.) '
+(- Zone D: MANDATORY SAFETY LOCKOUT. Immediate electrical isolation \(LOTO\). Physical inspection before restarting.) '
+(3.2 Sensor Saturation and DAQ Integrity Clause:) '
+(If accelerometer signals demonstrate voltage clipping \(+-5.0 V DAQ saturation\), vibration severity cannot be) '
+(accurately bounded by linear RMS integration. The DAQ signal is declared corrupted and mandatory physical) '
+(inspection is enforced regardless of computed RMS figures.) '
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000197 00000 n 
+0000000323 00000 n 
+0000001297 00000 n 
+0000001423 00000 n 
+0000002570 00000 n 
+0000002696 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+3709
+%%EOF
