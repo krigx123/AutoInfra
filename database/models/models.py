@@ -1,0 +1,121 @@
+
+import uuid
+from datetime import datetime
+
+from sqlalchemy import (
+    String, Text, Float, Boolean, Integer,
+    ForeignKey, UniqueConstraint, CheckConstraint,
+    DateTime, func
+)
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Factory(Base):
+    __tablename__ = "factories"
+
+    factory_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    factory_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    location: Mapped[str | None] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Machine(Base):
+    __tablename__ = "machines"
+
+    machine_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    factory_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("factories.factory_id"), nullable=False)
+    machine_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    machine_type: Mapped[str | None] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Component(Base):
+    __tablename__ = "components"
+
+    component_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    machine_id: Mapped[str] = mapped_column(String(100), ForeignKey("machines.machine_id"), nullable=False)
+    component_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    component_type: Mapped[str | None] = mapped_column(String(100))
+
+
+class Sensor(Base):
+    __tablename__ = "sensors"
+
+    sensor_id: Mapped[str] = mapped_column(String(100), primary_key=True)
+    sensor_name: Mapped[str | None] = mapped_column(String(150))
+    sensor_type: Mapped[str | None] = mapped_column(String(100))
+    unit: Mapped[str | None] = mapped_column(String(30))
+
+
+class SensorMapping(Base):
+    __tablename__ = "sensor_mappings"
+    __table_args__ = (UniqueConstraint("sensor_id", "component_id"),)
+
+    mapping_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    sensor_id: Mapped[str] = mapped_column(String(100), ForeignKey("sensors.sensor_id"), nullable=False)
+    component_id: Mapped[str] = mapped_column(String(100), ForeignKey("components.component_id"), nullable=False)
+
+
+class AnomalyEvent(Base):
+    __tablename__ = "anomaly_events"
+    __table_args__ = (
+        CheckConstraint(
+            "anomaly_status IN ('NORMAL', 'POTENTIAL_ANOMALY')",
+            name="valid_anomaly_status"
+        ),
+        UniqueConstraint(
+            "machine_id", "component_id", "event_timestamp", "model_version",
+            name="unique_anomaly_event"
+        ),
+    )
+
+    event_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    machine_id: Mapped[str] = mapped_column(String(100), ForeignKey("machines.machine_id"), nullable=False)
+    component_id: Mapped[str] = mapped_column(String(100), ForeignKey("components.component_id"), nullable=False)
+    sensor_id: Mapped[str] = mapped_column(String(100), ForeignKey("sensors.sensor_id"), nullable=False)
+    event_timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    reconstruction_error: Mapped[float] = mapped_column(Float, nullable=False)
+    anomaly_threshold: Mapped[float] = mapped_column(Float, nullable=False)
+    anomaly_status: Mapped[str] = mapped_column(String(30), nullable=False)
+    clipping_flag: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    model_version: Mapped[str] = mapped_column(String(100), nullable=False)
+    feature_errors: Mapped[dict] = mapped_column(JSONB, default=dict, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class MaintenanceRecord(Base):
+    __tablename__ = "maintenance_records"
+
+    maintenance_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    machine_id: Mapped[str] = mapped_column(String(100), ForeignKey("machines.machine_id"), nullable=False)
+    component_id: Mapped[str | None] = mapped_column(String(100), ForeignKey("components.component_id"))
+    maintenance_type: Mapped[str] = mapped_column(String(100), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text)
+    performed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TechnicalDocument(Base):
+    __tablename__ = "technical_documents"
+
+    document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    document_title: Mapped[str] = mapped_column(String(255), nullable=False)
+    document_code: Mapped[str | None] = mapped_column(String(100), unique=True)
+    file_path: Mapped[str | None] = mapped_column(Text)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DocumentChunk(Base):
+    __tablename__ = "document_chunks"
+
+    chunk_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True)
+    document_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("technical_documents.document_id", ondelete="CASCADE"), nullable=False)
+    section_title: Mapped[str | None] = mapped_column(String(255))
+    page_number: Mapped[int | None] = mapped_column(Integer)
+    content: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
