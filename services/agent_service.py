@@ -12,6 +12,7 @@ from agents.interpretation_agent import AnomalyInterpretationAgent
 from agents.maintenance_agent import MaintenanceKnowledgeAgent
 from agents.compliance_agent import ComplianceDocumentationAgent
 from agents.report_agent import ReportGenerationAgent
+from agents.provider import resolve_agent_provider
 
 logger = logging.getLogger("AutoInfra.AgentOrchestrator")
 
@@ -19,13 +20,16 @@ logger = logging.getLogger("AutoInfra.AgentOrchestrator")
 class AgentOrchestrator:
     """
     Deterministic multi-agent execution pipeline for industrial anomaly investigation.
+    Supports optional env-configured LLM narrative enhancement with automatic
+    deterministic fallback.
     """
 
-    def __init__(self):
+    def __init__(self, provider_name: Optional[str] = None):
         self.agent1 = AnomalyInterpretationAgent()
         self.agent2 = MaintenanceKnowledgeAgent()
         self.agent3 = ComplianceDocumentationAgent()
         self.agent4 = ReportGenerationAgent()
+        self.provider = resolve_agent_provider(provider_name)
 
     def generate_incident_report(self, event: AnomalyEventPayload) -> AgentReportPayload:
         """
@@ -65,8 +69,23 @@ class AgentOrchestrator:
         logger.info("Executing Agent 4: Final Report Generation")
         state4 = self.agent4.execute(context)
 
-        report_payload: AgentReportPayload = state4["incident_report_payload"]
-        return report_payload
+        base_payload: AgentReportPayload = state4["incident_report_payload"]
+        provider_res = self.provider.enhance_summary(base_payload)
+
+        evidence = dict(base_payload.telemetry_evidence)
+        evidence["agent_provider"] = provider_res.provider_used
+        if provider_res.fallback_reason:
+            evidence["provider_fallback_reason"] = provider_res.fallback_reason
+
+        return AgentReportPayload(
+            incident_summary=provider_res.summary_text,
+            telemetry_evidence=evidence,
+            diagnostic_hypotheses=base_payload.diagnostic_hypotheses,
+            maintenance_directives=base_payload.maintenance_directives,
+            compliance_checklist=base_payload.compliance_checklist,
+            missing_evidence=base_payload.missing_evidence,
+            human_signoff_required=base_payload.human_signoff_required,
+        )
 
     def run_compliance_check(
         self,

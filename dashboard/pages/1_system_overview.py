@@ -12,12 +12,23 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import streamlit as st
-from dashboard.utils.mock_db_service import get_fleet_summary, get_recent_alerts
+from dashboard.utils.data_provider import (
+    load_fleet_summary,
+    load_recent_alerts,
+    require_backend,
+)
 
 st.title("🏭 System Overview & Fleet Health")
 st.markdown("Real-time condition monitoring overview for industrial rotary machinery.")
 
-summary = get_fleet_summary()
+backend, _ = require_backend()
+summary = load_fleet_summary(backend)
+if summary is None:
+    st.stop()
+
+if summary["total_telemetry_points"] == 0:
+    st.info("Database is connected but contains no anomaly telemetry records yet. Run `python -m services.db_ingest` to load predictions.")
+    st.stop()
 
 # KPI Metric Cards
 c1, c2, c3, c4 = st.columns(4)
@@ -59,7 +70,7 @@ st.divider()
 
 # Recent Anomaly Alert Feed
 st.subheader("Recent Anomaly Alerts (Autoencoder MSE > Q99 Cutoff)")
-recent_alerts = get_recent_alerts(limit=10)
+recent_alerts = load_recent_alerts(backend, limit=10)
 
 if not recent_alerts.empty:
     st.dataframe(

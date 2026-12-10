@@ -1,21 +1,19 @@
 # Workstream 2: PostgreSQL Database & Data Architecture
 
-## Ownership
-**Owner:** Teammate 1  
-**Target Branch:** `feature/postgresql`  
-**Dependencies:** `requirements/database.txt`
+## Overview
+Persistent 3NF PostgreSQL 16 operational store for asset metadata, anomaly events, technician maintenance sign-offs, and technical document references.
 
-## Responsibilities
-1. Establish a local PostgreSQL 16 database.
-2. Implement 3NF schema tables in `schema/schema.sql` (Factories, Machines, Components, Sensors, Sensor Mappings, Anomaly Events, Maintenance Records, Technical Documents, Document Chunks).
-3. Build SQLAlchemy 2.0 ORM models in `models/`.
-4. Implement database migration scripts using Alembic in `migrations/`.
-5. Implement query service functions in `db_service.py` to support the Streamlit dashboard.
+## Implemented Modules
+- `database/schema/schema.sql` — 3NF DDL (9 tables: `factories`, `machines`, `components`, `sensors`, `sensor_mappings`, `anomaly_events`, `maintenance_records`, `technical_documents`, `document_chunks`) + dashboard query indexes.
+- `database/models/models.py` — SQLAlchemy 2.0 declarative ORM models.
+- `database/connection.py` — Environment-configured engine, safe `get_session()` context manager, and `check_db_health()`.
+- `database/migrations/` + `alembic.ini` — Clean-DB Alembic baseline migration (`5b69dc8cb7c6`).
+- `database/db_service.py` (re-exported via `services/db_service.py`) — Parameterized fleet, asset, time/status-filtered anomaly, and maintenance queries.
+- `database/seed_data.py` (re-exported via `services/db_ingest.py`) — Idempotent ingestion of `outputs/predictions/anomaly_predictions_shared.csv` (3,936 records, clipping flags, and telemetry metadata).
 
-## Development Setup (Windows or Linux)
-You do **not** need Hadoop or WSL2 to work on this module.
+## Setup & Migration Commands
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # or: .venv\Scripts\activate on Windows
-pip install -r ../requirements/database.txt
+cp .env.example .env
+.venv/bin/alembic upgrade head
+.venv/bin/python -m services.db_ingest
 ```

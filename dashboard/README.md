@@ -1,23 +1,22 @@
 # Workstream 3: Streamlit Web Dashboard
 
-## Ownership
-**Owner:** Teammate 2  
-**Target Branch:** `feature/rag-dashboard`  
-**Dependencies:** `requirements/dashboard.txt`
+## Overview
+Multi-page industrial monitoring console (`dashboard/app.py`) wired to live PostgreSQL via `dashboard/utils/data_provider.py` and `services/db_service.py`.
 
-## Responsibilities
-1. Build the multi-page Streamlit application in `app.py`.
-2. Implement the 7 core pages:
-   - Page 1: System Overview (KPI metric cards, recent alert feed).
-   - Page 2: Machine Monitoring (Rig -> Bearings -> Sensors asset tree).
-   - Page 3: Predictive Maintenance (Plotly vibration and reconstruction error timelines).
-   - Page 4: Anomaly Details (Deep-dive diagnostic view, feature errors, clipping badge).
-   - Page 5: Maintenance Assistance (RAG manual viewer & citations).
-   - Page 6: Compliance Assistance (ISO 10816-3 severity calculator).
-   - Page 7: Report Generation (Interactive AI report builder & human sign-off form).
-3. Connect to `services/db_service.py` and `services/agent_service.py`.
+## Pages
+1. `dashboard/pages/1_system_overview.py` — Fleet KPIs, component status matrix, recent alert feed.
+2. `dashboard/pages/2_machine_monitoring.py` — Factory → Machine → Bearing → Sensor asset hierarchy.
+3. `dashboard/pages/3_predictive_maintenance.py` — Chronological vibration metrics & autoencoder MSE vs. Q99 threshold.
+4. `dashboard/pages/4_anomaly_details.py` — Feature error attribution & DAQ `±5.0 V` saturation badge.
+5. `dashboard/pages/5_maintenance_assistance.py` — Semantic search across OEM/ISO PDF manuals (`services/rag_service.py`).
+6. `dashboard/pages/6_compliance_assistance.py` — Interactive ISO 10816-3 zone gauge and regulatory citations.
+7. `dashboard/pages/7_report_generation.py` — 4-agent incident report builder, Markdown export, and PostgreSQL technician sign-off (`maintenance_records`).
+
+## Database & Opt-In Demo Mode
+- Default backend: live PostgreSQL (`services/db_service.py`).
+- If PostgreSQL is unavailable, the UI displays connection diagnostics and offers an **opt-in** sidebar toggle (`Enable DEMO DATA fallback (CSV)`) clearly labeled as **DEMO DATA**.
 
 ## Running the Dashboard
 ```bash
-streamlit run app.py
+.venv/bin/streamlit run dashboard/app.py
 ```

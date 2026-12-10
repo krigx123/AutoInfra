@@ -1,22 +1,16 @@
 # Workstream 3: RAG Document Retrieval Pipeline
 
-## Ownership
-**Owner:** Teammate 2  
-**Target Branch:** `feature/rag-dashboard`  
-**Dependencies:** `requirements/rag.txt`
+## Overview
+Extracts, chunks, embeds, and indexes OEM bearing manuals (`rexnord_za2115_bearing_manual.pdf`, `nsk_bearing_maintenance_guide.pdf`) and ISO compliance documentation (`iso_10816_3_vibration_severity.pdf`) from `data/manuals/`.
 
-## Responsibilities
-1. Ingest PDF maintenance manuals (Rexnord, NSK) and ISO 10816-3 standards placed in `data/`.
-2. Extract text and structure using PyMuPDF (fitz) with section and page preservation.
-3. Chunk documents into ~500 character units with 100 character overlap.
-4. Generate 384-dimensional dense embeddings using `sentence-transformers/all-MiniLM-L6-v2`.
-5. Build and query an in-memory FAISS `IndexFlatIP` vector index.
-6. Provide the `query_knowledge_base(query, top_k=4)` API with citation hydration.
+## Implemented Modules
+- `rag/chunker.py` — PyMuPDF extraction with document title, document code, section, and page metadata (500-char chunks, 100-char overlap).
+- `rag/embedder.py` — 384-dimensional L2-normalized embeddings via `sentence-transformers/all-MiniLM-L6-v2` (with deterministic offline fallback).
+- `rag/index_builder.py` — Persists `faiss.IndexFlatIP` (`outputs/faiss_index/manuals.index`) + `chunk_metadata.json` (with NumPy `FlatIPIndex` fallback when FAISS is unavailable).
+- `rag/ingest_docs.py` — CLI ingestion pipeline (`23` verified chunks indexed across 3 PDFs).
+- `services/rag_service.py` — Singleton `RAGEngine` returning typed `RAGChunkPayload` results.
 
-## Development Setup (Windows or Linux)
-You do **not** need Hadoop or WSL2 to work on this module.
+## Build & Verify Index
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # or: .venv\Scripts\activate on Windows
-pip install -r ../requirements/rag.txt
+.venv/bin/python -m rag.ingest_docs
 ```

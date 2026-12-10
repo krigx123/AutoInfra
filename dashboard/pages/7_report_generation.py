@@ -14,10 +14,16 @@ if str(REPO_ROOT) not in sys.path:
 import json
 import streamlit as st
 from integration.contracts.interfaces import AnomalyEventPayload
-from dashboard.utils.mock_db_service import get_bearing_ids, get_anomaly_events
+from dashboard.utils.data_provider import (
+    load_anomaly_events,
+    load_bearing_ids,
+    require_backend,
+)
 
 st.title("📋 Incident Report Generation & Sign-Off")
 st.markdown("Synthesize multi-agent diagnostic findings into a standardized incident report with technician sign-off.")
+
+backend, is_demo = require_backend()
 
 orchestrator = None
 try:
@@ -29,12 +35,15 @@ except Exception as e:
 # Anomaly Selector
 col_s1, col_s2 = st.columns(2)
 with col_s1:
-    bearing_ids = get_bearing_ids()
+    bearing_ids = load_bearing_ids(backend)
+    if not bearing_ids:
+        st.info("No components found in PostgreSQL. Run `python -m services.db_ingest` first.")
+        st.stop()
     selected_brg = st.selectbox("Select Component:", bearing_ids, index=0)
 with col_s2:
-    events_df = get_anomaly_events(bearing_id=selected_brg, status="POTENTIAL_ANOMALY")
+    events_df = load_anomaly_events(backend, bearing_id=selected_brg, status="POTENTIAL_ANOMALY")
     if events_df.empty:
-        events_df = get_anomaly_events(bearing_id=selected_brg)
+        events_df = load_anomaly_events(backend, bearing_id=selected_brg)
 
 if events_df.empty:
     st.warning("No events available for this component.")
@@ -129,10 +138,25 @@ else:
             submitted = st.form_submit_button("✅ Sign Off & Commit to Maintenance Audit Trail")
 
             if submitted:
-                st.success(
-                    f"Maintenance Record Committed! Signed off by {tech_name} ({tech_id}). "
-                    f"Status updated to: {'CONFIRMED FAULT' if confirmed_fault else 'FALSE POSITIVE / CLEARED'}."
-                )
+                outcome = "CONFIRMED_FAULT" if confirmed_fault else "FALSE_POSITIVE_CLEARED"
+                if not is_demo and hasattr(backend, "create_maintenance_record"):
+                    try:
+                        rec_id = backend.create_maintenance_record(
+                            machine_id=str(event_row["machine_id"]),
+                            component_id=selected_brg,
+                            maintenance_type=outcome,
+                            description=f"[{tech_id} - {tech_name}] {action_taken}",
+                        )
+                        st.success(
+                            f"Maintenance Record `{rec_id}` committed to PostgreSQL! Signed off by {tech_name} ({tech_id})."
+                        )
+                    except Exception as exc:
+                        st.error(f"Failed to persist maintenance record to PostgreSQL: {exc}")
+                else:
+                    st.info(
+                        f"DEMO MODE: Sign-off recorded in session only by {tech_name} ({tech_id}) "
+                        f"as {outcome}."
+                    )
 
         # Download Report
         report_markdown = f"""# AutoInfra Industrial Incident Report

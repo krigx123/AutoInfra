@@ -13,12 +13,16 @@ if str(REPO_ROOT) not in sys.path:
 
 import streamlit as st
 import pandas as pd
-from dashboard.utils.mock_db_service import get_machine_hierarchy
+from dashboard.utils.data_provider import load_machine_hierarchy, require_backend
 
 st.title("⚙️ Machine Architecture & Sensor Hierarchy")
 st.markdown("Asset decomposition: Factory ➔ Machine ➔ Component Bearing ➔ High-Frequency Accelerometer.")
 
-hierarchy = get_machine_hierarchy()
+backend, _ = require_backend()
+hierarchy = load_machine_hierarchy(backend)
+if hierarchy is None or not hierarchy.get("components"):
+    st.info("No machine or component records found in PostgreSQL. Run `python -m services.db_ingest` to initialize assets.")
+    st.stop()
 factory = hierarchy["factory"]
 machine = hierarchy["machine"]
 components = hierarchy["components"]

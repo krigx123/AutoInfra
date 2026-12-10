@@ -1,6 +1,6 @@
 {
   "0": {
-    "chunk_id": "04a117c4-2666-4fcf-99af-623ab1c520a8",
+    "chunk_id": "bbb85fca-24ab-4a73-9c00-b126320a9010",
     "chunk_index": 0,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
@@ -10,17 +10,17 @@
     "token_count": 67
   },
   "1": {
-    "chunk_id": "c6c9aa80-74bf-4658-8a89-07c232a17e02",
+    "chunk_id": "0095e632-d4d6-4f01-acbf-ea90caaa6926",
     "chunk_index": 1,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
     "section_title": "SECTION 1: SCOPE AND MACHINE CLASSIFICATION",
     "page_number": 1,
-    "content": "arge machines with rated power above 300 kW (e.g. large electrical machines, blowers, heavy pumps).\n- Group 2: Medium-sized machines with rated power between 15 kW and 300 kW, or electrical machines with shaft height 160-315 mm.\n1.2 Support Flexibility Categories:\n- Rigid Support: Foundation natural frequency exceeds principal excitation frequency by at least 25%.\n- Flexible Support: Foundation natural frequency is lower than principal excitation frequency.",
-    "token_count": 67
+    "content": "arge machines with rated power above 300 kW (e.g. large electrical machines, blowers, heavy pumps).\n- Group 2: Medium-sized machines with rated power between 15 kW and 300 kW, or electrical machines with shaft height 160-3\n1.2 Support Flexibility Categories:\n- Rigid Support: Foundation natural frequency exceeds principal excitation frequency by at least 25%.\n- Flexible Support: Foundation natural frequency is lower than principal excitation frequency.",
+    "token_count": 66
   },
   "2": {
-    "chunk_id": "bf362046-c558-4e71-a103-c8010ef487e0",
+    "chunk_id": "e6c7e20b-9a61-42ab-bc18-92394b297eeb",
     "chunk_index": 2,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
@@ -30,7 +30,7 @@
     "token_count": 75
   },
   "3": {
-    "chunk_id": "6cffd9ce-882b-427a-a020-016798089186",
+    "chunk_id": "fd3b3abb-0a7b-4179-8d99-d099055ea4ee",
     "chunk_index": 3,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
@@ -40,7 +40,7 @@
     "token_count": 76
   },
   "4": {
-    "chunk_id": "403868b9-93a3-4dc8-a61b-313ae7c5b938",
+    "chunk_id": "e337ce94-7f7e-4111-b3ce-d893540aee74",
     "chunk_index": 4,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
@@ -50,7 +50,7 @@
     "token_count": 40
   },
   "5": {
-    "chunk_id": "8caf8faa-50c1-4933-a06f-d5d56fe630b0",
+    "chunk_id": "b395b67e-4557-45a2-ae4c-d01bc1b1a244",
     "chunk_index": 5,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
@@ -60,7 +60,7 @@
     "token_count": 70
   },
   "6": {
-    "chunk_id": "f2f5d02e-0c8a-42fa-a577-e24b14214a5f",
+    "chunk_id": "c17c2c73-1518-4bdd-84d0-ea92ac16344d",
     "chunk_index": 6,
     "document_title": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD",
     "document_code": "STD-ISO-10816-3-2009",
@@ -70,7 +70,7 @@
     "token_count": 63
   },
   "7": {
-    "chunk_id": "71134620-8d72-499d-8df1-df887f326925",
+    "chunk_id": "b401cde0-c958-41e8-b404-f9b91b48ab83",
     "chunk_index": 0,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -80,7 +80,7 @@
     "token_count": 65
   },
   "8": {
-    "chunk_id": "e8a15d07-086d-481b-b8eb-a5ca7b73c2e5",
+    "chunk_id": "4509e388-1fe6-4af4-b54e-f86f48d68a8b",
     "chunk_index": 1,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -90,7 +90,7 @@
     "token_count": 68
   },
   "9": {
-    "chunk_id": "743e5a2a-90b7-4fa0-8444-fcd135f073ff",
+    "chunk_id": "cf89840e-0c07-4712-bd5e-eb1b895519ce",
     "chunk_index": 2,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -100,7 +100,7 @@
     "token_count": 28
   },
   "10": {
-    "chunk_id": "8f2f8421-98b5-468c-b627-a0d2a177b112",
+    "chunk_id": "a92f6ee9-de5d-429d-b77b-7582d5d247a5",
     "chunk_index": 3,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -110,7 +110,7 @@
     "token_count": 61
   },
   "11": {
-    "chunk_id": "2c522e4f-1326-4655-9a28-e7b8a2d1aa98",
+    "chunk_id": "5e18865c-472d-4d99-98d5-31f2c7c10bca",
     "chunk_index": 4,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -120,7 +120,7 @@
     "token_count": 66
   },
   "12": {
-    "chunk_id": "cf574490-4728-418b-bae0-bc77d00c9000",
+    "chunk_id": "83846591-10aa-46b8-9201-3aded0180bc5",
     "chunk_index": 5,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -130,7 +130,7 @@
     "token_count": 66
   },
   "13": {
-    "chunk_id": "8206f3d5-cfd2-43e8-b46e-d10cb3787ab4",
+    "chunk_id": "cbf1de69-ca38-4230-849f-67b9428fa560",
     "chunk_index": 6,
     "document_title": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE",
     "document_code": "OEM-NSK-GUIDE-REV4",
@@ -140,7 +140,7 @@
     "token_count": 63
   },
   "14": {
-    "chunk_id": "5fd7f09a-18f2-4653-a10e-e94b4d95a948",
+    "chunk_id": "457c5291-0c54-488e-b97a-a9341fa0f944",
     "chunk_index": 0,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -150,7 +150,7 @@
     "token_count": 67
   },
   "15": {
-    "chunk_id": "f522e191-381e-4a70-95f3-e430005d2083",
+    "chunk_id": "4568430e-2ea2-47d6-baf8-1e581ed990f6",
     "chunk_index": 1,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -160,7 +160,7 @@
     "token_count": 80
   },
   "16": {
-    "chunk_id": "df817877-5865-461c-8d8d-41e0c7e26580",
+    "chunk_id": "5b395d33-4dda-4bd3-9725-e89a94094e1d",
     "chunk_index": 2,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -170,7 +170,7 @@
     "token_count": 65
   },
   "17": {
-    "chunk_id": "69272007-1adc-487b-863c-5da87e156075",
+    "chunk_id": "9f0302be-4008-4ec8-9779-866528e778db",
     "chunk_index": 3,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -180,7 +180,7 @@
     "token_count": 69
   },
   "18": {
-    "chunk_id": "e7faa448-816a-4a1d-b6ce-0cd9ebde5d57",
+    "chunk_id": "1a36bca8-a5b0-4f0b-90f1-69f252d17bbd",
     "chunk_index": 4,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -190,7 +190,7 @@
     "token_count": 17
   },
   "19": {
-    "chunk_id": "affbb612-3c60-44b7-b717-4cf3a9a884cc",
+    "chunk_id": "938928d2-47d5-48b6-8678-8d24bee73221",
     "chunk_index": 5,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -200,7 +200,7 @@
     "token_count": 73
   },
   "20": {
-    "chunk_id": "6d1a2048-62ff-4a56-9e9e-cdd6568ed3db",
+    "chunk_id": "d11716d2-03f7-4225-8416-f2bb513b2570",
     "chunk_index": 6,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -210,7 +210,7 @@
     "token_count": 58
   },
   "21": {
-    "chunk_id": "f7dc46ed-395e-4992-8fbd-aa9f363e90c7",
+    "chunk_id": "62481de4-2113-461e-bf07-ef557201de73",
     "chunk_index": 7,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",
@@ -220,7 +220,7 @@
     "token_count": 70
   },
   "22": {
-    "chunk_id": "af6fa406-ef0d-442a-b092-505ee86b9953",
+    "chunk_id": "672d2cf7-9793-441f-bd81-e584698a7992",
     "chunk_index": 8,
     "document_title": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL",
     "document_code": "OEM-REX-ZA2115-REV2",

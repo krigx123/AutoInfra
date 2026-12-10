@@ -12,11 +12,16 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import streamlit as st
-from dashboard.utils.mock_db_service import get_bearing_ids
+from dashboard.utils.data_provider import load_bearing_ids, require_backend
 from dashboard.utils.charts import create_iso_zone_indicator
 
 st.title("⚖️ ISO 10816-3 Compliance & Safety Audit")
 st.markdown("Automated vibration severity assessment and regulatory compliance verification.")
+
+backend, _ = require_backend()
+bearing_ids = load_bearing_ids(backend)
+if not bearing_ids:
+    bearing_ids = ["BRG-01", "BRG-02", "BRG-03", "BRG-04"]
 
 agent_service = None
 try:
@@ -27,7 +32,6 @@ except Exception as e:
 
 col1, col2 = st.columns(2)
 with col1:
-    bearing_ids = get_bearing_ids()
     selected_brg = st.selectbox("Select Component:", bearing_ids, index=0)
     machine_group = st.selectbox(
         "Machine Classification:",

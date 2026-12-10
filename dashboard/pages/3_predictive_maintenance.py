@@ -12,7 +12,11 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import streamlit as st
-from dashboard.utils.mock_db_service import get_bearing_ids, get_telemetry_series
+from dashboard.utils.data_provider import (
+    load_bearing_ids,
+    load_telemetry_series,
+    require_backend,
+)
 from dashboard.utils.charts import (
     create_vibration_timeline_chart,
     create_reconstruction_error_chart,
@@ -21,11 +25,15 @@ from dashboard.utils.charts import (
 st.title("📈 Predictive Maintenance & Telemetry Trends")
 st.markdown("Chronological vibration trends and unsupervised autoencoder anomaly boundaries.")
 
-bearing_ids = get_bearing_ids()
+backend, _ = require_backend()
+bearing_ids = load_bearing_ids(backend)
+if not bearing_ids:
+    st.info("No components found in PostgreSQL. Run `python -m services.db_ingest` to ingest asset telemetry.")
+    st.stop()
 selected_brg = st.selectbox("Select Bearing Channel:", bearing_ids, index=0)
 
 # Load series data
-df = get_telemetry_series(selected_brg)
+df = load_telemetry_series(backend, selected_brg)
 
 if df.empty:
     st.warning(f"No telemetry data available for {selected_brg}.")

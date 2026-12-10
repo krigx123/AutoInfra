@@ -12,13 +12,21 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import streamlit as st
-from dashboard.utils.mock_db_service import get_bearing_ids, get_anomaly_events
+from dashboard.utils.data_provider import (
+    load_anomaly_events,
+    load_bearing_ids,
+    require_backend,
+)
 from dashboard.utils.charts import create_feature_error_bar
 
 st.title("🔍 Anomaly Diagnostics & Error Attribution")
 st.markdown("Deconstruct anomalous events into feature contributions and inspect acquisition integrity.")
 
-bearing_ids = get_bearing_ids()
+backend, _ = require_backend()
+bearing_ids = load_bearing_ids(backend)
+if not bearing_ids:
+    st.info("No components found in PostgreSQL. Run `python -m services.db_ingest` to ingest predictions.")
+    st.stop()
 col_s1, col_s2 = st.columns(2)
 with col_s1:
     selected_brg = st.selectbox("Filter Bearing:", bearing_ids, index=0)
@@ -26,7 +34,7 @@ with col_s2:
     status_filter = st.selectbox("Status Filter:", ["POTENTIAL_ANOMALY", "NORMAL", "ALL"], index=0)
 
 status_arg = None if status_filter == "ALL" else status_filter
-events_df = get_anomaly_events(bearing_id=selected_brg, status=status_arg)
+events_df = load_anomaly_events(backend, bearing_id=selected_brg, status=status_arg)
 
 if events_df.empty:
     st.info("No matching events found for current selection.")
