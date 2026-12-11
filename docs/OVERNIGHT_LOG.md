@@ -40,3 +40,16 @@ Every entry: **what / why / alternatives considered**. Numbers quoted here come 
 - `services/__init__.py` made lazy (PEP 562) to break an import cycle (`agents → services.iso_estimator → services/__init__ → agents`).
 - Tests: `tests/test_iso_estimator.py` (8 tests: unit conversion, defect frequencies, boundaries, labelling, monotonicity, signal-loss/clipping/missing, real-feature lookup, independence from reconstruction error). Suite: **41 passed**.
 
+## Task 3 — Risk engine (`risk/risk_engine.py`)
+
+- Deterministic 0–100 score = `100 × Σ wᵢ·sᵢ` over six factors; every factor returns raw value, sub-score, weight, points and a one-line explanation (`RiskFactorContribution`), wrapped in the new frozen `RiskAssessmentPayload` contract (immutable → an LLM provider cannot overwrite the score; tested).
+- Weights (config dict `DEFAULT_RISK_CONFIG`, version `risk-v1.0`): error_ratio 0.30, persistence 0.25, trend 0.15, iso_zone 0.15, clipping 0.05, history 0.10.
+  - *Why these:* the model's own evidence (how far beyond the calibrated Q99 cutoff, and whether it is sustained) carries most weight (0.55); physics (ISO estimate) and dynamics (trend) are corroborating (0.30); clipping is mostly handled by a level floor so its additive weight is small; history is low because the IMS run contains only one episode per bearing. *Alternative:* learned weights (logistic regression) — rejected: no failure labels beyond one run, and the brief asks for explainable, documented weights.
+- Normalisations: ratio → `log10(r)/log10(100)` (log because errors span 4 orders of magnitude: 0.001 … 2553); persistence = fraction of the last 12 windows (2 h); trend = OLS slope of `log10(max(error, threshold))` in decades/hour, saturating at +0.25. *Decision:* flooring at the threshold so that sub-threshold noise has zero trend — the first version without the floor scored 12/100 on a healthy day purely from noise.
+- Level bands 25/50/75; escalation floors (monotone): DAQ clipping or indicative Zone D ⇒ at least HIGH.
+- Signal-loss windows (last 2 snapshots) are scored but carry `data_quality="SIGNAL_LOSS"` and an explicit warning in the summary, because their huge reconstruction errors come from a dead signal.
+- Observed on real data (`risk_trend`, every window): BRG-01 LOW 645 / MEDIUM 130 / HIGH 195 / CRITICAL 14 windows; BRG-03 LOW 982 / HIGH 2. BRG-01 at 2004-02-19 06:02 → 73.7 (HIGH); at 2004-02-14 06:02 → 0.0 (LOW).
+- `services/history_service.py` (shared with Task 4): `derive_fault_episodes` = maximal runs of POTENTIAL_ANOMALY windows bridging ≤1 NORMAL gap, ≥3 anomalous windows; shorter runs are "isolated alerts". *Alternatives:* fixed time-window clustering (rejected: arbitrary boundaries) or requiring zero gaps (rejected: BRG-01's degradation flickers around the threshold and would fragment into dozens of "episodes"). Result: one episode per bearing (BRG-01 starts 2004-02-16 21:12, 343 anomalous windows).
+- History factor counts episodes that *ended before* the current 2-hour window — so it is 0 everywhere in this single-run dataset. Kept deliberately rather than inflating it with the ongoing episode (that is already covered by persistence).
+- Tests: `tests/test_risk_engine.py` (17) and `tests/test_history_service.py` (4).
+

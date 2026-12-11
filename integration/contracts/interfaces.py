@@ -114,3 +114,4 @@ class RiskAssessmentPayload:
     weights: Dict[str, float]
     config_version: str
     summary: str
+    data_quality: str = "OK"                  # OK | DAQ_CLIPPED | SIGNAL_LOSS | NO_TELEMETRY
