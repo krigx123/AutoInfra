@@ -114,7 +114,12 @@ class ComplianceDocumentationAgent(BaseAgent):
                     f"{estimate.accel_rms_g:.3f} g RMS at {estimate.reference_frequency_hz:.1f} Hz "
                     f"(conservative 1x bound {estimate.velocity_upper_bound_mms:.1f} mm/s)"
                 ),
-                "directive": "Permissible for long-term run" if zone_info["allow_operation"] else "Immediate remedial action / inspection required",
+                "directive": {
+                    "Zone A": "Permissible for long-term run",
+                    "Zone B": "Permissible for long-term run",
+                    "Zone C": "Continuous operation not recommended; limited-duration operation until corrective maintenance",
+                    "Zone D": "Immediate shutdown and physical inspection required",
+                }.get(zone_info["zone"], "Severity cannot be bounded from this signal; physical inspection required"),
                 **zone_cite,
             })
 

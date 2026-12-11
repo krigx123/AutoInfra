@@ -166,3 +166,19 @@ Scripts in `evaluation/`, results in `outputs/evaluation_phase6/`, write-up in `
   automatically when a key is set. Added escalation comparison vs proxy labels (risk engine vs
   severity rule vs raw alarm).
 - Tests: `tests/test_evaluation_grounding.py` (3), `tests/test_evaluation_ml.py` (3). Full suite: **91 passed**.
+
+## Task 9 — End-to-end demo
+
+- `scripts/run_demo.py`: picks the last flagged BRG-01 snapshot with usable signal
+  (2004-02-19 06:02:39; the 06:12/06:22 snapshots are signal loss), runs
+  `AgentOrchestrator.generate_incident_report` (LangGraph workflow) and prints anomaly →
+  diagnosis → retrieved evidence → safety/compliance requirement → risk → RCA, then saves
+  `outputs/demo/incident_BRG-01_20040219T060239.{md,json}`. Uses the predictions CSV for the
+  event so it runs without PostgreSQL; history uses the DB when reachable.
+- Result in this run: ADVANCED_SPALLING, confidence 0.90, risk 73.7/100 HIGH, Zone C (3.19 mm/s est.).
+- Wording fix found while reading the demo output: the Zone C checklist directive said
+  "Immediate remedial action / inspection required" while the cited ISO text says continuous
+  operation is not recommended and remedial action within 14 days. Directive is now zone-specific
+  and follows the cited text. (Phase 6 evaluation ran before this wording change; the change adds
+  no numbers, so groundedness/hallucination results are unaffected.)
+- Test: `tests/test_run_demo.py`. Full suite: **92 passed**.
