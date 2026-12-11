@@ -1,0 +1,109 @@
+{
+  "llm_variants_run": false,
+  "report_variants": [
+    {
+      "variant": "A template (no RAG)",
+      "reports": 14,
+      "latency_ms_median": 0.018,
+      "actionable_items_mean": 1.0,
+      "groundedness_items_mean": 0.0,
+      "document_citations_mean": 0.0,
+      "ungrounded_unit_numbers": 0,
+      "diagnosis_with_confidence": 0.0,
+      "iso_zone_from_acceleration": 0.0,
+      "cited_safety_requirement": 0.0,
+      "risk_score": 0.0,
+      "asset_history": 0.0,
+      "root_cause_analysis": 0.0,
+      "source_list": 0.0
+    },
+    {
+      "variant": "B RAG",
+      "reports": 14,
+      "latency_ms_median": 1.652,
+      "actionable_items_mean": 4.571,
+      "groundedness_items_mean": 1.0,
+      "document_citations_mean": 0.0,
+      "ungrounded_unit_numbers": 0,
+      "diagnosis_with_confidence": 0.0,
+      "iso_zone_from_acceleration": 1.0,
+      "cited_safety_requirement": 0.143,
+      "risk_score": 0.0,
+      "asset_history": 0.0,
+      "root_cause_analysis": 0.0,
+      "source_list": 0.0
+    },
+    {
+      "variant": "C full AutoInfra",
+      "reports": 14,
+      "latency_ms_median": 91.679,
+      "actionable_items_mean": 4.571,
+      "groundedness_items_mean": 1.0,
+      "document_citations_mean": 6.357,
+      "ungrounded_unit_numbers": 0,
+      "diagnosis_with_confidence": 1.0,
+      "iso_zone_from_acceleration": 1.0,
+      "cited_safety_requirement": 0.143,
+      "risk_score": 1.0,
+      "asset_history": 1.0,
+      "root_cause_analysis": 1.0,
+      "source_list": 1.0
+    }
+  ],
+  "escalation": [
+    {
+      "escalation_rule": "A template / B RAG (severity >= 3x threshold)",
+      "tp": 100,
+      "fp": 103,
+      "fn": 0,
+      "precision": 0.4926,
+      "recall": 1.0,
+      "f1": 0.6601,
+      "fpr_controls": 0.0701,
+      "n_scored": 1570,
+      "unmatched_risk_rows": 0
+    },
+    {
+      "escalation_rule": "C full AutoInfra (risk HIGH or CRITICAL)",
+      "tp": 71,
+      "fp": 45,
+      "fn": 29,
+      "precision": 0.6121,
+      "recall": 0.71,
+      "f1": 0.6574,
+      "fpr_controls": 0.0306,
+      "n_scored": 1570,
+      "unmatched_risk_rows": 0
+    },
+    {
+      "escalation_rule": "model alarm only (error > threshold)",
+      "tp": 100,
+      "fp": 160,
+      "fn": 0,
+      "precision": 0.3846,
+      "recall": 1.0,
+      "f1": 0.5556,
+      "fpr_controls": 0.1088,
+      "n_scored": 1570,
+      "unmatched_risk_rows": 0
+    }
+  ],
+  "qa_keyword_recall": {
+    "extractive_rag_top1": 0.75,
+    "extractive_rag_top3": 0.975,
+    "llm_only": "not run: no API key",
+    "llm_rag": "not run: no API key"
+  },
+  "run": {
+    "generated_utc": "2026-12-11T20:47:02+00:00",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "embedding_engine": "hashed-projection-fallback",
+    "llm_keys_present": {
+      "OPENAI_API_KEY": false,
+      "GEMINI_API_KEY": false,
+      "GOOGLE_API_KEY": false
+    }
+  }
+}

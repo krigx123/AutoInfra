@@ -192,3 +192,30 @@ def resolve_agent_provider(provider_name: Optional[str] = None) -> AgentProvider
     if selected in ("", "deterministic"):
         return AgentProvider()
     return OptionalLLMProvider(selected)
+
+
+def llm_complete(prompt: str, backend: Optional[str] = None, max_tokens: int = 300) -> Optional[str]:
+    """
+    Raw single-turn completion used by the evaluation scripts (LLM-only vs LLM+RAG comparison).
+    Returns None when no backend/key is configured or the call fails, so callers can fall back.
+    """
+    name = (backend or os.getenv("AUTOINFRA_AGENT_PROVIDER", "")).lower().strip()
+    if not name:
+        name = "openai" if os.getenv("OPENAI_API_KEY") else ("gemini" if os.getenv("GEMINI_API_KEY") else "")
+    try:
+        if name == "openai" and os.getenv("OPENAI_API_KEY"):
+            from openai import OpenAI  # type: ignore
+
+            resp = OpenAI(api_key=os.getenv("OPENAI_API_KEY")).chat.completions.create(
+                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), messages=[{"role": "user", "content": prompt}],
+                max_tokens=max_tokens, temperature=0.0)
+            return (resp.choices[0].message.content or "").strip() or None
+        if name == "gemini" and os.getenv("GEMINI_API_KEY"):
+            from google import genai  # type: ignore
+
+            resp = genai.Client(api_key=os.getenv("GEMINI_API_KEY")).models.generate_content(
+                model=os.getenv("GEMINI_MODEL", "gemini-2.0-flash"), contents=prompt)
+            return (getattr(resp, "text", "") or "").strip() or None
+    except Exception as exc:  # pragma: no cover - network path
+        logger.warning("llm_complete failed (%s): %s", name, exc)
+    return None

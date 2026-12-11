@@ -137,3 +137,32 @@ Every entry: **what / why / alternatives considered**. Numbers quoted here come 
   (old UI, viewport-only), after: `docs/screenshots/after/` incl. a generated report.
 - Tests: page 8 added to the AppTest render list; new test clicks "Generate report" on page 7.
   Result: **85 passed**.
+
+## Task 8 — Phase 6 evaluation
+
+Scripts in `evaluation/`, results in `outputs/evaluation_phase6/`, write-up in `docs/EVALUATION.md`.
+
+- **Proxy labels (ML).** Positives = last K BRG-01 test snapshots (K = 50/100/200/300); negatives =
+  BRG-02/03/04 test snapshots. Primary protocol excludes the earlier BRG-01 transition windows
+  (alternative "strict" protocol counts them as negatives; both reported). Signal-loss snapshots
+  (RMS < 0.01 g) excluded by default (variant keeps them). Why: the brief's definition, plus
+  avoiding scoring rig-stop artefacts as detections. Alternative considered: label by episode
+  start — rejected as circular (episodes are derived from the same alarms).
+- **Lead time** = first run of P consecutive anomalous test snapshots (P = 3 matches the episode
+  definition; P = 6 also reported) to end of run; also to first DAQ clipping.
+- **Spark.** No raw IMS / HDFS here → synthetic files in the exact raw format (984 × 20,480 × 4,
+  524 MB) under git-ignored `data/raw/synthetic_ims_2nd_test/`, unchanged `extract_features`,
+  Spark `local[*]`. Labelled synthetic everywhere. `--raw-dir` runs it on real files.
+- **RAG labels** written from the chunk metadata before running the retriever; relevance at
+  (document, page) level because chunks overlap within a page. Cut-off disabled for ranking
+  metrics; production cut-off reported separately.
+- **Grounding checker** (`evaluation/grounding.py`): chunk existence (index + PostgreSQL), page
+  match, verbatim excerpt, and unit-bearing numbers must appear in retrieved text or the system's
+  own measurements. First version accepted a fabricated 7.9 mm/s because it equals a rounded
+  Pearson kurtosis (7.892) — documented as a rounding-tolerant lower bound; timestamps/UUIDs/IDs
+  removed from the number pool to reduce collisions; tests use a forged directive.
+- **Comparison.** No LLM key → deterministic stand-ins A (template, no RAG), B (legacy RAG
+  pipeline), C (full workflow). Added `agents.provider.llm_complete` so LLM-only / LLM+RAG QA runs
+  automatically when a key is set. Added escalation comparison vs proxy labels (risk engine vs
+  severity rule vs raw alarm).
+- Tests: `tests/test_evaluation_grounding.py` (3), `tests/test_evaluation_ml.py` (3). Full suite: **91 passed**.

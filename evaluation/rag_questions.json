@@ -1,25 +1,287 @@
 {
-  "description": "Labelled retrieval set for the three project-generated reference manuals in data/manuals/. Each question lists the document code and page(s) that contain the answer; a retrieved chunk counts as relevant when its (document_code, page_number) is in `expected`. Written by reading outputs/faiss_index/chunk_metadata.json, before running the retriever.",
-  "questions": [
-    {"id": "Q01", "question": "What RMS velocity range defines Zone C for a Group 2 machine on a rigid support?", "expected": [["STD-ISO-10816-3-2009", 2]]},
-    {"id": "Q02", "question": "Which zone boundaries apply to Group 1 machines or flexible foundations?", "expected": [["STD-ISO-10816-3-2009", 2]]},
-    {"id": "Q03", "question": "What frequency range is vibration severity measured in for ISO 10816-3?", "expected": [["STD-ISO-10816-3-2009", 2]]},
-    {"id": "Q04", "question": "What power rating and speed range does ISO 10816-3 cover, and how are machine groups classified?", "expected": [["STD-ISO-10816-3-2009", 1]]},
-    {"id": "Q05", "question": "What mandatory actions are required when vibration is in Zone D?", "expected": [["STD-ISO-10816-3-2009", 3]]},
-    {"id": "Q06", "question": "What must be done if the accelerometer signal shows DAQ voltage clipping or saturation?", "expected": [["STD-ISO-10816-3-2009", 3]]},
-    {"id": "Q07", "question": "Within how many days must remedial action be scheduled for Zone C?", "expected": [["STD-ISO-10816-3-2009", 3]]},
-    {"id": "Q08", "question": "What does high kurtosis indicate about a rolling element bearing?", "expected": [["OEM-NSK-GUIDE-REV4", 1], ["OEM-NSK-GUIDE-REV4", 3]]},
-    {"id": "Q09", "question": "What is ball pass frequency outer race (BPFO)?", "expected": [["OEM-NSK-GUIDE-REV4", 1]]},
-    {"id": "Q10", "question": "Which grease should be used when the operating temperature is between 80 and 120 deg C?", "expected": [["OEM-NSK-GUIDE-REV4", 2]]},
-    {"id": "Q11", "question": "What does a sudden temperature rise in a steady-state machine signify?", "expected": [["OEM-NSK-GUIDE-REV4", 2]]},
-    {"id": "Q12", "question": "High kurtosis with elevated RMS: what is the diagnosis and the recommended action?", "expected": [["OEM-NSK-GUIDE-REV4", 3]]},
-    {"id": "Q13", "question": "When must a bearing be locked out and replaced, and within how many operating hours?", "expected": [["OEM-NSK-GUIDE-REV4", 3]]},
-    {"id": "Q14", "question": "What is the dynamic load rating and maximum operating speed of the Rexnord ZA-2115?", "expected": [["OEM-REX-ZA2115-REV2", 1]]},
-    {"id": "Q15", "question": "How often should the ZA-2115 be relubricated and how much grease per pillow block housing?", "expected": [["OEM-REX-ZA2115-REV2", 2]]},
-    {"id": "Q16", "question": "What is the root cause of outer ring fatigue flaking (spalling) and the corrective action?", "expected": [["OEM-REX-ZA2115-REV2", 3]]},
-    {"id": "Q17", "question": "What causes roller skidding and inner ring cracking?", "expected": [["OEM-REX-ZA2115-REV2", 3]]},
-    {"id": "Q18", "question": "What housing temperature triggers an alarm or an emergency trip for the ZA-2115?", "expected": [["OEM-REX-ZA2115-REV2", 4]]},
-    {"id": "Q19", "question": "What peak-to-peak vibration level indicates incipient subsurface race defects?", "expected": [["OEM-REX-ZA2115-REV2", 4]]},
-    {"id": "Q20", "question": "What must the field technician verify during human sign-off?", "expected": [["OEM-REX-ZA2115-REV2", 4]]}
-  ]
+ "description": "Labelled retrieval set for the three project-generated reference manuals in data/manuals/. Each question lists the document code and page(s) that contain the answer; a retrieved chunk counts as relevant when its (document_code, page_number) is in `expected`. Written by reading outputs/faiss_index/chunk_metadata.json, before running the retriever. `answer_keywords` are the facts a correct answer must contain (case-insensitive substring match), used by the LLM-only vs LLM+RAG comparison.",
+ "questions": [
+  {
+   "id": "Q01",
+   "question": "What RMS velocity range defines Zone C for a Group 2 machine on a rigid support?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     2
+    ]
+   ],
+   "answer_keywords": [
+    "2.8",
+    "4.5"
+   ]
+  },
+  {
+   "id": "Q02",
+   "question": "Which zone boundaries apply to Group 1 machines or flexible foundations?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     2
+    ]
+   ],
+   "answer_keywords": [
+    "2.3",
+    "4.5",
+    "7.1"
+   ]
+  },
+  {
+   "id": "Q03",
+   "question": "What frequency range is vibration severity measured in for ISO 10816-3?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     2
+    ]
+   ],
+   "answer_keywords": [
+    "10",
+    "1,000"
+   ]
+  },
+  {
+   "id": "Q04",
+   "question": "What power rating and speed range does ISO 10816-3 cover, and how are machine groups classified?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     1
+    ]
+   ],
+   "answer_keywords": [
+    "15 kW",
+    "15,000"
+   ]
+  },
+  {
+   "id": "Q05",
+   "question": "What mandatory actions are required when vibration is in Zone D?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "LOTO",
+    "lockout"
+   ]
+  },
+  {
+   "id": "Q06",
+   "question": "What must be done if the accelerometer signal shows DAQ voltage clipping or saturation?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "clipping",
+    "physical inspection"
+   ]
+  },
+  {
+   "id": "Q07",
+   "question": "Within how many days must remedial action be scheduled for Zone C?",
+   "expected": [
+    [
+     "STD-ISO-10816-3-2009",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "14 days"
+   ]
+  },
+  {
+   "id": "Q08",
+   "question": "What does high kurtosis indicate about a rolling element bearing?",
+   "expected": [
+    [
+     "OEM-NSK-GUIDE-REV4",
+     1
+    ],
+    [
+     "OEM-NSK-GUIDE-REV4",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "spalling",
+    "flaking"
+   ]
+  },
+  {
+   "id": "Q09",
+   "question": "What is ball pass frequency outer race (BPFO)?",
+   "expected": [
+    [
+     "OEM-NSK-GUIDE-REV4",
+     1
+    ]
+   ],
+   "answer_keywords": [
+    "outer"
+   ]
+  },
+  {
+   "id": "Q10",
+   "question": "Which grease should be used when the operating temperature is between 80 and 120 deg C?",
+   "expected": [
+    [
+     "OEM-NSK-GUIDE-REV4",
+     2
+    ]
+   ],
+   "answer_keywords": [
+    "polyurea",
+    "lithium-complex"
+   ]
+  },
+  {
+   "id": "Q11",
+   "question": "What does a sudden temperature rise in a steady-state machine signify?",
+   "expected": [
+    [
+     "OEM-NSK-GUIDE-REV4",
+     2
+    ]
+   ],
+   "answer_keywords": [
+    "lubrication starvation",
+    "cage"
+   ]
+  },
+  {
+   "id": "Q12",
+   "question": "High kurtosis with elevated RMS: what is the diagnosis and the recommended action?",
+   "expected": [
+    [
+     "OEM-NSK-GUIDE-REV4",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "advanced spalling",
+    "replacement"
+   ]
+  },
+  {
+   "id": "Q13",
+   "question": "When must a bearing be locked out and replaced, and within how many operating hours?",
+   "expected": [
+    [
+     "OEM-NSK-GUIDE-REV4",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "48"
+   ]
+  },
+  {
+   "id": "Q14",
+   "question": "What is the dynamic load rating and maximum operating speed of the Rexnord ZA-2115?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     1
+    ]
+   ],
+   "answer_keywords": [
+    "64,500",
+    "2,000"
+   ]
+  },
+  {
+   "id": "Q15",
+   "question": "How often should the ZA-2115 be relubricated and how much grease per pillow block housing?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     2
+    ]
+   ],
+   "answer_keywords": [
+    "500",
+    "45"
+   ]
+  },
+  {
+   "id": "Q16",
+   "question": "What is the root cause of outer ring fatigue flaking (spalling) and the corrective action?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "shear stress",
+    "replace"
+   ]
+  },
+  {
+   "id": "Q17",
+   "question": "What causes roller skidding and inner ring cracking?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     3
+    ]
+   ],
+   "answer_keywords": [
+    "inadequate radial load",
+    "excessive clearance"
+   ]
+  },
+  {
+   "id": "Q18",
+   "question": "What housing temperature triggers an alarm or an emergency trip for the ZA-2115?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     4
+    ]
+   ],
+   "answer_keywords": [
+    "95",
+    "105"
+   ]
+  },
+  {
+   "id": "Q19",
+   "question": "What peak-to-peak vibration level indicates incipient subsurface race defects?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     4
+    ]
+   ],
+   "answer_keywords": [
+    "3.0"
+   ]
+  },
+  {
+   "id": "Q20",
+   "question": "What must the field technician verify during human sign-off?",
+   "expected": [
+    [
+     "OEM-REX-ZA2115-REV2",
+     4
+    ]
+   ],
+   "answer_keywords": [
+    "lubrication",
+    "radial clearance",
+    "drain plugs"
+   ]
+  }
+ ]
 }

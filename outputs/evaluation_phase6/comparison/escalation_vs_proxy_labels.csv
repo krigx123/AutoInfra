@@ -1,0 +1,4 @@
+escalation_rule,tp,fp,fn,precision,recall,f1,fpr_controls,n_scored,unmatched_risk_rows
+A template / B RAG (severity >= 3x threshold),100,103,0,0.4926,1.0,0.6601,0.0701,1570,0
+C full AutoInfra (risk HIGH or CRITICAL),71,45,29,0.6121,0.71,0.6574,0.0306,1570,0
+model alarm only (error > threshold),100,160,0,0.3846,1.0,0.5556,0.1088,1570,0

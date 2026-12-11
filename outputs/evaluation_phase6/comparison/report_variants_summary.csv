@@ -1,0 +1,4 @@
+variant,reports,latency_ms_median,actionable_items_mean,groundedness_items_mean,document_citations_mean,ungrounded_unit_numbers,diagnosis_with_confidence,iso_zone_from_acceleration,cited_safety_requirement,risk_score,asset_history,root_cause_analysis,source_list
+A template (no RAG),14,0.018,1.0,0.0,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+B RAG,14,1.652,4.571,1.0,0.0,0,0.0,1.0,0.143,0.0,0.0,0.0,0.0
+C full AutoInfra,14,91.679,4.571,1.0,6.357,0,1.0,1.0,0.143,1.0,1.0,1.0,1.0
