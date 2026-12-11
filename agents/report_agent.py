@@ -55,6 +55,7 @@ class ReportGenerationAgent(BaseAgent):
         if iso_est is not None:
             telemetry_evidence.update({
                 "iso_label": iso_est.label,
+                "iso_zone": iso_est.zone,
                 "accel_rms_g": round(iso_est.accel_rms_g, 6),
                 "iso_reference_frequency_hz": round(iso_est.reference_frequency_hz, 2),
                 "iso_reference_basis": iso_est.reference_basis,

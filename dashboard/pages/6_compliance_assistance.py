@@ -16,15 +16,14 @@ import streamlit as st
 
 from dashboard.utils.charts import create_iso_velocity_timeline, create_iso_zone_indicator
 from dashboard.utils.data_provider import load_bearing_ids, require_backend
-
-st.title("⚖️ ISO 10816-3 Compliance & Safety Audit")
-st.markdown(
-    "**Indicative ISO zone (estimated from acceleration).** The IMS rig records acceleration only; "
-    "velocity is estimated as `v_rms = a_rms / (2πf)` at a stated reference frequency. "
-    "This supports triage — it is not a certified ISO 10816-3 measurement."
-)
+from dashboard.utils.ui import badge, callout, facts_panel, page_header, section
 
 backend, _ = require_backend()
+page_header(
+    "ISO 10816-3 check",
+    "Indicative ISO zone, estimated from acceleration. The rig records acceleration only, so velocity is "
+    "estimated as v = a / (2πf) at a stated frequency. Use it for triage, not as a certified measurement.",
+)
 bearing_ids = load_bearing_ids(backend) or ["BRG-01", "BRG-02", "BRG-03", "BRG-04"]
 
 try:
@@ -38,7 +37,7 @@ try:
     )
     agent_service = AgentOrchestrator()
 except Exception as e:  # pragma: no cover - surfaced in UI
-    st.error(f"Compliance services unavailable: {e}")
+    callout(f"Compliance services unavailable: {e}", "critical")
     st.stop()
 
 col1, col2, col3 = st.columns(3)
@@ -58,13 +57,13 @@ with col3:
     )
 
 mode = st.radio(
-    "Input", ["Estimate from IMS acceleration data", "Manual velocity entry (measured mm/s)"], horizontal=True
+    "Input", ["Estimate from IMS acceleration data", "Enter a measured velocity (mm/s)"], horizontal=True
 )
 
 series = get_bearing_features(selected_brg)
 if mode.startswith("Estimate"):
     if series.empty:
-        st.warning("No feature data found for this bearing in data/processed.")
+        callout("No feature data found for this bearing in data/processed.", "advisory")
         st.stop()
     valid = series[series["rms"] >= SIGNAL_LOSS_RMS_G]
     options = list(series["timestamp"])
@@ -84,30 +83,37 @@ else:
     res = agent_service.run_compliance_check(selected_brg, rms_velocity=velocity, machine_group=machine_group)
     est = None
 
-st.divider()
-c_gauge, c_status = st.columns([1, 1])
+from services.iso_estimator import ISO_BOUNDARIES_MMS
+
+c_gauge, c_status = st.columns([1, 1], gap="large")
 with c_gauge:
     gauge_val = velocity if velocity == velocity else 0.0  # NaN-safe
-    st.plotly_chart(create_iso_zone_indicator(gauge_val, res["zone"], res["rating"], res["color"]), use_container_width=True)
+    st.plotly_chart(create_iso_zone_indicator(gauge_val, res["zone"], res["rating"], res["color"],
+                                              ISO_BOUNDARIES_MMS.get(machine_group, ISO_BOUNDARIES_MMS[2])),
+                    width="stretch")
 with c_status:
-    st.markdown(f"### {res['zone']} — {res['rating']}")
+    section("Result")
+    rows = [("Zone", badge(res["zone"], f"{res['zone']}, {res['rating']}"))]
     if est is not None:
-        st.caption(est.label)
-        st.markdown(
-            f"- **Acceleration RMS:** `{est.accel_rms_g:.4f} g` = `{est.accel_rms_ms2:.3f} m/s²`\n"
-            f"- **Reference frequency:** `{est.reference_frequency_hz:.1f} Hz` ({est.reference_basis})\n"
-            f"- **Estimated velocity RMS:** `{est.velocity_rms_mms:.2f} mm/s`\n"
-            f"- **Conservative bound (shaft 1×):** `{est.velocity_upper_bound_mms:.2f} mm/s`\n"
-            f"- **Data quality:** `{est.data_quality}`"
-        )
-    st.markdown(f"- **Permissible continuous run:** `{'YES' if res['allow_operation'] else 'NO - ACTION REQUIRED'}`")
+        rows += [
+            ("Acceleration RMS", f"{est.accel_rms_g:.4f} g = {est.accel_rms_ms2:.3f} m/s²"),
+            ("Reference frequency", f"{est.reference_frequency_hz:.1f} Hz, {est.reference_basis}"),
+            ("Estimated velocity", f"{est.velocity_rms_mms:.2f} mm/s RMS"),
+            ("Conservative bound", f"{est.velocity_upper_bound_mms:.2f} mm/s (all energy at shaft 1×)"),
+            ("Data quality", badge(est.data_quality)),
+        ]
+    running = {"Zone A": "Permitted", "Zone B": "Permitted",
+               "Zone C": "Limited period only; plan corrective action",
+               "Zone D": "Not permitted; stop and inspect"}.get(res["zone"], "Cannot be judged from this signal")
+    rows.append(("Continuous running", running))
     if res.get("remedy_window_days", 0) > 0:
-        st.markdown(f"- **Corrective action deadline:** within `{res['remedy_window_days']}` days")
-    elif res["zone"] == "Zone D":
-        st.error("🚨 **IMMEDIATE LOCKOUT/TAGOUT (LOTO) REQUIRED** — indicative Zone D.")
+        rows.append(("Corrective action", f"within {res['remedy_window_days']} days"))
+    facts_panel(rows)
+    if res["zone"] == "Zone D":
+        callout("<b>Lock out and tag out before inspection.</b> Indicative zone D.", "critical")
 
 if est is not None:
-    with st.expander("Method & assumptions"):
+    with st.expander("Method and assumptions"):
         for n in est.notes:
             st.markdown(f"- {n}")
         freqs = bearing_defect_frequencies()
@@ -118,14 +124,13 @@ if est is not None:
     f_ref, _ = reference_frequency(basis)
     tl = series.assign(velocity_mms=accel_g_to_velocity_mms(1.0, f_ref) * series["rms"])
     tl.loc[tl["rms"] < SIGNAL_LOSS_RMS_G, "velocity_mms"] = float("nan")
-    st.plotly_chart(create_iso_velocity_timeline(tl, selected_brg, machine_group), use_container_width=True)
+    st.plotly_chart(create_iso_velocity_timeline(tl, selected_brg, machine_group), width="stretch")
 
-st.divider()
-st.subheader("ISO Regulatory Excerpts & Standards Guidance")
+section("Standard excerpts", "Passages retrieved from the ISO 10816-3 reference document.")
 if res.get("citations"):
     for cit in res["citations"]:
         with st.expander(f"{cit['title']} [{cit['code']}] - Page {cit['page']}"):
             st.markdown(f"**Section:** {cit['section']}")
             st.markdown(cit["text"])
 else:
-    st.info("No ISO manual excerpts returned for current query.")
+    callout("No ISO passages were retrieved. Rebuild the index with <code>python -m rag.ingest_docs</code>.", "advisory")

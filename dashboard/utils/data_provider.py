@@ -26,10 +26,14 @@ def get_data_backend() -> tuple[Any, bool, Optional[str]]:
     health = db_service.check_database_health()
 
     if health["ok"]:
-        st.sidebar.success("Database: PostgreSQL Connected", icon="🟢")
+        st.sidebar.markdown(
+            "<div style='color:#8995A1;font-size:0.85rem;margin-top:0.6rem'>"
+            "<span style='color:#7FA89B'>●</span> PostgreSQL connected</div>",
+            unsafe_allow_html=True,
+        )
         return db_service, False, None
 
-    st.sidebar.error("Database: PostgreSQL Unavailable", icon="🔴")
+    st.sidebar.error("PostgreSQL unavailable", icon=":material/database:")
     use_demo = st.sidebar.checkbox(
         "Enable DEMO DATA fallback (CSV)",
         value=False,
@@ -39,7 +43,7 @@ def get_data_backend() -> tuple[Any, bool, Optional[str]]:
     if use_demo:
         from dashboard.utils import mock_db_service
 
-        st.sidebar.warning("DEMO DATA MODE ACTIVE (CSV Fallback)", icon="⚠️")
+        st.sidebar.warning("Demo data (CSV fallback) is active", icon=":material/warning:")
         return mock_db_service, True, health["error"]
 
     return None, False, health["error"]
@@ -56,14 +60,14 @@ def require_backend() -> tuple[Any, bool]:
             "Verify PostgreSQL is running and `.env` is configured, then run "
             "`alembic upgrade head` and `python -m services.db_ingest`. "
             "Alternatively, enable **DEMO DATA fallback (CSV)** in the sidebar.",
-            icon="🔌",
+            icon=":material/power_off:",
         )
         st.stop()
     if is_demo:
         st.warning(
             "**DEMO DATA MODE:** Displaying offline CSV fallback data (`anomaly_predictions_shared.csv`), "
             "not live PostgreSQL records.",
-            icon="⚠️",
+            icon=":material/warning:",
         )
     return backend, is_demo
 

@@ -1,12 +1,11 @@
 """
 AutoInfra: AI-Driven Predictive Maintenance and Compliance Assistant
-Streamlit Multi-Page Web Application Entry Point.
+Streamlit multi-page console entry point.
 """
 
 import sys
 from pathlib import Path
 
-# Ensure repository root is on sys.path for absolute package imports
 REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
@@ -14,37 +13,38 @@ if str(REPO_ROOT) not in sys.path:
 import streamlit as st
 
 st.set_page_config(
-    page_title="AutoInfra: Predictive Maintenance & Compliance",
-    page_icon="🏭",
+    page_title="AutoInfra condition monitoring",
+    page_icon=":material/vibration:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Sidebar Branding
-st.sidebar.title("🏭 AutoInfra")
-st.sidebar.caption("AI-Driven Predictive Maintenance & Compliance")
-st.sidebar.markdown(
-    """
-    **Environment:** Industrial Rotary Assets  
-    **Telemetry:** 20 kHz Accelerometer Stream  
-    **Models:** PyTorch Unsupervised Autoencoder (77p)  
-    **RAG:** FAISS Dense Retrieval (384d)  
-    **Standards:** ISO 10816-3 Severity Zones
-    """
-)
-st.sidebar.divider()
+from dashboard.utils.ui import html, inject_theme  # noqa: E402
 
-# Multi-Page Navigation using paths relative to this file
-DASHBOARD_DIR = Path(__file__).resolve().parent
-pages = [
-    st.Page(str(DASHBOARD_DIR / "pages" / "1_system_overview.py"), title="1. System Overview", icon="📊", default=True),
-    st.Page(str(DASHBOARD_DIR / "pages" / "2_machine_monitoring.py"), title="2. Machine Monitoring", icon="⚙️"),
-    st.Page(str(DASHBOARD_DIR / "pages" / "3_predictive_maintenance.py"), title="3. Predictive Telemetry", icon="📈"),
-    st.Page(str(DASHBOARD_DIR / "pages" / "4_anomaly_details.py"), title="4. Anomaly Diagnostics", icon="🔍"),
-    st.Page(str(DASHBOARD_DIR / "pages" / "5_maintenance_assistance.py"), title="5. Maintenance RAG", icon="📚"),
-    st.Page(str(DASHBOARD_DIR / "pages" / "6_compliance_assistance.py"), title="6. ISO Compliance", icon="⚖️"),
-    st.Page(str(DASHBOARD_DIR / "pages" / "7_report_generation.py"), title="7. Incident Reporting", icon="📋"),
-]
+inject_theme()
+with st.sidebar:
+    html(
+        "<div style='padding:0.2rem 0 0.8rem'>"
+        "<div style=\"font-family:'Barlow Semi Condensed',sans-serif;font-size:1.6rem;font-weight:700;color:#DCE2E8\">AutoInfra</div>"
+        "<div style='color:#8995A1;font-size:0.9rem;line-height:1.35'>Bearing condition monitoring for the IMS test rig. "
+        "Four accelerometers, 10-minute snapshots, February 2004.</div></div>"
+    )
 
-pg = st.navigation(pages)
-pg.run()
+PAGES = Path(__file__).resolve().parent / "pages"
+nav = {
+    "Monitor": [
+        st.Page(str(PAGES / "1_system_overview.py"), title="Fleet overview", icon=":material/dashboard:", default=True),
+        st.Page(str(PAGES / "2_machine_monitoring.py"), title="Asset register", icon=":material/account_tree:"),
+        st.Page(str(PAGES / "3_predictive_maintenance.py"), title="Telemetry trends", icon=":material/show_chart:"),
+    ],
+    "Diagnose": [
+        st.Page(str(PAGES / "4_anomaly_details.py"), title="Anomaly inspector", icon=":material/troubleshoot:"),
+        st.Page(str(PAGES / "8_risk_assessment.py"), title="Risk assessment", icon=":material/speed:"),
+        st.Page(str(PAGES / "5_maintenance_assistance.py"), title="Manual search", icon=":material/menu_book:"),
+        st.Page(str(PAGES / "6_compliance_assistance.py"), title="ISO 10816-3 check", icon=":material/rule:"),
+    ],
+    "Act": [
+        st.Page(str(PAGES / "7_report_generation.py"), title="Incident report", icon=":material/assignment:"),
+    ],
+}
+st.navigation(nav).run()

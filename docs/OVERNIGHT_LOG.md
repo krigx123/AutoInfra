@@ -88,3 +88,52 @@ Every entry: **what / why / alternatives considered**. Numbers quoted here come 
 - Run: `.venv/bin/uvicorn api.main:app --port 8000` → docs at `/docs`. Verified live with uvicorn (`/health` → status ok, `/risk/BRG-01` → 75.0 CRITICAL at 04:12:39).
 - Tests: `tests/test_api.py` (7, FastAPI TestClient, includes a sign-off round-trip that deletes its own record).
 
+
+## Task 7 — Dashboard revamp
+
+**Design plan (frontend-design skill, reviewed against the brief before building).**
+- Direction: an *annunciator HMI* in the spirit of ISA-101 high-performance HMI: a calm graphite
+  screen where colour is reserved for abnormal states, so a lit tile means "look here".
+  Rejected alternative: generic "dark mode + neon accent" (reads as a template, and neon on
+  every chart defeats the purpose of status colour).
+- Palette: graphite `#1A1F24` (screen), panel `#232A31`, rule `#36404A`, ink `#DCE2E8`, muted
+  `#8995A1`. Status colours only: normal `#7FA89B` (muted sage, deliberately not bright green),
+  advisory `#D9A441`, critical `#E0524F`, indeterminate / signal loss `#9A8FBF`, info / selection
+  `#6F9FD8`.
+- Type: Barlow Semi Condensed (display, headings, figures) + Barlow (body); tabular numerals
+  everywhere so figures line up. Both are DIN-like industrial faces, which suits a plant screen.
+- Signature element: the **bearing annunciator panel** on the fleet overview (one tile per
+  bearing, lamp + state + risk/ISO/episode lines). Everything else stays quiet: KPI strip is
+  ruled figures, not cards; sentence case; no all-caps eyebrows; no middle-dot meta strings.
+- Charts: one Plotly template `autoinfra` (registered as default in `dashboard/utils/charts.py`)
+  using the same palette; threshold drawn as an amber dashed line, anomalies as red markers,
+  clipping as amber diamonds, split boundaries as dotted rules.
+- Navigation: `st.navigation` with three task groups (Monitor / Diagnose / Act) instead of the
+  numbered file list.
+
+**Decisions.**
+- Theme lives in `.streamlit/config.toml` (base colours) + `dashboard/assets/autoinfra.css`
+  (injected once per page by `dashboard/utils/ui.inject_theme`). Shared components in
+  `dashboard/utils/ui.py` (page header, section, badge, KPI strip, annunciator, callout,
+  facts panel, meter). Reduced-motion is respected for the critical-lamp flash.
+- Fleet tiles show each bearing on its **last snapshot with usable signal**; the final two
+  near-zero snapshots are called out as signal loss instead of colouring every tile critical.
+  Same rule for default selections on the inspector and report pages.
+- New **Risk assessment** page (`dashboard/pages/8_risk_assessment.py`): gauge, points-by-factor
+  bar (contribution vs weight), per-factor table with the engine's explanations, and the risk
+  trend over the run.
+- Report page shows diagnosis + confidence meter + confidence breakdown + rationale + evidence,
+  risk summary, RCA (problem, timeline, root cause, contributing factors, verification), actions,
+  checklist, a sources table, Markdown/JSON downloads, and the sign-off form (writes
+  `maintenance_records`; uses `POST /signoff` when `AUTOINFRA_API_URL` is set).
+- `dashboard/utils/api_client.py`: if `AUTOINFRA_API_URL` is set, report / risk / evidence calls
+  go to the FastAPI service; otherwise services are called in-process.
+- Fixed during visual review: material icon names rendering as text (CSS font override hit the
+  icon spans), contradictory Zone C wording ("not permitted, act now" + "within 14 days"),
+  clipped bar labels, markdown italics swallowing `*` in the rationale, middle dots / em dashes
+  in chart titles. `use_container_width` replaced by `width="stretch"` (deprecation).
+- Screenshots: `scripts/capture_screenshots.js` (Playwright). It grows the viewport to the
+  content height because Streamlit scrolls inside its own container. Before: `docs/screenshots/before/`
+  (old UI, viewport-only), after: `docs/screenshots/after/` incl. a generated report.
+- Tests: page 8 added to the AppTest render list; new test clicks "Generate report" on page 7.
+  Result: **85 passed**.

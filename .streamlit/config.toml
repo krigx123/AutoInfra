@@ -1,0 +1,14 @@
+# AutoInfra dashboard theme — "annunciator HMI": graphite surfaces, colour reserved for states.
+[theme]
+base = "dark"
+primaryColor = "#6F9FD8"            # steel blue: selection / interactive only
+backgroundColor = "#1A1F24"         # graphite
+secondaryBackgroundColor = "#232A31" # panel
+textColor = "#DCE2E8"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
