@@ -80,3 +80,11 @@ Every entry: **what / why / alternatives considered**. Numbers quoted here come 
 - Late-stage BRG-01 event (2004-02-19 04:12:39, error 126.66): ADVANCED_SPALLING, confidence 0.90, risk 75.0 (CRITICAL), indicative Zone B (2.31 mm/s), 12 citations.
 - Tests: `tests/test_graph_workflow.py` (11). Suite: **76 passed**.
 
+## Task 6 — FastAPI service (`api/`)
+
+- `api/main.py` routes: `GET /health`, `/assets`, `/assets/{id}/history`, `/anomalies` (bearing_id, status [validated enum], start, end, limit), `/evidence?q=&top_k=`, `POST /diagnose`, `GET /risk/{bearing_id}?timestamp=`, `POST /signoff`. `api/schemas.py` holds Pydantic models mirroring every contract (event, chunk, citation, diagnosis, risk factor/assessment, report, episode, history, sign-off).
+- *Decision:* `POST /diagnose` accepts either a full event payload or `{component_id, timestamp}` of an event stored in PostgreSQL (convenient for the dashboard/demo; the stored event also brings its physical telemetry). DB-backed routes return **503** with a setup hint if PostgreSQL is down instead of a stack trace; `/evidence` and `/risk` keep working from the FAISS index / CSV fallback.
+- *Decision:* sign-off writes to the existing `maintenance_records` table (description carries technician id, action, confirmed-fault flag, event ref) rather than adding a migration for the master plan's extra columns — keeps the schema stable for teammates; noted as a follow-up.
+- Run: `.venv/bin/uvicorn api.main:app --port 8000` → docs at `/docs`. Verified live with uvicorn (`/health` → status ok, `/risk/BRG-01` → 75.0 CRITICAL at 04:12:39).
+- Tests: `tests/test_api.py` (7, FastAPI TestClient, includes a sign-off round-trip that deletes its own record).
+
