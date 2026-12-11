@@ -180,3 +180,23 @@ def create_iso_zone_indicator(rms_velocity: float, zone: str, rating: str, color
     ))
     fig.update_layout(height=260, template="plotly_dark", margin=dict(l=30, r=30, t=50, b=20))
     return fig
+
+
+def create_iso_velocity_timeline(df: pd.DataFrame, bearing_id: str, machine_group: int = 2) -> go.Figure:
+    """Estimated RMS velocity over time with ISO 10816-3 zone bands (indicative)."""
+    from services.iso_estimator import ISO_BOUNDARIES_MMS
+
+    ab, bc, cd = ISO_BOUNDARIES_MMS.get(machine_group, ISO_BOUNDARIES_MMS[2])
+    ymax = max(cd * 1.4, float(df["velocity_mms"].max(skipna=True) or 0) * 1.1)
+    fig = go.Figure()
+    for lo, hi, col, name in [
+        (0, ab, "rgba(0,230,118,0.10)", "A"), (ab, bc, "rgba(41,121,255,0.10)", "B"),
+        (bc, cd, "rgba(255,145,0,0.12)", "C"), (cd, ymax, "rgba(255,23,68,0.12)", "D"),
+    ]:
+        fig.add_hrect(y0=lo, y1=hi, fillcolor=col, line_width=0, annotation_text=f"Zone {name}",
+                      annotation_position="top left")
+    fig.add_trace(go.Scatter(x=df["timestamp"], y=df["velocity_mms"], mode="lines",
+                             name="Estimated velocity RMS (mm/s)", line=dict(color="#00D2FF", width=1.6)))
+    fig.update_layout(title=f"Indicative ISO 10816-3 velocity (estimated from acceleration) — {bearing_id}",
+                      xaxis_title="UTC Timestamp", yaxis_title="mm/s RMS", yaxis_range=[0, ymax], height=320)
+    return apply_dark_theme(fig)

@@ -46,6 +46,7 @@ class AgentOrchestrator:
             "threshold": event.anomaly_threshold,
             "clipping_flag": event.clipping_flag,
             "feature_errors": event.feature_errors,
+            "telemetry": dict(event.telemetry),
             "model_version": event.model_version,
             "anomaly_status": event.anomaly_status,
         }
@@ -87,6 +88,64 @@ class AgentOrchestrator:
             human_signoff_required=base_payload.human_signoff_required,
         )
 
+    def run_iso_assessment(
+        self,
+        component_id: str = "BRG-01",
+        timestamp: Optional[str] = None,
+        machine_group: int = 2,
+        basis: str = "bpfo",
+        telemetry: Optional[Dict[str, float]] = None,
+        clipping_flag: bool = False,
+    ) -> Dict[str, Any]:
+        """
+        Indicative ISO 10816-3 assessment for a real snapshot: RMS acceleration (g) from the
+        feature store -> velocity via v = a / (2*pi*f) -> zone. Used by Dashboard Page 6 and the API.
+        When timestamp is None, the latest snapshot with a valid (non-dropout) signal is used.
+        """
+        from services.iso_estimator import SIGNAL_LOSS_RMS_G, estimate_for_snapshot
+        from services.feature_store import get_bearing_features
+
+        if timestamp is None and not telemetry:
+            series = get_bearing_features(component_id)
+            if not series.empty:
+                valid = series[series["rms"] >= SIGNAL_LOSS_RMS_G]
+                row = (valid if not valid.empty else series).iloc[-1]
+                timestamp = row["timestamp"].isoformat()
+                clipping_flag = clipping_flag or bool(row["max_value"] >= 4.99 or row["min_value"] <= -4.99)
+
+        estimate = estimate_for_snapshot(
+            component_id, timestamp or "", telemetry=telemetry, clipping_flag=clipping_flag,
+            machine_group=machine_group, basis=basis,
+        )
+
+        from services.rag_service import get_rag_engine
+        chunks = get_rag_engine().query_knowledge_base(
+            "ISO 10816-3 vibration severity zones velocity thresholds mandatory safety actions",
+            top_k=4, min_similarity=0.2,
+        )
+        citations = [
+            {
+                "code": c.document_code,
+                "title": c.document_title,
+                "section": c.section_title,
+                "page": c.page_number,
+                "text": c.content[:160] + "...",
+            }
+            for c in chunks if "ISO" in c.document_code.upper()
+        ]
+        return {
+            "component_id": component_id,
+            "timestamp": timestamp,
+            "estimate": estimate,
+            "machine_group": f"Group {machine_group}",
+            "zone": estimate.zone,
+            "rating": estimate.rating,
+            "color": estimate.color,
+            "allow_operation": estimate.allow_operation,
+            "remedy_window_days": estimate.remedy_days or 0,
+            "citations": citations,
+        }
+
     def run_compliance_check(
         self,
         component_id: str = "BRG-01",
@@ -94,7 +153,8 @@ class AgentOrchestrator:
         machine_group: int = 2,
     ) -> Dict[str, Any]:
         """
-        Standalone compliance check API utilized by Dashboard Page 6.
+        Classify an operator-supplied *measured* RMS velocity (mm/s, 10-1000 Hz).
+        Use run_iso_assessment() to estimate the zone from IMS acceleration data.
         """
         zone_info = ComplianceDocumentationAgent.classify_iso_zone(rms_velocity, machine_group=machine_group)
 

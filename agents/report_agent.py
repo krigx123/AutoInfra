@@ -35,7 +35,7 @@ class ReportGenerationAgent(BaseAgent):
         incident_summary = (
             f"Automated incident alert for Machine '{machine_id}', Component '{component_id}' at {timestamp}. "
             f"PyTorch Autoencoder detected statistical reconstruction anomaly (MSE: {rec_error:.4f} vs. Q99 Cutoff: {threshold:.4f}). "
-            f"Classified as {severity}. Operating severity evaluated under ISO 10816-3 as {iso_zone} ({iso_rating})."
+            f"Classified as {severity}. Indicative ISO 10816-3 zone (estimated from acceleration): {iso_zone} ({iso_rating})."
         )
 
         # 2. Telemetry Evidence
@@ -51,6 +51,16 @@ class ReportGenerationAgent(BaseAgent):
             "clipping_flag": context.get("clipping_flag", False),
             "estimated_velocity_mms": context.get("estimated_rms_velocity_mms", 0.0),
         }
+        iso_est = context.get("iso_estimate")
+        if iso_est is not None:
+            telemetry_evidence.update({
+                "iso_label": iso_est.label,
+                "accel_rms_g": round(iso_est.accel_rms_g, 6),
+                "iso_reference_frequency_hz": round(iso_est.reference_frequency_hz, 2),
+                "iso_reference_basis": iso_est.reference_basis,
+                "estimated_velocity_upper_bound_mms": round(iso_est.velocity_upper_bound_mms, 3),
+                "iso_data_quality": iso_est.data_quality,
+            })
 
         # 3. Diagnostic Hypotheses
         hypotheses = context.get("diagnostic_hypotheses", [

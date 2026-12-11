@@ -25,6 +25,10 @@ class AnomalyEventPayload:
     model_version: str
     feature_errors: Dict[str, float] = field(default_factory=dict)
     event_id: Optional[str] = None
+    # Physical time-domain features of the snapshot (rms [g], kurtosis, peak_to_peak [g],
+    # min_value / max_value). Optional: when empty, services look them up in the
+    # feature store (data/processed Parquet) or PostgreSQL.
+    telemetry: Dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -55,3 +59,58 @@ class AgentReportPayload:
     compliance_checklist: List[Dict[str, str]]
     missing_evidence: List[str]
     human_signoff_required: bool = True
+
+
+@dataclass(frozen=True)
+class IsoZoneEstimate:
+    """
+    Indicative ISO 10816-3 severity zone ESTIMATED from accelerometer RMS.
+
+    ISO 10816-3 is defined on broadband RMS *velocity* (10-1000 Hz) measured on the
+    bearing housing. The IMS rig only provides acceleration, so velocity is estimated
+    with the single-frequency relation v_rms = a_rms / (2*pi*f). The result is an
+    indication, not a certified ISO measurement.
+    """
+    accel_rms_g: float
+    accel_rms_ms2: float
+    reference_frequency_hz: float
+    reference_basis: str              # e.g. "BPFO (outer-race ball-pass), 2000 RPM"
+    velocity_rms_mms: float           # estimate at the reference frequency
+    velocity_upper_bound_mms: float   # conservative bound using shaft 1x frequency
+    zone: str                         # "Zone A".."Zone D" or "Indeterminate"
+    rating: str
+    color: str
+    allow_operation: bool
+    remedy_days: Optional[int]
+    machine_group: int
+    data_quality: str                 # "OK" | "DAQ_CLIPPED" | "SIGNAL_LOSS" | "NO_TELEMETRY"
+    label: str = "Indicative ISO zone (estimated from acceleration)"
+    notes: List[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class RiskFactorContribution:
+    """One explainable input to the deterministic risk score."""
+    name: str
+    raw_value: Any            # the observed input (ratio, fraction, slope, zone, flag, count)
+    normalized: float         # sub-score in [0, 1]
+    weight: float             # configured weight (weights sum to 1.0)
+    contribution: float       # weight * normalized * 100 (points of the 0-100 score)
+    explanation: str
+
+
+@dataclass(frozen=True)
+class RiskAssessmentPayload:
+    """
+    Deterministic, explainable risk score for a bearing at a point in time.
+    The score is computed by risk.risk_engine only; LLMs may explain it but never set it.
+    """
+    machine_id: str
+    component_id: str
+    timestamp: str
+    score: float                              # 0-100
+    level: str                                # LOW | MEDIUM | HIGH | CRITICAL
+    factors: List[RiskFactorContribution]
+    weights: Dict[str, float]
+    config_version: str
+    summary: str
