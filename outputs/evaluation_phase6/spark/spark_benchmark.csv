@@ -1,0 +1,5 @@
+fraction_pct,files,input_mb,feature_rows,median_s,min_s,max_s,repeats,files_per_s,engine
+25,246,131.0,984,2.84,2.65,3.02,2,86.7,spark local[*]
+50,492,262.0,1968,4.77,4.66,4.88,2,103.1,spark local[*]
+100,984,524.0,3936,8.86,8.83,8.9,2,111.0,spark local[*]
+25,246,131.0,984,7.82,7.82,7.82,1,31.5,single-process python (same function)
