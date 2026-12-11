@@ -48,6 +48,12 @@ class DenseEmbedder:
 
         self._initialized = True
 
+    @property
+    def engine_name(self) -> str:
+        """Identifier of the embedding engine actually in use (initializes lazily)."""
+        self._init_model()
+        return "hashed-projection-fallback" if self._use_fallback else f"sentence-transformers:{self.model_name}"
+
     def _normalize(self, vectors: np.ndarray) -> np.ndarray:
         """L2 normalizes embedding vectors so inner product equals cosine similarity."""
         norms = np.linalg.norm(vectors, axis=1, keepdims=True)

@@ -53,3 +53,13 @@ Every entry: **what / why / alternatives considered**. Numbers quoted here come 
 - History factor counts episodes that *ended before* the current 2-hour window — so it is 0 everywhere in this single-run dataset. Kept deliberately rather than inflating it with the ongoing episode (that is already covered by persistence).
 - Tests: `tests/test_risk_engine.py` (17) and `tests/test_history_service.py` (4).
 
+## Task 4 — Historical knowledge
+
+- (a) `services/history_service.get_asset_history(asset_id, until=None)` → `AssetHistory` (episodes + isolated-alert count + `maintenance_records` rows from PostgreSQL, **never synthetic**). Source is PostgreSQL; if unreachable it falls back to the predictions CSV and reports `source="csv_fallback"`. Exposed as `services.get_asset_history`.
+- (b) `rag/db_sync.py` + Step 4/4 in `rag.ingest_docs`: idempotent upsert of `technical_documents` (id = uuid5(document_code), `ON CONFLICT (document_code) DO UPDATE`) and `document_chunks` (id = the same deterministic chunk id stored in FAISS metadata, `ON CONFLICT (chunk_id) DO UPDATE`), plus deletion of stale chunks of re-synced documents. `--no-db` skips it; an unreachable DB prints a warning instead of failing the FAISS build. Verified twice in a row: 3 documents / 23 chunks / 0 stale removed.
+  - *Alternative:* store FAISS row ids in PostgreSQL and hydrate text from the DB at query time (master plan §6). Not done: it would make every retrieval depend on PostgreSQL; instead chunk ids are shared, and `chunk_exists_in_postgres()` lets the evaluation verify that each cited chunk really exists in the DB.
+- (c) `services.rag_service.retrieve_evidence(query, top_k=4, min_similarity=None)` — the master plan's named API. *Decision:* cut-off 0.45 (plan value, calibrated for MiniLM) when MiniLM is active, 0.25 when the hashed fallback is active; with the fallback, clearly relevant chunks score 0.3–0.6 (measured on 6 probe queries), so 0.45 would drop real evidence.
+- Index provenance: `rag.ingest_docs` now writes `outputs/faiss_index/index_manifest.json` (embedding engine, dims, chunking params); `RAGEngine` logs a warning if the query embedder differs from the index's. The FAISS build also refreshes `manuals.index.npy` with the identical vectors (previously the committed `.npy` differed from the FAISS file by up to 0.024 per component).
+- Chunks now record `source_file`; `rag/chunker.py` prefers `import pymupdf` (silences the `fitz` deprecation warning).
+- Tests: `tests/test_rag_db_sync.py` (3). Suite: **65 passed**.
+

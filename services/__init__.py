@@ -9,12 +9,14 @@ Exports are resolved lazily (PEP 562) so that importing a leaf module such as
 
 from importlib import import_module
 
-__all__ = ["RAGEngine", "get_rag_engine", "AgentOrchestrator"]
+__all__ = ["RAGEngine", "get_rag_engine", "retrieve_evidence", "AgentOrchestrator", "get_asset_history"]
 
 _LAZY = {
     "RAGEngine": "services.rag_service",
     "get_rag_engine": "services.rag_service",
+    "retrieve_evidence": "services.rag_service",
     "AgentOrchestrator": "services.agent_service",
+    "get_asset_history": "services.history_service",
 }
 
 

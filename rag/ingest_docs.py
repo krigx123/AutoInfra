@@ -18,6 +18,7 @@ def run_ingestion(
     output_dir: str = "outputs/faiss_index",
     chunk_size: int = 500,
     overlap: int = 100,
+    sync_db: bool = True,
 ) -> None:
     print("=" * 70)
     print("AutoInfra RAG Pipeline: Technical Manual Ingestion")
@@ -41,7 +42,7 @@ def run_ingestion(
         return
 
     # Step 1: Chunking
-    print("\n[Step 1/3] Extracting text and structure-aware chunking...")
+    print("\n[Step 1/4] Extracting text and structure-aware chunking...")
     chunks = chunk_all_documents(manuals_path, chunk_size=chunk_size, overlap=overlap)
     print(f"    -> Generated {len(chunks)} text chunks across all documents.")
 
@@ -54,15 +55,39 @@ def run_ingestion(
         print(f"       * {doc}: {count} chunks")
 
     # Step 2: Dense Embeddings
-    print("\n[Step 2/3] Generating 384-dimensional dense semantic embeddings...")
+    print("\n[Step 2/4] Generating 384-dimensional dense semantic embeddings...")
     embedder = DenseEmbedder()
     vectors = embedder.embed_chunks(chunks)
     print(f"    -> Embeddings matrix shape: {vectors.shape}, dtype: {vectors.dtype}")
 
     # Step 3: Index Construction
-    print("\n[Step 3/3] Building and persisting FAISS IndexFlatIP...")
+    print("\n[Step 3/4] Building and persisting FAISS IndexFlatIP...")
     builder = VectorIndexBuilder(dimension=DenseEmbedder.DIMENSION)
     summary = builder.build_index(vectors, chunks, output_dir=out_path)
+    # Record which embedding engine produced the vectors so the query side can detect a mismatch.
+    import json
+    manifest = {
+        "embedding_engine": embedder.engine_name,
+        "dimension": DenseEmbedder.DIMENSION,
+        "total_chunks": summary["total_chunks"],
+        "chunk_size": chunk_size,
+        "overlap": overlap,
+        "vector_engine": summary["engine"],
+    }
+    (out_path / "index_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    print(f"    -> Embedding engine: {manifest['embedding_engine']}")
+
+    # Step 4: PostgreSQL document store (idempotent upsert)
+    if sync_db:
+        print("\n[Step 4/4] Upserting technical_documents and document_chunks into PostgreSQL...")
+        try:
+            from rag.db_sync import sync_chunks_to_postgres
+
+            db_summary = sync_chunks_to_postgres(chunks, manuals_dir=manuals_path)
+            print(f"    -> PostgreSQL now holds {db_summary['documents']} documents / {db_summary['chunks']} chunks "
+                  f"({db_summary['stale_chunks_removed']} stale chunks removed).")
+        except Exception as exc:
+            print(f"    [WARNING] PostgreSQL sync skipped: {exc}")
 
     elapsed = time.time() - start_time
     print("\n" + "=" * 70)
@@ -81,6 +106,7 @@ def main():
     parser.add_argument("--output-dir", default="outputs/faiss_index", help="Output directory for index")
     parser.add_argument("--chunk-size", type=int, default=500, help="Chunk size in characters")
     parser.add_argument("--overlap", type=int, default=100, help="Overlap size in characters")
+    parser.add_argument("--no-db", action="store_true", help="Skip the PostgreSQL technical_documents/document_chunks sync")
     args = parser.parse_args()
 
     run_ingestion(
@@ -88,6 +114,7 @@ def main():
         output_dir=args.output_dir,
         chunk_size=args.chunk_size,
         overlap=args.overlap,
+        sync_db=not args.no_db,
     )
 
 

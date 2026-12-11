@@ -21,7 +21,10 @@ def extract_pages_from_pdf(filepath: str | Path) -> List[Dict[str, Any]]:
 
     # 1. Try PyMuPDF
     try:
-        import fitz  # PyMuPDF
+        try:
+            import pymupdf as fitz  # PyMuPDF >= 1.24 preferred import name
+        except ImportError:
+            import fitz  # PyMuPDF legacy import name
         doc = fitz.open(filepath)
         for page_idx in range(len(doc)):
             page = doc[page_idx]
@@ -197,6 +200,7 @@ def chunk_pdf_document(
                 "page_number": page_num,
                 "content": text_chunk,
                 "token_count": token_count,
+                "source_file": filepath.name,
             }
             all_chunks.append(chunk_dict)
             chunk_idx += 1

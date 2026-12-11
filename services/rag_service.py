@@ -59,11 +59,35 @@ class RAGEngine:
                 self.index_path, self.metadata_path
             )
             self._embedder = DenseEmbedder(self.model_name)
+            self._check_manifest()
             self._initialized = True
             return True
         except Exception as e:
             logger.error(f"Failed to initialize RAG Engine: {e}")
             return False
+
+    def _check_manifest(self) -> None:
+        """Warn when the query embedder differs from the engine that built the index."""
+        import json
+
+        manifest_path = self.metadata_path.with_name("index_manifest.json")
+        self.index_embedding_engine = None
+        if manifest_path.exists():
+            try:
+                self.index_embedding_engine = json.loads(manifest_path.read_text())["embedding_engine"]
+            except Exception:  # pragma: no cover - corrupt manifest
+                return
+            if self.index_embedding_engine != self._embedder.engine_name:
+                logger.warning(
+                    "RAG index was built with '%s' but queries use '%s'. Re-run `python -m rag.ingest_docs`.",
+                    self.index_embedding_engine, self._embedder.engine_name,
+                )
+
+    @property
+    def embedding_engine(self) -> Optional[str]:
+        if not self._ensure_initialized():
+            return None
+        return self._embedder.engine_name
 
     def query_knowledge_base(
         self,
@@ -125,6 +149,25 @@ class RAGEngine:
             results.append(payload)
 
         return results
+
+
+# Similarity cut-offs: the master plan's 0.45 was specified for all-MiniLM-L6-v2. The offline
+# hashed-projection fallback produces systematically lower cosine scores (relevant chunks typically
+# 0.3-0.6), so a lower cut-off is used when it is active.
+MIN_SIMILARITY_MINILM = 0.45
+MIN_SIMILARITY_FALLBACK = 0.25
+
+
+def retrieve_evidence(query: str, top_k: int = 4, min_similarity: Optional[float] = None) -> List[RAGChunkPayload]:
+    """
+    Master-plan named retrieval API: top-k cited evidence chunks for a query.
+    Thin wrapper over RAGEngine.query_knowledge_base with an engine-appropriate similarity cut-off.
+    """
+    engine = get_rag_engine()
+    if min_similarity is None:
+        active = engine.embedding_engine or ""
+        min_similarity = MIN_SIMILARITY_FALLBACK if "fallback" in active else MIN_SIMILARITY_MINILM
+    return engine.query_knowledge_base(query, top_k=top_k, min_similarity=min_similarity)
 
 
 # Global singleton instance for easy re-use

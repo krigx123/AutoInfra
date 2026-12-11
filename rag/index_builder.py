@@ -113,6 +113,8 @@ class VectorIndexBuilder:
         if self._use_faiss:
             import faiss
             faiss.write_index(self.index, str(index_file))
+            # Portable copy of the same vectors (committed to git; used when FAISS is not installed).
+            np.save(out_path / "manuals.index.npy", np.ascontiguousarray(vectors, dtype=np.float32))
         else:
             self.index.save(index_file)
             # Also ensure exact manuals.index filename exists
