@@ -1,32 +1,64 @@
 # AutoInfra: AI-Driven Predictive Maintenance & Compliance Assistant
 
-[![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue.svg)](https://www.python.org/)
 [![PySpark 4.3](https://img.shields.io/badge/PySpark-4.3.0-orange.svg)](https://spark.apache.org/)
-[![PyTorch 2.15](https://img.shields.io/badge/PyTorch-2.15.0+cpu-red.svg)](https://pytorch.org/)
-[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16.16-336791.svg)](https://www.postgresql.org/)
+[![PyTorch 2.15](https://img.shields.io/badge/PyTorch-2.15.0-red.svg)](https://pytorch.org/)
+[![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://www.postgresql.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-An industrial predictive maintenance and compliance assistant engineered for large-scale vibration telemetry, unsupervised anomaly detection, evidence-grounded technical manual retrieval, and human-in-the-loop incident reporting.
+AutoInfra is a predictive maintenance and compliance assistant for bearing vibration data. It
+detects anomalies without labelled failures, diagnoses the likely fault, retrieves the relevant
+manual pages, scores risk with explainable rules, and produces an incident report with root cause
+analysis. Every claim in the report cites its source, and nothing happens until a technician signs
+off.
+
+![Fleet overview](docs/screenshots/after/01_fleet_overview.png)
 
 ---
 
 ## 1. Project Overview
 
-**AutoInfra** integrates four engineering layers into a unified, verifiable workflow:
-1. **Big Data Batch Pipeline**: PySpark feature engineering over 20 kHz accelerometer snapshots stored in Hadoop HDFS, persisted as Parquet.
-2. **Unsupervised Deep Anomaly Detection**: A compact 77-parameter PyTorch Autoencoder (`3 -> 6 -> 2 -> 6 -> 3`, `LeakyReLU`) trained strictly chronologically with zero lookahead leakage and calibrated at the validation $Q_{99.0}$ cutoff.
-3. **PostgreSQL Operational Store**: A 3NF PostgreSQL 16 database managed with SQLAlchemy 2.0 and Alembic migrations, storing fleet assets, 3,936 anomaly events, DAQ clipping flags, and technician maintenance sign-offs.
-4. **RAG, Multi-Agent Engine & Web Console**: Dense semantic retrieval (`sentence-transformers/all-MiniLM-L6-v2` + `FAISS IndexFlatIP`) over OEM/ISO PDFs, a deterministic 4-agent diagnostic DAG (with optional env-configured LLM summary provider), and a 7-page Streamlit dashboard.
+**AutoInfra** brings the following layers together in one workflow:
+
+1. **Big data batch pipeline.** PySpark computes features from the 20 kHz accelerometer snapshots
+   stored in Hadoop HDFS and writes them as Parquet.
+2. **Unsupervised anomaly detection.** A compact PyTorch autoencoder with 77 parameters
+   (`3 -> 6 -> 2 -> 6 -> 3`, `LeakyReLU`). It is trained in chronological order, so it never sees
+   future data, and its alarm threshold is set at the validation-set Q99.
+3. **PostgreSQL operational store.** PostgreSQL 16 in third normal form, managed with SQLAlchemy 2
+   and Alembic. It holds the asset register, the anomaly events, the DAQ clipping flags, the
+   technician sign-offs, and the indexed manual chunks.
+4. **Evidence and reasoning.** This layer has four parts:
+   * **RAG**: FAISS retrieval over the manuals.
+   * **Diagnosis**: a fault hypothesis with a confidence score.
+   * **Asset history**: fault episodes derived from the stored alarms.
+   * **Indicative ISO 10816-3 zone**: estimated from acceleration.
+5. **Deterministic risk engine** ([`risk/`](risk/)). It produces a 0–100 score and a risk level
+   from six documented factors. An LLM may explain the score but never sets it.
+6. **LangGraph multi-agent workflow** ([`agents/graph.py`](agents/graph.py)). The six steps run
+   in order: diagnosis, history, maintenance (RAG), compliance (RAG and ISO), risk, report. The
+   report includes root cause analysis and source citations. An LLM narrative is optional; the
+   deterministic narrative is the default.
+7. **FastAPI service** ([`api/`](api/)) and an **8-page Streamlit console**
+   ([`dashboard/`](dashboard/)) in an industrial "annunciator" style.
 
 ## 2. Problem Statement
 
-Unplanned bearing failures in rotary industrial equipment cause costly downtime, secondary shaft damage, and safety risks. Raw 20 kHz vibration streams are difficult for operators to triage manually, black-box anomaly alerts lack physical context, and generic LLM assistants risk fabricating maintenance procedures or ISO severity limits.
+Unplanned bearing failures in rotary industrial equipment cause costly downtime, secondary shaft
+damage, and safety risks. Operators cannot triage raw 20 kHz vibration streams by hand, and
+anomaly alerts from a black-box model carry no physical context. Generic LLM assistants can also
+invent maintenance procedures or ISO severity limits.
 
 ## 3. Motivation & Real-World Relevance
 
-- **Zero-Label Realism**: Industrial assets rarely have labeled failure datasets prior to deployment; unsupervised autoencoders learn nominal operating manifolds from early healthy baselines.
-- **Signal Integrity**: Detecting hardware DAQ saturation (`±5.0 V` clipping) prevents misinterpreting truncated sensor measurements.
-- **Auditability**: Maintenance recommendations and ISO 10816-3 severity decisions cite retrieved manual pages and require human technician sign-off.
+- **No labels needed.** Industrial assets rarely have labelled failure data before deployment.
+  The unsupervised autoencoder learns what normal operation looks like from the early, healthy
+  part of the run.
+- **Signal integrity.** Detecting DAQ saturation (`±5.0 V` clipping) and signal loss avoids
+  misreading truncated or dead measurements.
+- **Auditability.** Every diagnosis, directive, compliance item and risk factor cites a stored
+  measurement, a derived fault episode or a retrieved manual page. A human signs off before any
+  action is taken.
 
 ---
 
@@ -34,21 +66,32 @@ Unplanned bearing failures in rotary industrial equipment cause costly downtime,
 
 ```mermaid
 flowchart TD
-    A["Raw 20 kHz Vibration Files (NASA IMS Dataset 2)"] --> B["Hadoop HDFS (hdfs://localhost:9000/autoinfra/raw/sensors/2nd_test)"]
-    B --> C["PySpark Feature Engine (spark/feature_engineering.py)"]
-    C --> D["Parquet Feature Store & Processed Splits (data/processed/)"]
-    D --> E["PyTorch Autoencoder 3-6-2-6-3 (ml/autoencoder.py, ml/anomaly_detector.py)"]
-    E --> F["Shared Anomaly Predictions CSV (outputs/predictions/anomaly_predictions_shared.csv)"]
-    F --> G["Idempotent DB Ingestion (services/db_ingest.py -> database/seed_data.py)"]
-    G --> H[("PostgreSQL 16 (3NF Schema + Alembic)")]
-    P["OEM & ISO PDF Manuals (data/manuals/)"] --> Q["PyMuPDF Chunker & all-MiniLM-L6-v2 (rag/ingest_docs.py)"]
-    Q --> R["FAISS IndexFlatIP (outputs/faiss_index/manuals.index)"]
-    H --> S["Database Service (services/db_service.py)"]
-    R --> T["RAG Service (services/rag_service.py)"]
-    S --> U["7-Page Streamlit Dashboard (dashboard/app.py)"]
-    T --> V["4-Agent Orchestrator (services/agent_service.py)"]
-    S --> V
-    V --> U
+    A["Raw 20 kHz vibration files (NASA IMS dataset 2)"] --> B["Hadoop HDFS"]
+    B --> C["PySpark feature job (spark/feature_engineering.py)"]
+    C --> D["Parquet feature store (data/processed/)"]
+    D --> E["PyTorch autoencoder (ml/)"]
+    E --> F["Anomaly predictions (outputs/predictions/)"]
+    F --> G["Idempotent ingestion (services/db_ingest.py)"]
+    G --> H[("PostgreSQL 16: assets, anomaly_events, maintenance_records, technical_documents, document_chunks")]
+    P["Reference manuals (data/manuals/)"] --> Q["Chunk + embed (rag/ingest_docs.py)"]
+    Q --> R["FAISS index (outputs/faiss_index/)"]
+    Q --> H
+    H --> HS["Asset history: fault episodes (services/history_service.py)"]
+    R --> RS["retrieve_evidence (services/rag_service.py)"]
+    D --> ISO["Indicative ISO zone v = a / 2πf (services/iso_estimator.py)"]
+    subgraph LG["LangGraph incident workflow (agents/graph.py)"]
+        N1["Diagnostic"] --> N2["History tool"] --> N3["Maintenance (RAG)"] --> N4["Compliance (RAG + ISO)"] --> N5["Risk"] --> N6["Report + RCA + citations"]
+    end
+    HS --> N2
+    RS --> N3
+    RS --> N4
+    ISO --> N4
+    RK["Risk engine (risk/risk_engine.py)"] --> N5
+    LLM["Optional LLM narrative (agents/provider.py, number-guarded)"] -.-> N6
+    LG --> API["FastAPI (api/main.py)"]
+    LG --> UI["Streamlit console (dashboard/app.py)"]
+    API -. "AUTOINFRA_API_URL" .-> UI
+    UI --> SO["Technician sign-off -> maintenance_records"]
 ```
 
 ---
@@ -58,11 +101,12 @@ flowchart TD
 | Layer | Technologies |
 | :--- | :--- |
 | **Big Data & Storage** | Hadoop HDFS, PySpark `4.3.0`, PyArrow Parquet |
-| **ML & EDA** | PyTorch `2.15.0+cpu`, scikit-learn, pandas, NumPy, Matplotlib, Seaborn |
-| **Database & Migrations** | PostgreSQL `16.16`, SQLAlchemy `2.1.10`, Alembic `1.20.1`, `psycopg2-binary` |
-| **RAG & Embeddings** | PyMuPDF (`pymupdf`), `sentence-transformers/all-MiniLM-L6-v2` (384d), `faiss-cpu` `1.16.1` |
-| **AI Agents & UI** | Deterministic 4-agent DAG + optional OpenAI/Gemini provider, Streamlit `1.68.0`, Plotly `7.2.0` |
-| **Testing** | `pytest 9.2.0`, `streamlit.testing.v1.AppTest` |
+| **ML & EDA** | PyTorch `2.15.0`, scikit-learn, pandas, NumPy, Matplotlib, Seaborn |
+| **Database & Migrations** | PostgreSQL `16`, SQLAlchemy `2.1`, Alembic `1.20`, `psycopg2-binary` |
+| **RAG & Embeddings** | PyMuPDF, `sentence-transformers/all-MiniLM-L6-v2` (384-dim; offline hashed-projection fallback), `faiss-cpu` |
+| **Agents & Risk** | LangGraph `StateGraph`, deterministic risk engine, optional OpenAI/Gemini narrative with a number guard |
+| **API & UI** | FastAPI + Uvicorn, Streamlit `1.68` with a custom theme, Plotly |
+| **Testing** | `pytest`, `streamlit.testing.v1.AppTest`, FastAPI `TestClient`, Playwright (screenshots) |
 
 ---
 
@@ -106,68 +150,162 @@ flowchart TD
 
 ## 12. RAG Architecture
 
-- **Sources**: 3 PDF manuals in `data/manuals/` (`rexnord_za2115_bearing_manual.pdf`, `nsk_bearing_maintenance_guide.pdf`, `iso_10816_3_vibration_severity.pdf`).
-- **Pipeline**: [`rag/chunker.py`](rag/chunker.py) (PyMuPDF, 500-char chunks / 100-char overlap, `23` chunks total) → [`rag/embedder.py`](rag/embedder.py) (`all-MiniLM-L6-v2`, 384d L2-normalized) → [`rag/index_builder.py`](rag/index_builder.py) (`faiss.IndexFlatIP` saved to `outputs/faiss_index/manuals.index` + `chunk_metadata.json`).
-- **Retrieval API**: [`services/rag_service.py`](services/rag_service.py) returns typed [`RAGChunkPayload`](integration/contracts/interfaces.py) objects with document code, title, section, page number, and cosine similarity.
+- **Sources.** Three PDF manuals in `data/manuals/`. **These are project-generated reference
+  documents, written for this project by [`data/manuals/generate_manuals.py`](data/manuals/generate_manuals.py).
+  They are not vendor originals.** The NSK, Rexnord and ISO names describe what each document
+  imitates; the documents are not copies of real NSK, Rexnord or ISO publications.
+- **Pipeline:**
+  1. [`rag/chunker.py`](rag/chunker.py) uses PyMuPDF to cut 500-character chunks with a
+     100-character overlap, 23 chunks in total, each with a deterministic id.
+  2. [`rag/embedder.py`](rag/embedder.py) embeds each chunk with `all-MiniLM-L6-v2`, or with a
+     hashed-projection fallback when the model cannot be downloaded.
+  3. [`rag/index_builder.py`](rag/index_builder.py) builds a `faiss.IndexFlatIP` index. The
+     manifest file names the embedding engine.
+  4. [`rag/db_sync.py`](rag/db_sync.py) writes the chunks into the `technical_documents` and
+     `document_chunks` tables. Running it again does not create duplicates.
+- **Retrieval API.** [`services/rag_service.py`](services/rag_service.py) exposes
+  `retrieve_evidence(query, top_k)` and returns typed `RAGChunkPayload` objects (document code,
+  title, section, page number, similarity).
 
-## 13. Four-Agent Workflow
+## 13. Multi-Agent Workflow (LangGraph)
 
-Implemented in [`services/agent_service.py`](services/agent_service.py) with provider abstraction in [`agents/provider.py`](agents/provider.py) (**deterministic default**, optional env-configured `openai`/`gemini` summary enhancement with automatic fallback):
+[`agents/graph.py`](agents/graph.py) builds a `StateGraph` whose nodes reuse the existing agent
+classes. `AgentOrchestrator.generate_incident_report` calls the graph. The original 4-agent
+pipeline is kept as `generate_incident_report_legacy` for comparison.
 
 ```mermaid
-sequenceDiagram
-    participant UI as Streamlit Dashboard
-    participant DB as PostgreSQL (services/db_service.py)
-    participant A1 as Agent 1: Interpretation
-    participant A2 as Agent 2: Maintenance
-    participant RAG as FAISS RAG (services/rag_service.py)
-    participant A3 as Agent 3: Compliance
-    participant A4 as Agent 4: Report
-
-    UI->>DB: Fetch AnomalyEvent (BRG-01)
-    UI->>A1: AnomalyEventPayload
-    A1->>A2: Feature Attribution & Clipping State
-    A2->>RAG: Query OEM Manuals (top_k=4)
-    RAG-->>A2: Cited RAGChunkPayloads
-    A2->>A3: OEM Maintenance Directives
-    A3->>RAG: Query ISO 10816-3 Clauses
-    A3->>A4: Severity Zone & Audit Checklist
-    A4-->>UI: AgentReportPayload (Human Sign-Off Required)
-    UI->>DB: Persist Technician Sign-Off (maintenance_records)
+flowchart LR
+    E["AnomalyEventPayload"] --> D["Diagnostic: hypothesis, confidence 0-1, cited evidence, rationale"]
+    D --> H["History tool: get_asset_history (fault episodes + maintenance_records)"]
+    H --> M["Maintenance: OEM directives from retrieved chunks"]
+    M --> C["Compliance: indicative ISO zone + cited safety items"]
+    C --> R["Risk: deterministic 0-100 score + factor contributions"]
+    R --> P["Report: summary, RCA, sources, sign-off"]
 ```
 
-## 14. Dashboard Modules
+* **Diagnosis.** Rules follow the NSK troubleshooting matrix and compare each reading with the
+  bearing's healthy baseline from the training split. Confidence is computed as
+  0.3 × model + 0.3 × physical + 0.2 × persistence + 0.2 × literature, capped at 0.90 until a
+  physical inspection confirms it.
+* **Asset history.** A fault episode is a run of at least 3 anomalous windows, allowing gaps of
+  one normal window. No maintenance records are fabricated.
+* **Indicative ISO 10816-3 zone.** Velocity is estimated as `v = a / (2πf)`. The acceleration is
+  the measured RMS acceleration in g, and f defaults to BPFO = 236.4 Hz, the outer-race defect
+  frequency of the ZA-2115 at 2000 RPM. A conservative bound assumes all the energy is at the
+  shaft speed (33.3 Hz). Snapshots below 0.01 g are treated as signal loss. See
+  [`services/iso_estimator.py`](services/iso_estimator.py).
+* **Risk engine.** [`risk/risk_engine.py`](risk/risk_engine.py) combines six factors with these
+  default weights:
 
-[`dashboard/app.py`](dashboard/app.py) serves 7 Streamlit pages routed through [`dashboard/utils/data_provider.py`](dashboard/utils/data_provider.py):
-1. [`1_system_overview.py`](dashboard/pages/1_system_overview.py) — Fleet KPIs, component status table, and recent alerts.
-2. [`2_machine_monitoring.py`](dashboard/pages/2_machine_monitoring.py) — Factory → Rig → Bearing → Sensor asset hierarchy.
-3. [`3_predictive_maintenance.py`](dashboard/pages/3_predictive_maintenance.py) — Reconstruction error vs. $Q_{99}$ cutoff and physical vibration timelines.
-4. [`4_anomaly_details.py`](dashboard/pages/4_anomaly_details.py) — Feature error decomposition and DAQ `±5.0 V` saturation warning badge.
-5. [`5_maintenance_assistance.py`](dashboard/pages/5_maintenance_assistance.py) — Interactive OEM/ISO manual RAG search with citations.
-6. [`6_compliance_assistance.py`](dashboard/pages/6_compliance_assistance.py) — ISO 10816-3 severity gauge and compliance excerpts.
-7. [`7_report_generation.py`](dashboard/pages/7_report_generation.py) — Multi-agent incident report synthesis, Markdown download, and PostgreSQL technician sign-off.
+  | Factor | Weight |
+  |---|---:|
+  | Error / threshold ratio | 0.30 |
+  | Persistence over the last 12 windows | 0.25 |
+  | Error trend | 0.15 |
+  | ISO zone | 0.15 |
+  | DAQ clipping | 0.05 |
+  | Past fault episodes | 0.10 |
 
-*(If PostgreSQL is unreachable, pages display connection diagnostics and offer an explicit opt-in sidebar toggle labeled **DEMO DATA**.)*
+  The levels are LOW, MEDIUM, HIGH and CRITICAL, with boundaries at 25, 50 and 75. Clipping or
+  Zone D raises the level to at least HIGH.
+* **LLM (optional).** With `AUTOINFRA_AGENT_PROVIDER=openai|gemini` and a key set, an LLM rewrites
+  the summary. The text is rejected if it contains any number that is not in the deterministic
+  report.
+
+## 14. API (FastAPI)
+
+[`api/main.py`](api/main.py), with Pydantic models in [`api/schemas.py`](api/schemas.py) that
+mirror the contracts:
+
+| Route | Purpose |
+|---|---|
+| `GET /health` | Service, database and RAG status |
+| `GET /assets` | Bearings with their anomaly counts |
+| `GET /assets/{id}/history` | Fault episodes and maintenance records |
+| `GET /anomalies` | Anomaly events, filtered by bearing, status, time and limit |
+| `GET /evidence?q=` | Retrieved manual chunks with citations |
+| `POST /diagnose` | An event, or `{component_id, timestamp}`, in; the full incident report out |
+| `GET /risk/{bearing_id}` | Risk assessment, optionally at a given `timestamp` |
+| `POST /signoff` | Technician sign-off, written to `maintenance_records` |
+
+```bash
+.venv/bin/uvicorn api.main:app --reload --port 8000     # docs at http://localhost:8000/docs
+```
+
+## 15. Dashboard
+
+[`dashboard/app.py`](dashboard/app.py) groups 8 pages under Monitor, Diagnose and Act. The theme
+is set in [`.streamlit/config.toml`](.streamlit/config.toml) and
+[`dashboard/assets/autoinfra.css`](dashboard/assets/autoinfra.css). Shared components are in
+[`dashboard/utils/ui.py`](dashboard/utils/ui.py) and the single Plotly template is in
+[`dashboard/utils/charts.py`](dashboard/utils/charts.py). When `AUTOINFRA_API_URL` is set, the
+pages call the API; otherwise they call the services in-process.
+
+| Page | What it shows |
+|---|---|
+| Fleet overview | Bearing annunciator tiles, fleet figures, signal-loss notice, latest alarms |
+| Asset register | Factory → rig → bearing → sensor hierarchy |
+| Telemetry trends | Reconstruction error on a log scale with the threshold, anomalies and clipping; vibration features |
+| Anomaly inspector | One snapshot: error vs threshold, per-feature error, physical reading |
+| Risk assessment | Score gauge, points by factor, factor table, risk over the run |
+| Manual search | Retrieval over the reference manuals, with citations |
+| ISO 10816-3 check | Indicative zone estimated from acceleration, or from a measured velocity |
+| Incident report | Diagnosis with confidence, risk, RCA, actions, checklist, sources, Markdown/JSON download, sign-off |
+
+| | |
+|---|---|
+| ![Risk assessment](docs/screenshots/after/05_risk_assessment.png) | ![ISO check](docs/screenshots/after/07_iso_10816_3_check.png) |
+| ![Telemetry trends](docs/screenshots/after/03_telemetry_trends.png) | ![Incident report](docs/screenshots/after/08_incident_report_generated.png) |
+
+The screenshots from before the redesign are in [`docs/screenshots/before/`](docs/screenshots/before/).
+To regenerate the new ones, start the dashboard and run
+`NODE_PATH=$(npm root -g) node scripts/capture_screenshots.js http://localhost:8501 docs/screenshots/after`.
 
 ---
 
-## 15. Testing Results
+## 16. Testing Results
 
-Executed via `.venv/bin/python -m pytest -v` on the integrated `main` branch: **`32 passed, 0 failed`** in `23.28s`.
+Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **92 passed, 0
+failed**.
 
-| Test Suite | Scope | Result |
-| :--- | :--- | :---: |
-| [`tests/test_agent_service.py`](tests/test_agent_service.py) | ISO zone classification, 4-agent report generation, clipping alert | **3 passed** |
-| [`tests/test_chunker.py`](tests/test_chunker.py) | Text splitting & PDF manual chunk metadata | **2 passed** |
-| [`tests/test_embedder.py`](tests/test_embedder.py) | 384d normalized embeddings & `FlatIPIndex` search | **3 passed** |
-| [`tests/test_rag_service.py`](tests/test_rag_service.py) | FAISS index loading, retrieval, empty query handling | **2 passed** |
-| [`tests/test_mock_db_service.py`](tests/test_mock_db_service.py) | Opt-in CSV demo fallback service | **4 passed** |
-| [`tests/test_database_integration.py`](tests/test_database_integration.py) | PostgreSQL health, assets, idempotent ingestion, filters, sign-off roundtrip | **4 passed** |
-| [`tests/test_e2e_and_failures.py`](tests/test_e2e_and_failures.py) | E2E Postgres→RAG→Agent, all 7 Streamlit `AppTest` page renders, 6 failure modes | **14 passed** |
+| Test suite | Scope | Tests |
+| :--- | :--- | ---: |
+| [`test_agent_service.py`](tests/test_agent_service.py) | ISO zone classification, report generation, clipping alert | 3 |
+| [`test_api.py`](tests/test_api.py) | All FastAPI routes via `TestClient` | 7 |
+| [`test_chunker.py`](tests/test_chunker.py) | Chunking, PDF metadata, deterministic chunk ids | 3 |
+| [`test_database_integration.py`](tests/test_database_integration.py) | PostgreSQL health, assets, idempotent ingestion, filters, sign-off round trip | 4 |
+| [`test_e2e_and_failures.py`](tests/test_e2e_and_failures.py) | End to end, all 8 Streamlit `AppTest` pages, report generation click, failure modes | 16 |
+| [`test_embedder.py`](tests/test_embedder.py) | Normalised embeddings and index search | 3 |
+| [`test_evaluation_grounding.py`](tests/test_evaluation_grounding.py) | Grounding checker passes real reports and catches forged ones | 3 |
+| [`test_evaluation_ml.py`](tests/test_evaluation_ml.py) | Proxy-label protocol, persistent-alarm rule | 3 |
+| [`test_graph_workflow.py`](tests/test_graph_workflow.py) | LangGraph workflow end to end on BRG-01 with no LLM key, citations, RCA, LLM guard | 11 |
+| [`test_history_service.py`](tests/test_history_service.py) | Fault episode derivation and asset history | 4 |
+| [`test_iso_estimator.py`](tests/test_iso_estimator.py) | `v = a / 2πf`, zone boundaries, signal loss, clipping | 8 |
+| [`test_mock_db_service.py`](tests/test_mock_db_service.py) | Opt-in CSV demo service | 4 |
+| [`test_rag_db_sync.py`](tests/test_rag_db_sync.py) | Writing chunks to PostgreSQL without duplicates | 3 |
+| [`test_rag_service.py`](tests/test_rag_service.py) | Index loading, retrieval, empty query | 2 |
+| [`test_risk_engine.py`](tests/test_risk_engine.py) | Each risk factor, monotonic behaviour, levels, floors | 17 |
+| [`test_run_demo.py`](tests/test_run_demo.py) | Demo script writes a cited Markdown and JSON report | 1 |
 
----
+## 17. Evaluation (Phase 6)
 
-## 16. Installation and Setup (WSL2 / Ubuntu 24.04)
+The scripts are in [`evaluation/`](evaluation/) and the results in `outputs/evaluation_phase6/`.
+[`docs/EVALUATION.md`](docs/EVALUATION.md) has the full method, tables, plots and limitations.
+The key results from the overnight run:
+
+* **Detection.** Labels are a proxy: the last 100 BRG-01 snapshots count as faulty and the other
+  bearings as healthy. On that basis the shared autoencoder has recall 1.00 and a false-positive
+  rate of 10.9 % on the control bearings. The first persistent alarm on BRG-01 came
+  **56.7 h before the end of the run** and 55.3 h before the first DAQ clipping.
+* **Risk engine.** Escalating at risk HIGH or above lowers control false alarms to 3.1 %,
+  against 7.0 % for the "error ≥ 3× threshold" rule. Recall drops from 1.00 to 0.71.
+* **RAG.** On 20 labelled questions, Hit@3 = 1.00 and MRR = 0.875 with the fallback embedder.
+* **Agents.** In 14 reports, all 64 directives and checklist items cite chunks that exist, and
+  none of the 72 numbers with units is ungrounded. A warm report takes 79 ms.
+* **Spark.** On synthetic IMS-format data in local mode, the feature job took 8.9 s for 984
+  files (524 MB).
+
+## 18. Installation and Setup
 
 ```bash
 git clone https://github.com/krigx123/AutoInfra.git
@@ -179,69 +317,118 @@ pip install -r requirements.txt
 
 ### One-command local setup
 
-With PostgreSQL 16 installed, `scripts/setup_local.sh` creates the venv, installs requirements, writes `.env` from `.env.example` if missing, checks/starts PostgreSQL, applies migrations, ingests predictions and rebuilds the RAG index:
+With PostgreSQL 16 installed, `scripts/setup_local.sh` does the whole setup:
+
+1. Creates the venv and installs the requirements.
+2. Writes `.env` from `.env.example` if it is missing.
+3. Checks PostgreSQL and starts it if needed.
+4. Applies the migrations.
+5. Ingests the predictions.
+6. Rebuilds the RAG index, including the PostgreSQL chunk tables.
 
 ```bash
 CREATE_DB=1 bash scripts/setup_local.sh   # CREATE_DB=1 also creates the role/database named in .env
 .venv/bin/python -m pytest -q
 ```
 
-A Python equivalent for an already-active venv: `python scripts/setup_local.py [--skip-rag]`.
+For a venv that is already active, the Python equivalent is
+`python scripts/setup_local.py [--skip-rag]`.
 
-## 17. Environment Configuration
+## 19. Environment Configuration
 
-Copy [`.env.example`](.env.example) to `.env` (gitignored) and set local PostgreSQL credentials:
+Copy [`.env.example`](.env.example) to `.env` (it is gitignored) and set your local PostgreSQL
+credentials:
+
 ```bash
 cp .env.example .env
 ```
-Required keys: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `AUTOINFRA_AGENT_PROVIDER=deterministic` (optional: `OPENAI_API_KEY` or `GEMINI_API_KEY`).
 
-## 18. Commands to Run the Project
+Required keys are `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and
+`AUTOINFRA_AGENT_PROVIDER=deterministic`. Optional keys:
+
+* `OPENAI_API_KEY` or `GEMINI_API_KEY`, for the LLM narrative.
+* `AUTOINFRA_API_URL`, so the dashboard calls the FastAPI service.
+
+## 20. Commands to Run the Project
 
 ```bash
 # 1. Start PostgreSQL and verify connection
 sudo service postgresql start
 .venv/bin/python -m database.connection
 
-# 2. Apply database schema migrations & idempotently ingest predictions
+# 2. Apply migrations and ingest predictions (idempotent)
 .venv/bin/alembic upgrade head
 .venv/bin/python -m services.db_ingest
 
-# 3. Build/verify FAISS RAG vector index from PDF manuals
+# 3. Build the RAG index and sync chunks into PostgreSQL
 .venv/bin/python -m rag.ingest_docs
 
-# 4. Run full automated test suite
-.venv/bin/python -m pytest -v
+# 4. Run the test suite
+.venv/bin/python -m pytest -q
 
-# 5. Launch the 7-page Streamlit Dashboard
+# 5. Dashboard
 .venv/bin/streamlit run dashboard/app.py
+
+# 6. API (optional; point the dashboard at it with AUTOINFRA_API_URL=http://localhost:8000)
+.venv/bin/uvicorn api.main:app --port 8000
+
+# 7. End-to-end demo: late-stage BRG-01 anomaly -> report in outputs/demo/
+.venv/bin/python scripts/run_demo.py
+
+# 8. Phase 6 evaluation
+.venv/bin/python -m evaluation.eval_ml
+.venv/bin/python -m evaluation.eval_rag
+.venv/bin/python -m evaluation.eval_agents
+.venv/bin/python -m evaluation.eval_comparison
+.venv/bin/python -m evaluation.bench_spark    # synthetic data unless --raw-dir is given
 ```
 
-*(Optional offline ML reproduction: `PYTHONPATH=. .venv/bin/python -m ml.train_autoencoder`, `ml.anomaly_detector`, `ml.evaluate_model`.)*
+To reproduce the ML results offline, run
+`PYTHONPATH=. .venv/bin/python -m ml.train_autoencoder`, then `ml.anomaly_detector` and
+`ml.evaluate_model`.
 
 ---
 
-## 19. Pitch-Ready Verified Outputs
+## 21. Verified Demo Output
 
-- **PostgreSQL Fleet Summary (`get_fleet_summary()`)**:
-  `active_rigs=1`, `monitored_bearings=4`, `total_telemetry_points=3936`, `flagged_anomalies=538`, `clipping_events=2` (`BRG-01`: 356 anomalies, `BRG-02`: 83, `BRG-03`: 10, `BRG-04`: 89).
-- **RAG Retrieval (`query_knowledge_base("Rexnord ZA-2115 outer ring spalling kurtosis")`)**:
-  - `OEM-REX-ZA2115-REV2 | p.3 | sim=0.5988 | SECTION 3: FAILURE MODES AND ROOT CAUSE TROUBLESHOOTING`
-  - `OEM-NSK-GUIDE-REV4 | p.1 | sim=0.4857 | SECTION 1: VIBRATION MONITORING AND SIGNAL INTERPRETATION`
-- **4-Agent Report (`AgentOrchestrator().generate_incident_report(...)` on `BRG-01` @ `2004-02-19T06:22:39+00:00`)**:
-  - Provider: `deterministic`
-  - Summary: `MSE: 652.7931 vs. Q99 Cutoff: 0.5897`, `CRITICAL DEGRADATION`, `ISO 10816-3 Zone D (Dangerous)`.
-  - Directives cited: `OEM-NSK-GUIDE-REV4` (Page 3), `OEM-REX-ZA2115-REV2` (Page 2).
+These come from `scripts/run_demo.py`, run on BRG-01 at 2004-02-19 06:02:39 UTC: the last flagged
+snapshot with usable signal. The 06:12 and 06:22 snapshots read near zero on every channel.
+
+- **Anomaly.** The reconstruction error is 358.3 against a threshold of 0.5897 (607.6×). RMS is
+  0.4838 g and excess kurtosis is 4.892.
+- **Diagnosis.** Advanced rolling-contact fatigue spalling, most likely of the outer race, with
+  confidence 0.90 (the cap). The evidence cites the telemetry, NSK p.3 and Rexnord p.3.
+- **Indicative ISO zone.** Zone C, an estimated 3.19 mm/s from 0.484 g at 236.4 Hz. The safety
+  item cites ISO p.3: notify the supervisor and schedule remedial action within 14 days.
+- **Risk.** 73.7/100, HIGH. The points come from error ratio (30.0), persistence (25.0), ISO zone
+  (10.0) and trend (8.7).
+- **Root cause.** The OEM-documented cause is sub-surface cyclic shear stress from prolonged load,
+  contaminated lubricant or inadequate RIC (Rexnord p.3).
+- **Output.** [`outputs/demo/incident_BRG-01_20040219T060239.md`](outputs/demo/incident_BRG-01_20040219T060239.md)
+  and the matching `.json` file.
+
+The earlier version of this README showed a "Zone D" report at 06:22. That snapshot is signal
+loss, not vibration; the ISO estimate now reports it as indeterminate.
 
 ---
 
-## 20. Known Limitations & Future Improvements
+## 22. Known Limitations & Future Improvements
 
-- **Known Limitations**:
-  - `data/manuals/` contains compact project-curated technical reference PDFs (23 chunks) rather than full multi-hundred-page vendor catalogs.
-  - Physical maintenance logs in `maintenance_records` start empty until technicians submit sign-offs on Dashboard Page 7 (no synthetic maintenance history is fabricated).
-  - Optional OpenAI/Gemini LLM summary mode was tested on fallback behavior (`OPENAI_API_KEY` unset -> clean deterministic fallback); live remote LLM API calls remain unverified without credentials.
-  - PySpark (`spark/feature_engineering.py`) requires an active Hadoop HDFS cluster for raw ingestion, though downstream ML/DB/RAG/UI run independently on local processed outputs.
-- **Future Improvements**:
-  - Add real-time streaming ingestion (Kafka / Spark Structured Streaming) into `anomaly_events`.
-  - Expand `data/manuals/` with full OEM service bulletins and add role-based authentication for technician sign-offs.
+- **Known limitations:**
+  - `data/manuals/` holds three short project-generated reference PDFs (23 chunks), not vendor
+    catalogues.
+  - `maintenance_records` starts empty until technicians sign off. No maintenance history is
+    fabricated; asset history uses fault episodes derived from the stored alarms.
+  - The ISO zone is estimated from acceleration at a stated frequency, not measured with a
+    velocity transducer.
+  - Diagnosis treats each channel on its own. Vibration from BRG-01 that reaches the control
+    bearings late in the run is diagnosed as distributed degradation.
+  - Live LLM calls were not verified because no API key was available. The fallback and the
+    number guard are tested.
+  - The Spark job needs HDFS and the raw IMS files. The benchmark in this repo ran on synthetic
+    files in local mode.
+- **Future improvements:**
+  - Cross-channel attribution of shared vibration.
+  - Streaming ingestion with Kafka or Spark Structured Streaming.
+  - Real OEM documentation and a MiniLM-based retrieval evaluation.
+  - Role-based authentication for sign-off.

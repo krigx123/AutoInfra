@@ -182,3 +182,15 @@ Scripts in `evaluation/`, results in `outputs/evaluation_phase6/`, write-up in `
   and follows the cited text. (Phase 6 evaluation ran before this wording change; the change adds
   no numbers, so groundedness/hallucination results are unaffected.)
 - Test: `tests/test_run_demo.py`. Full suite: **92 passed**.
+
+## Task 10 — Docs
+
+- README rewritten around the new architecture (mermaid diagram with LangGraph nodes, risk engine,
+  ISO estimator, history, API, dashboard), commands for API / demo / evaluation, per-file test
+  table (92 tests), Phase 6 key numbers (copied from `outputs/evaluation_phase6/`), new
+  screenshots, and the demo output from `scripts/run_demo.py`.
+- Stated explicitly that `data/manuals/` are project-generated reference PDFs
+  (`data/manuals/generate_manuals.py`), not vendor originals.
+- Replaced the old "06:22 → Zone D" showcase: that snapshot is signal loss; the README now says so.
+- Re-captured the after-screenshots once more so the report screenshot shows the corrected
+  Zone C directive wording from Task 9.
