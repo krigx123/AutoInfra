@@ -34,3 +34,11 @@ def test_chunk_manuals():
         assert c["page_number"] >= 1
         assert len(c["content"]) > 0
         assert c["token_count"] >= 1
+
+
+def test_chunk_ids_are_deterministic():
+    """Re-chunking the same manuals must yield identical chunk IDs (idempotent ingestion)."""
+    first = chunk_all_documents(Path("data/manuals"))
+    second = chunk_all_documents(Path("data/manuals"))
+    assert [c["chunk_id"] for c in first] == [c["chunk_id"] for c in second]
+    assert len({c["chunk_id"] for c in first}) == len(first)

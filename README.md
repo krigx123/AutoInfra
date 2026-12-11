@@ -78,41 +78,41 @@ flowchart TD
 
 ## 7. Big Data Pipeline
 
-- Implemented in [`spark/feature_engineering.py`](file:///home/ashis/AutoInfra/spark/feature_engineering.py).
+- Implemented in [`spark/feature_engineering.py`](spark/feature_engineering.py).
 - Reads raw 4-channel files from `hdfs://localhost:9000/autoinfra/raw/sensors/2nd_test` and writes typed Parquet rows to `hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2`.
 - Assigns canonical identifiers (`IMS-RIG-01`, `BRG-01`..`BRG-04`, `S-001`..`S-004`).
 
 ## 8. Feature Engineering
 
 - Extracted time-domain vibration features: `mean`, `std_dev`, `rms`, `min_value`, `max_value`, `peak_to_peak`, and excess `kurtosis`.
-- Phase 2 EDA ([`ml/advanced_eda.py`](file:///home/ashis/AutoInfra/ml/advanced_eda.py)) identified `std_dev` vs. `rms` collinearity ($r = 0.999996$) and DAQ `±5.0 V` voltage clipping; `std_dev` is excluded from model inputs, leaving 3 scaled features (`rms`, `kurtosis`, `peak_to_peak`) via `RobustScaler` fit strictly on the training split.
+- Phase 2 EDA ([`ml/advanced_eda.py`](ml/advanced_eda.py)) identified `std_dev` vs. `rms` collinearity ($r = 0.999996$) and DAQ `±5.0 V` voltage clipping; `std_dev` is excluded from model inputs, leaving 3 scaled features (`rms`, `kurtosis`, `peak_to_peak`) via `RobustScaler` fit strictly on the training split.
 
 ## 9. Autoencoder Architecture
 
-- Defined in [`ml/autoencoder.py`](file:///home/ashis/AutoInfra/ml/autoencoder.py) and documented in [`docs/phase3_autoencoder.md`](file:///home/ashis/AutoInfra/docs/phase3_autoencoder.md).
+- Defined in [`ml/autoencoder.py`](ml/autoencoder.py) and documented in [`docs/phase3_autoencoder.md`](docs/phase3_autoencoder.md).
 - Compact symmetric MLP (`3 -> 6 -> 2 -> 6 -> 3`, `LeakyReLU(0.1)`), **77 trainable parameters**, trained with Adam and MSE loss.
 
 ## 10. Anomaly Detection Methodology
 
-- Scored in [`ml/anomaly_detector.py`](file:///home/ashis/AutoInfra/ml/anomaly_detector.py) and evaluated against Isolation Forest / Robust Z-score in [`ml/evaluate_model.py`](file:///home/ashis/AutoInfra/ml/evaluate_model.py).
+- Scored in [`ml/anomaly_detector.py`](ml/anomaly_detector.py) and evaluated against Isolation Forest / Robust Z-score in [`ml/evaluate_model.py`](ml/evaluate_model.py).
 - Shared model validation $Q_{99.0}$ threshold: `0.589656` (`outputs/predictions/anomaly_predictions_shared.csv`).
 - Captures late-stage `BRG-01` degradation while flagging `538` `POTENTIAL_ANOMALY` events and `2` DAQ clipping events across all 4 bearings (`BRG-01`: 356, `BRG-02`: 83, `BRG-03`: 10, `BRG-04`: 89).
 
 ## 11. PostgreSQL Schema and Role
 
-- **DDL & ORM**: [`database/schema/schema.sql`](file:///home/ashis/AutoInfra/database/schema/schema.sql) and [`database/models/models.py`](file:///home/ashis/AutoInfra/database/models/models.py) define 9 normalized tables (`factories`, `machines`, `components`, `sensors`, `sensor_mappings`, `anomaly_events`, `maintenance_records`, `technical_documents`, `document_chunks`).
-- **Migrations**: [`alembic.ini`](file:///home/ashis/AutoInfra/alembic.ini) + [`database/migrations/`](file:///home/ashis/AutoInfra/database/migrations) apply cleanly from an empty database (`alembic upgrade head`).
-- **Ingestion & Query Layer**: [`services/db_ingest.py`](file:///home/ashis/AutoInfra/services/db_ingest.py) (`database/seed_data.py`) idempotently inserts all `3,936` records; [`services/db_service.py`](file:///home/ashis/AutoInfra/services/db_service.py) (`database/db_service.py`) serves parameterized dashboard queries and commits technician sign-offs to `maintenance_records`.
+- **DDL & ORM**: [`database/schema/schema.sql`](database/schema/schema.sql) and [`database/models/models.py`](database/models/models.py) define 9 normalized tables (`factories`, `machines`, `components`, `sensors`, `sensor_mappings`, `anomaly_events`, `maintenance_records`, `technical_documents`, `document_chunks`).
+- **Migrations**: [`alembic.ini`](alembic.ini) + [`database/migrations/`](database/migrations) apply cleanly from an empty database (`alembic upgrade head`).
+- **Ingestion & Query Layer**: [`services/db_ingest.py`](services/db_ingest.py) (`database/seed_data.py`) idempotently inserts all `3,936` records; [`services/db_service.py`](services/db_service.py) (`database/db_service.py`) serves parameterized dashboard queries and commits technician sign-offs to `maintenance_records`.
 
 ## 12. RAG Architecture
 
 - **Sources**: 3 PDF manuals in `data/manuals/` (`rexnord_za2115_bearing_manual.pdf`, `nsk_bearing_maintenance_guide.pdf`, `iso_10816_3_vibration_severity.pdf`).
-- **Pipeline**: [`rag/chunker.py`](file:///home/ashis/AutoInfra/rag/chunker.py) (PyMuPDF, 500-char chunks / 100-char overlap, `23` chunks total) → [`rag/embedder.py`](file:///home/ashis/AutoInfra/rag/embedder.py) (`all-MiniLM-L6-v2`, 384d L2-normalized) → [`rag/index_builder.py`](file:///home/ashis/AutoInfra/rag/index_builder.py) (`faiss.IndexFlatIP` saved to `outputs/faiss_index/manuals.index` + `chunk_metadata.json`).
-- **Retrieval API**: [`services/rag_service.py`](file:///home/ashis/AutoInfra/services/rag_service.py) returns typed [`RAGChunkPayload`](file:///home/ashis/AutoInfra/integration/contracts/interfaces.py) objects with document code, title, section, page number, and cosine similarity.
+- **Pipeline**: [`rag/chunker.py`](rag/chunker.py) (PyMuPDF, 500-char chunks / 100-char overlap, `23` chunks total) → [`rag/embedder.py`](rag/embedder.py) (`all-MiniLM-L6-v2`, 384d L2-normalized) → [`rag/index_builder.py`](rag/index_builder.py) (`faiss.IndexFlatIP` saved to `outputs/faiss_index/manuals.index` + `chunk_metadata.json`).
+- **Retrieval API**: [`services/rag_service.py`](services/rag_service.py) returns typed [`RAGChunkPayload`](integration/contracts/interfaces.py) objects with document code, title, section, page number, and cosine similarity.
 
 ## 13. Four-Agent Workflow
 
-Implemented in [`services/agent_service.py`](file:///home/ashis/AutoInfra/services/agent_service.py) with provider abstraction in [`agents/provider.py`](file:///home/ashis/AutoInfra/agents/provider.py) (**deterministic default**, optional env-configured `openai`/`gemini` summary enhancement with automatic fallback):
+Implemented in [`services/agent_service.py`](services/agent_service.py) with provider abstraction in [`agents/provider.py`](agents/provider.py) (**deterministic default**, optional env-configured `openai`/`gemini` summary enhancement with automatic fallback):
 
 ```mermaid
 sequenceDiagram
@@ -138,14 +138,14 @@ sequenceDiagram
 
 ## 14. Dashboard Modules
 
-[`dashboard/app.py`](file:///home/ashis/AutoInfra/dashboard/app.py) serves 7 Streamlit pages routed through [`dashboard/utils/data_provider.py`](file:///home/ashis/AutoInfra/dashboard/utils/data_provider.py):
-1. [`1_system_overview.py`](file:///home/ashis/AutoInfra/dashboard/pages/1_system_overview.py) — Fleet KPIs, component status table, and recent alerts.
-2. [`2_machine_monitoring.py`](file:///home/ashis/AutoInfra/dashboard/pages/2_machine_monitoring.py) — Factory → Rig → Bearing → Sensor asset hierarchy.
-3. [`3_predictive_maintenance.py`](file:///home/ashis/AutoInfra/dashboard/pages/3_predictive_maintenance.py) — Reconstruction error vs. $Q_{99}$ cutoff and physical vibration timelines.
-4. [`4_anomaly_details.py`](file:///home/ashis/AutoInfra/dashboard/pages/4_anomaly_details.py) — Feature error decomposition and DAQ `±5.0 V` saturation warning badge.
-5. [`5_maintenance_assistance.py`](file:///home/ashis/AutoInfra/dashboard/pages/5_maintenance_assistance.py) — Interactive OEM/ISO manual RAG search with citations.
-6. [`6_compliance_assistance.py`](file:///home/ashis/AutoInfra/dashboard/pages/6_compliance_assistance.py) — ISO 10816-3 severity gauge and compliance excerpts.
-7. [`7_report_generation.py`](file:///home/ashis/AutoInfra/dashboard/pages/7_report_generation.py) — Multi-agent incident report synthesis, Markdown download, and PostgreSQL technician sign-off.
+[`dashboard/app.py`](dashboard/app.py) serves 7 Streamlit pages routed through [`dashboard/utils/data_provider.py`](dashboard/utils/data_provider.py):
+1. [`1_system_overview.py`](dashboard/pages/1_system_overview.py) — Fleet KPIs, component status table, and recent alerts.
+2. [`2_machine_monitoring.py`](dashboard/pages/2_machine_monitoring.py) — Factory → Rig → Bearing → Sensor asset hierarchy.
+3. [`3_predictive_maintenance.py`](dashboard/pages/3_predictive_maintenance.py) — Reconstruction error vs. $Q_{99}$ cutoff and physical vibration timelines.
+4. [`4_anomaly_details.py`](dashboard/pages/4_anomaly_details.py) — Feature error decomposition and DAQ `±5.0 V` saturation warning badge.
+5. [`5_maintenance_assistance.py`](dashboard/pages/5_maintenance_assistance.py) — Interactive OEM/ISO manual RAG search with citations.
+6. [`6_compliance_assistance.py`](dashboard/pages/6_compliance_assistance.py) — ISO 10816-3 severity gauge and compliance excerpts.
+7. [`7_report_generation.py`](dashboard/pages/7_report_generation.py) — Multi-agent incident report synthesis, Markdown download, and PostgreSQL technician sign-off.
 
 *(If PostgreSQL is unreachable, pages display connection diagnostics and offer an explicit opt-in sidebar toggle labeled **DEMO DATA**.)*
 
@@ -157,29 +157,40 @@ Executed via `.venv/bin/python -m pytest -v` on the integrated `main` branch: **
 
 | Test Suite | Scope | Result |
 | :--- | :--- | :---: |
-| [`tests/test_agent_service.py`](file:///home/ashis/AutoInfra/tests/test_agent_service.py) | ISO zone classification, 4-agent report generation, clipping alert | **3 passed** |
-| [`tests/test_chunker.py`](file:///home/ashis/AutoInfra/tests/test_chunker.py) | Text splitting & PDF manual chunk metadata | **2 passed** |
-| [`tests/test_embedder.py`](file:///home/ashis/AutoInfra/tests/test_embedder.py) | 384d normalized embeddings & `FlatIPIndex` search | **3 passed** |
-| [`tests/test_rag_service.py`](file:///home/ashis/AutoInfra/tests/test_rag_service.py) | FAISS index loading, retrieval, empty query handling | **2 passed** |
-| [`tests/test_mock_db_service.py`](file:///home/ashis/AutoInfra/tests/test_mock_db_service.py) | Opt-in CSV demo fallback service | **4 passed** |
-| [`tests/test_database_integration.py`](file:///home/ashis/AutoInfra/tests/test_database_integration.py) | PostgreSQL health, assets, idempotent ingestion, filters, sign-off roundtrip | **4 passed** |
-| [`tests/test_e2e_and_failures.py`](file:///home/ashis/AutoInfra/tests/test_e2e_and_failures.py) | E2E Postgres→RAG→Agent, all 7 Streamlit `AppTest` page renders, 6 failure modes | **14 passed** |
+| [`tests/test_agent_service.py`](tests/test_agent_service.py) | ISO zone classification, 4-agent report generation, clipping alert | **3 passed** |
+| [`tests/test_chunker.py`](tests/test_chunker.py) | Text splitting & PDF manual chunk metadata | **2 passed** |
+| [`tests/test_embedder.py`](tests/test_embedder.py) | 384d normalized embeddings & `FlatIPIndex` search | **3 passed** |
+| [`tests/test_rag_service.py`](tests/test_rag_service.py) | FAISS index loading, retrieval, empty query handling | **2 passed** |
+| [`tests/test_mock_db_service.py`](tests/test_mock_db_service.py) | Opt-in CSV demo fallback service | **4 passed** |
+| [`tests/test_database_integration.py`](tests/test_database_integration.py) | PostgreSQL health, assets, idempotent ingestion, filters, sign-off roundtrip | **4 passed** |
+| [`tests/test_e2e_and_failures.py`](tests/test_e2e_and_failures.py) | E2E Postgres→RAG→Agent, all 7 Streamlit `AppTest` page renders, 6 failure modes | **14 passed** |
 
 ---
 
 ## 16. Installation and Setup (WSL2 / Ubuntu 24.04)
 
 ```bash
-git clone https://github.com/GillStorm/AutoInfra.git
+git clone https://github.com/krigx123/AutoInfra.git
 cd AutoInfra
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+### One-command local setup
+
+With PostgreSQL 16 installed, `scripts/setup_local.sh` creates the venv, installs requirements, writes `.env` from `.env.example` if missing, checks/starts PostgreSQL, applies migrations, ingests predictions and rebuilds the RAG index:
+
+```bash
+CREATE_DB=1 bash scripts/setup_local.sh   # CREATE_DB=1 also creates the role/database named in .env
+.venv/bin/python -m pytest -q
+```
+
+A Python equivalent for an already-active venv: `python scripts/setup_local.py [--skip-rag]`.
+
 ## 17. Environment Configuration
 
-Copy [`.env.example`](file:///home/ashis/AutoInfra/.env.example) to `.env` (gitignored) and set local PostgreSQL credentials:
+Copy [`.env.example`](.env.example) to `.env` (gitignored) and set local PostgreSQL credentials:
 ```bash
 cp .env.example .env
 ```
