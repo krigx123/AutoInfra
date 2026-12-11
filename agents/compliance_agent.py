@@ -72,10 +72,30 @@ class ComplianceDocumentationAgent(BaseAgent):
         checklist: List[Dict[str, str]] = []
         missing_evidence: List[str] = []
 
-        iso_citation = (
-            f"{iso_chunks[0].document_title} (Doc: {iso_chunks[0].document_code}, Page {iso_chunks[0].page_number})"
-            if iso_chunks else "EVIDENCE_UNAVAILABLE"
-        )
+        def _pick(query: str, keywords: List[str]):
+            """Best ISO chunk for a specific claim: must be an ISO document AND contain a keyword."""
+            pool = list(iso_chunks) + [
+                c for c in rag_engine.query_knowledge_base(query, top_k=4, min_similarity=0.15)
+                if "ISO" in c.document_code.upper()
+            ]
+            for c in pool:
+                if any(k.lower() in c.content.lower() for k in keywords):
+                    return c
+            return None
+
+        def _cite(chunk) -> Dict[str, str]:
+            if chunk is None:
+                return {"citation": "EVIDENCE_UNAVAILABLE", "chunk_id": ""}
+            return {
+                "citation": f"{chunk.document_title} (Doc: {chunk.document_code}, Page {chunk.page_number})",
+                "chunk_id": chunk.chunk_id,
+            }
+
+        zone_cite = _cite(_pick("ISO 10816-3 severity zone RMS velocity mm/s thresholds Group 2", ["mm/s"]))
+        safety_cite = _cite(_pick("ISO 10816-3 Zone D mandatory safety lockout Zone C notification 14 days",
+                                  ["LOTO", "LOCKOUT", "14 days"]))
+        daq_cite = _cite(_pick("sensor saturation DAQ integrity clause voltage clipping", ["DAQ", "saturation"]))
+        iso_citation = zone_cite["citation"]
 
         # Mandatory compliance checklist
         if estimate.data_quality in ("SIGNAL_LOSS", "NO_TELEMETRY"):
@@ -84,7 +104,7 @@ class ComplianceDocumentationAgent(BaseAgent):
                 "status": f"INDETERMINATE - {estimate.rating}",
                 "directive": "Severity cannot be assessed from this snapshot; verify rig state and sensor wiring, "
                              "then assess the last snapshot with valid signal.",
-                "citation": iso_citation,
+                **zone_cite,
             })
         else:
             checklist.append({
@@ -95,7 +115,7 @@ class ComplianceDocumentationAgent(BaseAgent):
                     f"(conservative 1x bound {estimate.velocity_upper_bound_mms:.1f} mm/s)"
                 ),
                 "directive": "Permissible for long-term run" if zone_info["allow_operation"] else "Immediate remedial action / inspection required",
-                "citation": iso_citation,
+                **zone_cite,
             })
 
         if zone_info["zone"] in ["Zone C", "Zone D"]:
@@ -107,7 +127,7 @@ class ComplianceDocumentationAgent(BaseAgent):
                     if zone_info["zone"] == "Zone D" else
                     "Notify plant maintenance supervisor; schedule physical verification within 14 days."
                 ),
-                "citation": iso_citation,
+                **safety_cite,
             })
 
         if clipping_flag:
@@ -115,7 +135,7 @@ class ComplianceDocumentationAgent(BaseAgent):
                 "item": "DAQ Integrity Clause (ISO 10816-3 Sec 3.2)",
                 "status": "NON-COMPLIANT / CORRUPTED TELEMETRY",
                 "directive": "Sensor clipping detected (+-5.0 V). Telemetry data validity suspended. Manual inspection enforced.",
-                "citation": iso_citation,
+                **daq_cite,
             })
 
         # Missing evidence items

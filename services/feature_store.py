@@ -104,3 +104,19 @@ def get_bearing_features(bearing_id: str) -> pd.DataFrame:
     if bearing_id not in table.index.get_level_values(0):
         return pd.DataFrame()
     return table.loc[bearing_id].reset_index().sort_values("timestamp")
+
+
+@lru_cache(maxsize=8)
+def get_healthy_baseline(bearing_id: str) -> Dict[str, Dict[str, float]]:
+    """Mean/std of physical features over the bearing's TRAIN split (first 30%, assumed healthy)."""
+    table = load_feature_table()
+    if bearing_id not in table.index.get_level_values(0):
+        return {}
+    df = table.loc[bearing_id]
+    if "split" in df.columns and (df["split"] == "train").any():
+        df = df[df["split"] == "train"]
+    return {
+        c: {"mean": float(df[c].mean()), "std": float(df[c].std(ddof=1) or 1e-9)}
+        for c in ("rms", "kurtosis", "peak_to_peak")
+        if c in df.columns
+    }

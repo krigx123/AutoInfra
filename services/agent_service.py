@@ -1,7 +1,7 @@
 """
 AutoInfra: AI Agent Orchestration Service
-Coordinates the deterministic 4-agent state machine DAG without stochastic drift or hallucinations:
-Agent 1 (Interpretation) -> Agent 2 (Maintenance/RAG) -> Agent 3 (Compliance) -> Agent 4 (Report)
+Entry point for incident analysis. `generate_incident_report` runs the LangGraph workflow in
+agents/graph.py: Diagnostic -> History -> Maintenance (RAG) -> Compliance (RAG + ISO) -> Risk -> Report.
 """
 
 import logging
@@ -30,13 +30,30 @@ class AgentOrchestrator:
         self.agent3 = ComplianceDocumentationAgent()
         self.agent4 = ReportGenerationAgent()
         self.provider = resolve_agent_provider(provider_name)
+        self._workflow = None
+
+    @property
+    def workflow(self):
+        """Lazily compiled LangGraph workflow sharing this orchestrator's provider."""
+        if self._workflow is None:
+            from agents.graph import IncidentWorkflow
+
+            self._workflow = IncidentWorkflow(provider=self.provider)
+        return self._workflow
 
     def generate_incident_report(self, event: AnomalyEventPayload) -> AgentReportPayload:
         """
-        Executes the sequential 4-agent DAG for a given AnomalyEventPayload.
-        Returns a verified AgentReportPayload contract.
+        Runs the LangGraph incident workflow (agents/graph.py):
+        diagnostic -> history -> maintenance -> compliance -> risk -> report.
+        Returns an AgentReportPayload that additionally carries the diagnosis (hypothesis,
+        confidence, cited evidence), the deterministic risk assessment, an RCA section and the
+        full citation list.
         """
-        # Initialize context state
+        logger.info("Running incident workflow for %s @ %s", event.component_id, event.timestamp)
+        return self.workflow.run(event)
+
+    def generate_incident_report_legacy(self, event: AnomalyEventPayload) -> AgentReportPayload:
+        """Original sequential 4-agent DAG (kept for comparison in the Phase 6 evaluation)."""
         context: Dict[str, Any] = {
             "machine_id": event.machine_id,
             "component_id": event.component_id,
@@ -50,43 +67,16 @@ class AgentOrchestrator:
             "model_version": event.model_version,
             "anomaly_status": event.anomaly_status,
         }
-
-        # Step 1: Anomaly Interpretation
-        logger.info(f"Executing Agent 1: Interpretation for {event.component_id}")
-        state1 = self.agent1.execute(context)
-        context.update(state1)
-
-        # Step 2: Maintenance Knowledge Retrieval
-        logger.info(f"Executing Agent 2: Maintenance Knowledge for {event.component_id}")
-        state2 = self.agent2.execute(context)
-        context.update(state2)
-
-        # Step 3: Compliance & ISO 10816-3 Severity
-        logger.info(f"Executing Agent 3: Compliance Documentation for {event.component_id}")
-        state3 = self.agent3.execute(context)
-        context.update(state3)
-
-        # Step 4: Report Synthesis
-        logger.info("Executing Agent 4: Final Report Generation")
-        state4 = self.agent4.execute(context)
-
-        base_payload: AgentReportPayload = state4["incident_report_payload"]
+        for agent in (self.agent1, self.agent2, self.agent3):
+            context.update(agent.execute(context))
+        base_payload: AgentReportPayload = self.agent4.execute(context)["incident_report_payload"]
         provider_res = self.provider.enhance_summary(base_payload)
-
         evidence = dict(base_payload.telemetry_evidence)
         evidence["agent_provider"] = provider_res.provider_used
         if provider_res.fallback_reason:
             evidence["provider_fallback_reason"] = provider_res.fallback_reason
-
-        return AgentReportPayload(
-            incident_summary=provider_res.summary_text,
-            telemetry_evidence=evidence,
-            diagnostic_hypotheses=base_payload.diagnostic_hypotheses,
-            maintenance_directives=base_payload.maintenance_directives,
-            compliance_checklist=base_payload.compliance_checklist,
-            missing_evidence=base_payload.missing_evidence,
-            human_signoff_required=base_payload.human_signoff_required,
-        )
+        return AgentReportPayload(**{**base_payload.__dict__, "incident_summary": provider_res.summary_text,
+                                     "telemetry_evidence": evidence})
 
     def run_iso_assessment(
         self,

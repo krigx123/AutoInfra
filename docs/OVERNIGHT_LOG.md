@@ -63,3 +63,20 @@ Every entry: **what / why / alternatives considered**. Numbers quoted here come 
 - Chunks now record `source_file`; `rag/chunker.py` prefers `import pymupdf` (silences the `fitz` deprecation warning).
 - Tests: `tests/test_rag_db_sync.py` (3). Suite: **65 passed**.
 
+## Task 5 — LangGraph multi-agent workflow (`agents/graph.py`)
+
+- `StateGraph(IncidentState)`: `START → diagnostic → history → maintenance → compliance → risk → report → END` (langgraph 1.3.2). Node logic reuses the existing agent classes; each node is timed into `workflow_trace`. If `langgraph` is missing, the same node functions run sequentially (`workflow_engine="sequential-fallback"`).
+- **Diagnostic node** = existing `AnomalyInterpretationAgent` (feature attribution, clipping warning) + new `agents/diagnostic_agent.py` producing `DiagnosisPayload` (hypothesis, fault code, confidence 0–1 with breakdown, cited `EvidenceCitation`s, rationale, alternatives).
+  - Hypothesis rules mirror the NSK troubleshooting matrix and are computed against each bearing's **own healthy train-split baseline** (RMS ratio, excess-kurtosis z-score). Kurtosis is "elevated" only if z ≥ 3 *and* Pearson kurtosis (excess + 3) > 4.0 — this fixes the excess-vs-Pearson mismatch noted in Task 2 (BRG-03's healthy excess kurtosis is 1.5, so an absolute rule would misfire).
+  - Confidence = 0.30·model + 0.30·physical + 0.20·persistence + 0.20·literature, ×0.9 if clipped, **capped at 0.90** (telemetry alone never confirms a fault). *Alternative:* probability calibration (Platt/isotonic) — impossible without labelled faults; the rule is documented instead and its breakdown is shown.
+  - Signal-loss snapshots get `SIGNAL_LOSS` ("not a measured bearing condition") instead of a fault.
+- **History node** = `get_asset_history(asset, until=event time)` (tool node). **Maintenance/Compliance** = existing agents, now returning `chunk_id` with every citation. **Risk node** = `compute_risk` on the event (event error/threshold/clipping are authoritative). **Report node** = `ReportGenerationAgent` + new `agents/rca.py` + citation collector + provider.
+- **Citation hygiene fixes (found while building the groundedness check):**
+  - The maintenance agent previously appended an "Acoustic Stethoscopy" directive with a *hard-coded* citation "NSK Guide p.2" that was never retrieved (and p.2 is about temperature/grease). It is now added only if a retrieved chunk contains "stethoscopy" and cites that chunk (ISO p.3).
+  - Compliance checklist items now each cite the specific ISO chunk that states the claim (zone thresholds → p.2 chunk with "mm/s"; LOTO/14 days → p.3; DAQ clause → p.3 §3.2).
+- **RCA section**: problem statement, timeline (first threshold crossing, episode start, 10×/100× error, first clipping — each with an `anomaly_events:` or `episode:` reference), probable root cause (diagnosis + OEM "Root Cause:" text extracted only from a subsection that names the same failure mode — first attempt split on any "d.d" and picked up "3.0 prior…", fixed to line-start headings), contributing factors (episode + top risk drivers), corrective actions (cited), verification required.
+- **LLM path**: provider prompt now includes diagnosis + risk factors and says "explain, do not change". New `guard_llm_text` rejects any LLM narrative containing numbers absent from the grounded report (falls back to deterministic and records why). Not exercised live — no API key in this environment; covered by a fake-provider test.
+- `AgentOrchestrator.generate_incident_report` now runs the graph; the old sequential path is kept as `generate_incident_report_legacy` (used as a baseline in Phase 6). `agents/report_render.py` renders Markdown/JSON for dashboard, API and demo.
+- Late-stage BRG-01 event (2004-02-19 04:12:39, error 126.66): ADVANCED_SPALLING, confidence 0.90, risk 75.0 (CRITICAL), indicative Zone B (2.31 mm/s), 12 citations.
+- Tests: `tests/test_graph_workflow.py` (11). Suite: **76 passed**.
+

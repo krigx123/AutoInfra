@@ -47,6 +47,7 @@ class MaintenanceKnowledgeAgent(BaseAgent):
         if retrieved_chunks:
             for chunk in retrieved_chunks:
                 citations.append({
+                    "chunk_id": chunk.chunk_id,
                     "document_code": chunk.document_code,
                     "document_title": chunk.document_title,
                     "section": chunk.section_title,
@@ -63,6 +64,7 @@ class MaintenanceKnowledgeAgent(BaseAgent):
                     "action": f"OEM Procedure [{chunk.document_code} Sec {chunk.page_number}]",
                     "instruction": directive_text,
                     "citation": f"{chunk.document_title} (Doc: {chunk.document_code}, Page {chunk.page_number})",
+                    "chunk_id": chunk.chunk_id,
                 })
         else:
             directives.append({
@@ -71,16 +73,27 @@ class MaintenanceKnowledgeAgent(BaseAgent):
                 "citation": "EVIDENCE_UNAVAILABLE",
             })
 
-        # Add explicit standard procedures based on physical fault signature
-        if dominant_feature == "Kurtosis":
-            directives.append({
-                "action": "Acoustic Stethoscopy & Lubricant Audit",
-                "instruction": (
-                    f"Perform acoustic high-frequency listening test on {component_id} pillow block housing. "
-                    "Extract 50ml grease sample and inspect for metallic micro-particulates and discoloration."
-                ),
-                "citation": "NSK Industrial Guide (Doc: OEM-NSK-GUIDE-REV4, Page 2)",
-            })
+        # Inspection step for impulsive (kurtosis-driven) signatures. Previously this was a hard-coded
+        # directive with a fixed citation; it is now only added when a retrieved chunk supports it,
+        # and it cites that chunk.
+        if dominant_feature == "Kurtosis" and not clipping_flag:
+            support = [
+                c for c in rag_engine.query_knowledge_base(
+                    "acoustic stethoscopy inspect lubricant samples particulate wear metals", top_k=3, min_similarity=0.2
+                )
+                if "stethoscopy" in c.content.lower()
+            ]
+            if support:
+                c = support[0]
+                directives.append({
+                    "action": "Acoustic Stethoscopy & Lubricant Audit",
+                    "instruction": (
+                        f"Perform acoustic stethoscopy on the {component_id} pillow block housing and inspect "
+                        "lubricant samples for particulate wear metals (per cited guidance)."
+                    ),
+                    "citation": f"{c.document_title} (Doc: {c.document_code}, Page {c.page_number})",
+                    "chunk_id": c.chunk_id,
+                })
 
         return {
             "maintenance_directives": directives,
