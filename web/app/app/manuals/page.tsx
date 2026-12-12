@@ -53,10 +53,10 @@ export default async function Manuals({ searchParams }: { searchParams: Promise<
         <button type="submit" className="btn btn-primary">Search manuals</button>
       </form>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
+      <div className="mt-4 flex items-center gap-2 overflow-x-auto pb-1 text-sm md:flex-wrap md:overflow-visible">
         <span className="text-muted">Try</span>
         {EXAMPLES.map((e) => (
-          <Link key={e} href={`/app/manuals?q=${encodeURIComponent(e)}&top_k=${topK}&min=${minSim}`} className="btn h-8 px-3 text-sm font-normal text-ink-2" aria-current={e === q ? "true" : undefined}>{e}</Link>
+          <Link key={e} href={`/app/manuals?q=${encodeURIComponent(e)}&top_k=${topK}&min=${minSim}`} className="btn h-8 shrink-0 whitespace-nowrap px-3 text-sm font-normal text-ink-2" aria-current={e === q ? "true" : undefined}>{e}</Link>
         ))}
       </div>
 

@@ -1,5 +1,7 @@
 # Overnight report: Phases 4–6
 
+> Note (12 Dec 2026): the Streamlit console described below has since been replaced by the Next.js web app in `web/`. Start it with `python scripts/run_app.py`; see the README.
+
 Branch: `feature/overnight-phase4-6`, created from `main` at `4970dbc`. It has 12 commits and
 was pushed regularly. The pull request into `main` is open and has not been merged.
 

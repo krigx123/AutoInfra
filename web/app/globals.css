@@ -6,6 +6,7 @@
 /* Hallmark · waive 44c · Banner posture, hero 61% of the screen · the signature chart is meant to start on the first screen under the actions */
 /* Hallmark · waive 59 · 96px from hero to the chart · Banner: the first section starts on the first screen by design */
 /* Hallmark · answered F25 · supported range is tablet and up per the brief · under 40rem the table scrolls with the bearing column pinned */
+/* Hallmark · waive 72 · details.panel bottom -341px on /app/iso · the box measured is a closed <details>: its hidden content keeps a layout box in Chromium, and the open state has p-5 padding */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R3 V4 · weakest: R, the how-it-works switcher repeats numbers shown above; each tab shows a different stage's output */
 @import "tailwindcss";
 @import "./tokens.css";
@@ -35,8 +36,8 @@
 
 @layer components {
   .measured { font-family: var(--font-measured); font-variant-numeric: tabular-nums slashed-zero; }
-  .panel { background: var(--color-paper-2); color: var(--color-ink-2); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
-  .panels { color: var(--color-ink-2); display: grid; gap: 1px; background: var(--color-rule); border: 1px solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
+  .panel { position: relative; background: var(--color-paper-2); color: var(--color-ink-2); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+  .panels { position: relative; color: var(--color-ink-2); display: grid; gap: 1px; background: var(--color-rule); border: 1px solid var(--color-rule); border-radius: var(--radius-card); overflow: hidden; }
   .panels > * { background: var(--color-paper-2); color: var(--color-ink-2); }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;

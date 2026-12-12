@@ -42,3 +42,7 @@ next-env.d.ts
 
 # Hallmark render-tier screenshots
 /.hallmark/
+
+# playwright
+/test-results/
+/playwright-report/

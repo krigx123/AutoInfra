@@ -90,3 +90,11 @@ Purple or blue gradients, glassmorphism, glow, shadows under cards, cards inside
 
 ## Exports
 `web/app/tokens.css` (Tailwind 4 `@theme`).
+
+## Recorded checker waivers
+
+Hallmark's checker flags these four defaults; each is a deliberate choice for this product, waived in `web/app/globals.css`:
+
+- 23: the accent token equals the ink token, because amber is reserved for advisory status.
+- 44c and 59: the landing hero is a Banner, so the signature chart starts on the first screen.
+- 72: a closed `<details>` keeps a hidden layout box in Chromium; the open panel is padded.

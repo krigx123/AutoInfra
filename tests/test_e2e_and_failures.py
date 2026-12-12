@@ -46,29 +46,6 @@ def test_e2e_postgres_to_rag_to_agent_report():
     assert report.human_signoff_required is True
 
 
-@pytest.mark.parametrize(
-    "page_file",
-    [
-        "dashboard/pages/1_system_overview.py",
-        "dashboard/pages/2_machine_monitoring.py",
-        "dashboard/pages/3_predictive_maintenance.py",
-        "dashboard/pages/4_anomaly_details.py",
-        "dashboard/pages/5_maintenance_assistance.py",
-        "dashboard/pages/6_compliance_assistance.py",
-        "dashboard/pages/7_report_generation.py",
-        "dashboard/pages/8_risk_assessment.py",
-    ],
-)
-def test_streamlit_pages_render_without_exception(page_file):
-    """Render each Streamlit page via AppTest against live PostgreSQL."""
-    from streamlit.testing.v1 import AppTest
-
-    abs_page = Path(__file__).resolve().parent.parent / page_file
-    at = AppTest.from_file(str(abs_page), default_timeout=30)
-    at.run()
-    assert not at.exception, f"Page {page_file} raised exception: {at.exception}"
-
-
 def test_failure_database_unavailable(monkeypatch):
     monkeypatch.setenv("DB_PORT", "59999")
     monkeypatch.delenv("DATABASE_URL", raising=False)
@@ -126,19 +103,3 @@ def test_failure_optional_llm_provider_unavailable_falls_back(monkeypatch):
     report = orchestrator.generate_incident_report(event)
     assert report.telemetry_evidence["agent_provider"] == "deterministic"
     assert "OPENAI_API_KEY" in report.telemetry_evidence.get("provider_fallback_reason", "")
-
-
-def test_report_page_generates_cited_report():
-    """Clicking 'Generate report' on page 7 runs the workflow and renders without exception."""
-    from streamlit.testing.v1 import AppTest
-
-    abs_page = Path(__file__).resolve().parent.parent / "dashboard/pages/7_report_generation.py"
-    at = AppTest.from_file(str(abs_page), default_timeout=120)
-    at.run()
-    assert not at.exception
-    if not at.button:
-        pytest.skip("No events available to generate a report")
-    at.button[0].click().run()
-    assert not at.exception, f"Report generation raised: {at.exception}"
-    text = " ".join(m.value for m in at.markdown)
-    assert "Confidence" in text

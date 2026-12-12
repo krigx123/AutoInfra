@@ -66,13 +66,13 @@ export function Callout({ level = "unknown", title, children }: { level?: "unkno
 /** Segmented control as links, so the choice lives in the URL. */
 export function Segmented({ label, options, value, href }: { label: string; options: string[]; value: string; href: (v: string) => string }) {
   return (
-    <nav aria-label={label} className="inline-flex rounded-control border border-rule-2 bg-paper-2 p-0.5">
+    <nav aria-label={label} className="inline-flex max-w-full flex-wrap rounded-control border border-rule-2 bg-paper-2 p-0.5">
       {options.map((o) => (
         <a
           key={o}
           href={href(o)}
           aria-current={o === value ? "true" : undefined}
-          className={`measured rounded-[4px] px-3 py-1.5 text-sm no-underline transition-colors duration-[var(--dur-micro)] ${o === value ? "bg-cool-soft text-ink" : "text-muted hover:text-ink"}`}
+          className={`measured whitespace-nowrap rounded-[4px] px-3 py-1.5 text-sm no-underline transition-colors duration-[var(--dur-micro)] ${o === value ? "bg-cool-soft text-ink" : "text-muted hover:text-ink"}`}
         >
           {o}
         </a>

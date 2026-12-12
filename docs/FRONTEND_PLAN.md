@@ -1,6 +1,6 @@
 # Frontend plan: Streamlit to Next.js
 
-Status: approved. Built so far: API routes and the landing page. Changes after review: the headline is cited to the evaluation (bearing, threshold, held-alarm rule, source file); demo data is labelled on every screen; no generated images. The design system is in [`../DESIGN.md`](../DESIGN.md).
+Status: built. All nine routes (landing page plus eight app pages) are live; Streamlit has been removed. Changes after review: the headline is cited to the evaluation (bearing, threshold, held-alarm rule, source file); demo data is labelled on every screen; no generated images. The design system is in [`../DESIGN.md`](../DESIGN.md).
 
 ## 1. Audit of the Streamlit dashboard
 

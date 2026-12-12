@@ -1,7 +1,7 @@
 """
 AutoInfra: Mock Database Service
 Mimics PostgreSQL relational database query endpoints using serialized Parquet/CSV artifacts.
-Unblocks Streamlit dashboard development while Workstream 2 builds PostgreSQL schema.
+Serves the predictions CSV when PostgreSQL is down and demo data is requested (?demo=1 or the web app switch).
 """
 
 from pathlib import Path

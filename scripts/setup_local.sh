@@ -87,4 +87,4 @@ log "Ingesting anomaly predictions (idempotent)"
 log "Rebuilding FAISS index and PostgreSQL document tables"
 "$VENV/bin/python" -m rag.ingest_docs
 
-log "Done. Next: '.venv/bin/python -m pytest -q'  |  '.venv/bin/streamlit run dashboard/app.py'"
+log "Done. Next: '.venv/bin/python -m pytest -q'  |  '.venv/bin/python scripts/run_app.py'"
