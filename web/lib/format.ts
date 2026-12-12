@@ -46,3 +46,32 @@ export function zoneLevel(zone: string | null | undefined): Level {
 export function sentence(level: string): string {
   return level.charAt(0) + level.slice(1).toLowerCase();
 }
+
+const KEEP_UPPER = new Set(["ISO", "NSK", "RPM", "LOTO", "PM", "DAQ", "RMS", "NLGI", "EP", "ZDDP"]);
+const SMALL = new Set(["and", "or", "of", "the", "to", "for", "in", "on", "a", "an", "by"]);
+
+/** Turns an all-caps source heading into title case, keeping codes such as ISO 10816-3 or ZA-2115. */
+export function titleCase(s: string): string {
+  if (s !== s.toUpperCase()) return s;
+  return s
+    .split(/(\s+)/)
+    .map((w, i) => {
+      if (/^\s+$/.test(w)) return w;
+      const bare = w.replace(/[^A-Za-z]/g, "");
+      if (/\d/.test(w) || KEEP_UPPER.has(bare)) return w;
+      const lower = w.toLowerCase();
+      if (i > 0 && SMALL.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join("");
+}
+
+/** Chunks overlap, so a passage can open mid-word. Drop the broken fragment and mark the cut. */
+export function trimFragment(s: string): string {
+  const t = s.trimStart();
+  if (/^[a-z]/.test(t)) {
+    const cut = t.search(/\s/);
+    return cut > 0 && cut < 24 ? `…${t.slice(cut).trimStart()}` : t;
+  }
+  return t;
+}

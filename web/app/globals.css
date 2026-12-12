@@ -58,6 +58,8 @@
   }
   .input::placeholder { color: var(--color-muted); }
   .input:hover { border-color: var(--color-ink-2); }
+  .input:disabled { opacity: 0.55; cursor: not-allowed; }
+  .input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
   .hatch { fill: url(#hatch); }
 }
 

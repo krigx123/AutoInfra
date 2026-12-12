@@ -53,7 +53,7 @@ export type Snapshot = {
 export type RiskFactor = { name: string; raw_value: unknown; normalized: number; weight: number; contribution: number; explanation: string };
 export type Risk = { component_id: string; timestamp: string; score: number; level: string; factors: RiskFactor[] };
 
-export type Evidence = { query: string; results: { document_title: string; document_code: string; section_title: string; page_number: number; similarity_score: number; content: string }[] };
+export type Evidence = { query: string; embedding_engine?: string; latency_ms?: number; results: { document_title: string; document_code: string; section_title: string; page_number: number; similarity_score: number; content: string }[] };
 
 export type Machine = {
   source: Source;
