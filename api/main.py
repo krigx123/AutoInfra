@@ -13,6 +13,19 @@ Routes
   POST /diagnose                   full incident report (LangGraph workflow)
   GET  /risk/{bearing_id}          deterministic risk assessment (optional ?timestamp=)
   POST /signoff                    technician sign-off -> maintenance_records
+
+Read models for the web frontend (add ?demo=1 to serve the predictions CSV when PostgreSQL is down;
+every payload carries `source` so demo data is always labelled):
+  GET  /fleet                      per-bearing status, KPIs, latest alarms
+  GET  /machine                    facility, rig, bearings, acquisition spec
+  GET  /bearings/{id}/series       error, threshold, anomaly/clipping/signal-lost flags, RMS, p2p, kurtosis
+  GET  /bearings/{id}/snapshots/{ts}  per-feature error and physical reading for one snapshot
+  GET  /risk/{id}/trend            risk score per snapshot (every `step`-th) with factor points
+  GET  /iso/estimate               indicative ISO zone estimated from acceleration for one snapshot
+  POST /iso/check                  ISO zone for a measured velocity
+  GET  /iso/{id}/timeline          estimated velocity per snapshot
+  POST /reports/render             Markdown for an incident report JSON
+  GET  /evaluation/lead-time       detection lead time from the Phase 6 evaluation output
 """
 
 from __future__ import annotations
@@ -29,7 +42,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 os.chdir(REPO_ROOT)  # RAG index paths are repo-relative
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from agents.report_render import render_report_markdown, to_jsonable
 from api import schemas
@@ -40,6 +55,13 @@ app = FastAPI(
     version="1.0.0",
     description="Predictive maintenance & compliance assistant for the NASA IMS bearing rig. "
                 "Diagnosis and risk are deterministic; every report claim is cited.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
 )
 
 _orchestrator = None
@@ -209,3 +231,122 @@ def signoff(req: schemas.SignoffRequest):
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Sign-off rejected: {exc}")
     return schemas.SignoffResponse(maintenance_id=str(rec_id))
+
+
+# --------------------------------------------------------------------------- web read models
+from services import fleet_service  # noqa: E402
+from services.fleet_service import BackendUnavailable  # noqa: E402
+
+EVAL_ML_SUMMARY = REPO_ROOT / "outputs" / "evaluation_phase6" / "ml" / "ml_summary.json"
+PREDICTIONS_SHARED_CSV = REPO_ROOT / "outputs" / "predictions" / "anomaly_predictions_shared.csv"
+
+
+@app.exception_handler(BackendUnavailable)
+def _backend_unavailable(_: Request, exc: BackendUnavailable):
+    return JSONResponse(status_code=503, content={"detail": str(exc), "code": "db_unavailable"})
+
+
+@app.get("/fleet")
+def fleet(demo: bool = False, alerts: int = Query(15, ge=0, le=200)):
+    return fleet_service.fleet_overview(demo=demo, alerts=alerts)
+
+
+@app.get("/machine")
+def machine_info(demo: bool = False):
+    return fleet_service.machine(demo=demo)
+
+
+@app.get("/bearings/{bearing_id}/series")
+def bearing_series(bearing_id: str, demo: bool = False, start: Optional[str] = None, end: Optional[str] = None,
+                   step: int = Query(1, ge=1, le=100)):
+    out = fleet_service.telemetry_series(bearing_id, demo=demo, start=start, end=end, step=step)
+    if not out["points"] and not (start or end):
+        raise HTTPException(status_code=404, detail=f"No telemetry for '{bearing_id}'")
+    return out
+
+
+@app.get("/bearings/{bearing_id}/snapshots/{timestamp}")
+def bearing_snapshot(bearing_id: str, timestamp: str, demo: bool = False):
+    out = fleet_service.snapshot(bearing_id, timestamp, demo=demo)
+    if out is None:
+        raise HTTPException(status_code=404, detail=f"No snapshot for {bearing_id} at {timestamp}")
+    return out
+
+
+@app.get("/risk/{bearing_id}/trend")
+def risk_trend_route(bearing_id: str, demo: bool = False, step: int = Query(6, ge=1, le=100)):
+    out = fleet_service.risk_trend_points(bearing_id, demo=demo, step=step)
+    if not out["points"]:
+        raise HTTPException(status_code=404, detail=f"No telemetry for '{bearing_id}'")
+    return out
+
+
+@app.get("/iso/estimate")
+def iso_estimate(bearing_id: str = "BRG-01", timestamp: Optional[str] = None,
+                 machine_group: int = Query(2, ge=1, le=2), basis: str = Query("bpfo", pattern="^(bpfo|shaft)$")):
+    res = orchestrator().run_iso_assessment(component_id=bearing_id, timestamp=timestamp,
+                                            machine_group=machine_group, basis=basis)
+    out = to_jsonable(res)
+    out["label"] = "Indicative ISO zone, estimated from acceleration, not measured velocity"
+    out["running"] = _running_verdict(res["zone"])
+    return out
+
+
+@app.post("/iso/check")
+def iso_check(req: schemas.IsoCheckRequest):
+    res = orchestrator().run_compliance_check(req.bearing_id, rms_velocity=req.velocity_mms,
+                                              machine_group=req.machine_group)
+    out = to_jsonable(res)
+    out["label"] = "ISO zone for the velocity you entered"
+    out["running"] = _running_verdict(res["zone"])
+    return out
+
+
+def _running_verdict(zone: str) -> str:
+    return {"Zone A": "Permitted", "Zone B": "Permitted",
+            "Zone C": "Limited period only; plan corrective action",
+            "Zone D": "Not permitted; stop and inspect"}.get(zone, "Cannot be judged from this signal")
+
+
+@app.get("/iso/{bearing_id}/timeline")
+def iso_timeline(bearing_id: str, machine_group: int = Query(2, ge=1, le=2),
+                 basis: str = Query("bpfo", pattern="^(bpfo|shaft)$")):
+    out = fleet_service.iso_timeline(bearing_id, machine_group=machine_group, basis=basis)
+    if not out["points"]:
+        raise HTTPException(status_code=404, detail=f"No feature data for '{bearing_id}'")
+    return out
+
+
+@app.post("/reports/render")
+def reports_render(report: schemas.IncidentReport):
+    from agents.report_render import report_from_dict
+
+    return {"markdown": render_report_markdown(report_from_dict(report.model_dump(exclude={"markdown"})))}
+
+
+@app.get("/evaluation/lead-time")
+def evaluation_lead_time(bearing_id: str = "BRG-01", approach: str = "shared", persistence: int = 3):
+    """The detection lead time exactly as the Phase 6 evaluation wrote it (no recomputation here)."""
+    import json
+
+    import pandas as pd
+
+    if not EVAL_ML_SUMMARY.exists():
+        raise HTTPException(status_code=404, detail="Run `python -m evaluation.eval_ml` to produce the lead-time result.")
+    data = json.loads(EVAL_ML_SUMMARY.read_text(encoding="utf-8").replace("NaN", "null"))
+    row = next((r for r in data.get("lead_time", []) if r["bearing_id"] == bearing_id
+                and r["approach"] == approach and r["persistence_windows"] == persistence), None)
+    if row is None:
+        raise HTTPException(status_code=404, detail="No lead-time row for that bearing, approach and persistence.")
+    threshold = None
+    if PREDICTIONS_SHARED_CSV.exists() and approach == "shared":
+        df = pd.read_csv(PREDICTIONS_SHARED_CSV, usecols=["bearing_id", "selected_threshold"])
+        threshold = float(df.loc[df["bearing_id"] == bearing_id, "selected_threshold"].iloc[0])
+    return {
+        **row,
+        "threshold": threshold,
+        "threshold_rule": "99th percentile of reconstruction error on the validation split (shared model)",
+        "persistent_alarm_rule": f"{persistence} consecutive test-split snapshots above the threshold",
+        "source_file": "outputs/evaluation_phase6/ml/ml_summary.json",
+        "method_doc": "docs/EVALUATION.md#1-anomaly-detection-ml",
+    }
