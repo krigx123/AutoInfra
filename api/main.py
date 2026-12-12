@@ -206,8 +206,11 @@ def diagnose(req: schemas.DiagnoseRequest):
 
 
 @app.get("/risk/{bearing_id}", response_model=schemas.RiskAssessment)
-def risk(bearing_id: str, timestamp: Optional[str] = None):
+def risk(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
     from risk.risk_engine import assess_bearing_risk
+    from services.fleet_service import get_backend
+
+    get_backend(demo)  # 503 when PostgreSQL is down, unless demo data was asked for
 
     try:
         r = assess_bearing_risk(bearing_id, timestamp)
@@ -283,7 +286,9 @@ def risk_trend_route(bearing_id: str, demo: bool = False, step: int = Query(6, g
 
 @app.get("/iso/estimate")
 def iso_estimate(bearing_id: str = "BRG-01", timestamp: Optional[str] = None,
-                 machine_group: int = Query(2, ge=1, le=2), basis: str = Query("bpfo", pattern="^(bpfo|shaft)$")):
+                 machine_group: int = Query(2, ge=1, le=2), basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"),
+                 demo: bool = False):
+    fleet_service.get_backend(demo)
     res = orchestrator().run_iso_assessment(component_id=bearing_id, timestamp=timestamp,
                                             machine_group=machine_group, basis=basis)
     out = to_jsonable(res)
@@ -310,7 +315,8 @@ def _running_verdict(zone: str) -> str:
 
 @app.get("/iso/{bearing_id}/timeline")
 def iso_timeline(bearing_id: str, machine_group: int = Query(2, ge=1, le=2),
-                 basis: str = Query("bpfo", pattern="^(bpfo|shaft)$")):
+                 basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"), demo: bool = False):
+    fleet_service.get_backend(demo)
     out = fleet_service.iso_timeline(bearing_id, machine_group=machine_group, basis=basis)
     if not out["points"]:
         raise HTTPException(status_code=404, detail=f"No feature data for '{bearing_id}'")

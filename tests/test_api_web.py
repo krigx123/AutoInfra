@@ -145,6 +145,8 @@ def test_db_down_returns_503_unless_demo(monkeypatch):
     r = client.get("/bearings/BRG-01/series?demo=1&step=10")
     assert r.status_code == 200
     assert r.json()["source"] == "demo_csv"
+    for path in ("/risk/BRG-01", "/iso/estimate?bearing_id=BRG-01", "/iso/BRG-01/timeline"):
+        assert client.get(path).status_code == 503, path
     r = client.get("/fleet?demo=1")
     assert r.status_code == 200
     assert r.json()["source"] == "demo_csv" and len(r.json()["bearings"]) == 4

@@ -1,6 +1,6 @@
 # Frontend plan: Streamlit to Next.js
 
-Status: proposal, waiting for approval before any build. The design system is in [`../DESIGN.md`](../DESIGN.md).
+Status: approved. Built so far: API routes and the landing page. Changes after review: the headline is cited to the evaluation (bearing, threshold, held-alarm rule, source file); demo data is labelled on every screen; no generated images. The design system is in [`../DESIGN.md`](../DESIGN.md).
 
 ## 1. Audit of the Streamlit dashboard
 
@@ -10,7 +10,7 @@ Everything below must exist in the new frontend. "Shell" items apply to every pa
 |---|---|---|
 | Shell (`dashboard/app.py`, `utils/data_provider.py`) | Nav groups Monitor / Diagnose / Act; DB-down error with the fix command; opt-in demo data when the DB is down | Page navigation; "use demo data" opt-in |
 | Fleet overview (`1_system_overview.py`) | One tile per bearing: risk score and level, ISO zone, snapshots above threshold, current fault episode, signal-loss tail. KPIs: bearings at high or critical, snapshots above threshold (of 3,936), DAQ clipping events, fault episodes. Signal-loss callout for the last snapshots. Latest alarms table. Empty state with the ingest command | None besides navigation |
-| Asset register (`2_machine_monitoring.py`) | Facility, location, duty (2000 RPM, 6,000 lbf), bearings (4 × Rexnord ZA-2115), commissioned date. Acquisition: transducer, 20,480 Hz, samples per snapshot, 10-minute interval, voltage range and clip level. Channel map table: bearing, name, model, sensor, DAQ channel, alarm summary. Empty state | None |
+| Asset register (`2_machine_monitoring.py`) | Facility, location, duty (2000 RPM, 6,000 lbf), bearings (4 × Rexnord ZA-2115), commissioned date. Acquisition: transducer, 20,000 Hz sampling, 20,480 samples per snapshot, 10-minute interval, voltage range and clip level. Channel map table: bearing, name, model, sensor, DAQ channel, alarm summary. Empty state | None |
 | Telemetry trends (`3_predictive_maintenance.py`) | Stats for the last valid snapshot: reconstruction error and ratio to threshold, RMS and ratio to baseline, excess kurtosis, snapshots above threshold. Signal-loss note. Chart: reconstruction error (log) with threshold, anomaly markers, clipping diamonds, train/test split lines. Chart: RMS, peak-to-peak and kurtosis over time | Bearing picker |
 | Anomaly inspector (`4_anomaly_details.py`) | Signal-loss and clipping callouts. Stats: error, threshold, ratio, verdict. Per-feature reconstruction error bars. Physical reading: RMS (g), excess and Pearson kurtosis, peak-to-peak, voltage range, train/test split, status | Bearing; show above-threshold or all; snapshot (defaults to last valid) |
 | Risk assessment (`8_risk_assessment.py`) | Risk score and level (was a gauge). Points by factor (contribution against weight). Factor table: observed value, sub-score, weight, points, why. Risk trend over the run. Count of snapshots per level | Bearing; snapshot slider |
@@ -39,7 +39,7 @@ Desktop at 1280 wide. Under 960 px the sidebar becomes a top menu and two-column
 +------------------------------------------------------------------------+
 | AutoInfra   [ Search the manuals ............ / ]    Open dashboard     |  search-led bar
 +------------------------------------------------------------------------+
-| Caught 56.7 hours before failure.                                       |
+| Flagged 56.7 hours before the run ended.                                |
 | Condition monitoring for rotating machines, from                        |
 | vibration to a signed-off repair.                                       |
 | [ Open dashboard ]   How it works                                       |

@@ -1,0 +1,31 @@
+[
+ {
+  "shape": "Workbench",
+  "theme": "console",
+  "hero": "Banner",
+  "nav": "search-led bar",
+  "footer": "index columns",
+  "imagery": "none (product rendered live)",
+  "photos": [],
+  "entry": "none",
+  "sections": [
+   "hero",
+   "signature chart with evidence",
+   "fleet table",
+   "how it works switcher",
+   "before and after",
+   "run it",
+   "close with four sparklines",
+   "footer"
+  ],
+  "signature": "BRG-01 reconstruction error crossing the 0.5897 threshold, drawn live",
+  "waived": [
+   "23",
+   "44c",
+   "59"
+  ],
+  "prompt": "AutoInfra landing page, dark industrial bearing condition monitoring",
+  "date": "2026-12-12",
+  "mode": "build"
+ }
+]
