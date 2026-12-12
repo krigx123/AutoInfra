@@ -193,11 +193,20 @@ All of these come from `outputs/evaluation_phase6/`. See `docs/EVALUATION.md` fo
 
 All commands run from the repository root.
 
-1. Set up from a fresh clone (PostgreSQL 16 installed):
+1. Set up from a fresh clone (PostgreSQL 16 installed). On Linux, macOS or WSL:
 
    ```bash
    CREATE_DB=1 bash scripts/setup_local.sh
    ```
+
+   On Windows PowerShell (prompts for the `postgres` superuser password):
+
+   ```powershell
+   .\scripts\setup_local.ps1 -CreateDb
+   ```
+
+   On Windows, use `.venv\Scripts\python.exe`, `.venv\Scripts\streamlit.exe` and
+   `.venv\Scripts\uvicorn.exe` in place of the `.venv/bin/...` commands below.
 
 2. Run the tests (expect 92 passed):
 

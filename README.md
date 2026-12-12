@@ -332,7 +332,20 @@ CREATE_DB=1 bash scripts/setup_local.sh   # CREATE_DB=1 also creates the role/da
 ```
 
 For a venv that is already active, the Python equivalent is
-`python scripts/setup_local.py [--skip-rag]`.
+`python scripts/setup_local.py [--create-db] [--skip-rag]`.
+
+**Windows (PowerShell).** `CREATE_DB=1 bash ...` is bash syntax and does not work in PowerShell.
+With PostgreSQL 16 installed from the EDB installer and its service running, use:
+
+```powershell
+.\scripts\setup_local.ps1 -CreateDb
+.venv\Scripts\python.exe -m pytest -q
+```
+
+`-CreateDb` connects as the `postgres` superuser and prompts for its password (or reads
+`$env:PG_SUPERPASSWORD`) to create the role and database named in `.env`. If PowerShell blocks the
+script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once. On Windows, replace
+`.venv/bin/<tool>` in the commands below with `.venv\Scripts\<tool>.exe`.
 
 ## 19. Environment Configuration
 
