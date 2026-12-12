@@ -26,7 +26,8 @@ if (-not $SkipPip) {
     Write-Host "[setup] Installing requirements (CPU torch preferred)" -ForegroundColor Cyan
     & $VenvPy -m pip install -q --upgrade pip
     & $VenvPy -m pip install -q -r requirements.txt
-    & $VenvPy -m pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ml.txt
+    # Fail fast if the CPU wheel index is unreachable instead of retrying for minutes
+    & $VenvPy -m pip install -q --retries 0 --timeout 10 --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ml.txt
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[setup] CPU wheel index unavailable; installing PyPI torch instead" -ForegroundColor Yellow
         Get-Content requirements/ml.txt | Where-Object { $_ -notmatch '^torch' } | Set-Content .ml_requirements_notorch.txt

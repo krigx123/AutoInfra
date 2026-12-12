@@ -51,6 +51,20 @@ def _try_start_postgres() -> None:
             subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False)
 
 
+def _server_reachable() -> bool:
+    """True if something accepts TCP connections on DB_HOST:DB_PORT (no credentials needed)."""
+    import socket
+
+    from dotenv import load_dotenv
+
+    load_dotenv(REPO_ROOT / ".env")
+    try:
+        with socket.create_connection((os.getenv("DB_HOST", "localhost"), int(os.getenv("DB_PORT", "5432"))), timeout=3):
+            return True
+    except OSError:
+        return False
+
+
 def create_role_and_database() -> None:
     """Create DB_USER / DB_NAME from .env if missing, connecting as a superuser (cross-platform)."""
     import psycopg2
@@ -113,7 +127,7 @@ def main() -> None:
         _log("Created .env from .env.example — review DB credentials")
 
     if args.create_db:
-        if not args.no_start:
+        if not args.no_start and not _server_reachable():
             _try_start_postgres()
         create_role_and_database()
 

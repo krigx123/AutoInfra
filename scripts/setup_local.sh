@@ -34,7 +34,7 @@ if [[ "${SKIP_PIP:-0}" != "1" ]]; then
   "$VENV/bin/pip" install -q --upgrade pip
   "$VENV/bin/pip" install -q -r requirements.txt
   # CPU torch wheel index; if unreachable, fall back to the default PyPI torch build.
-  if ! "$VENV/bin/pip" install -q --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ml.txt; then
+  if ! "$VENV/bin/pip" install -q --retries 0 --timeout 10 --extra-index-url https://download.pytorch.org/whl/cpu -r requirements/ml.txt; then
     log "CPU wheel index unreachable — installing ml requirements without the +cpu torch pin"
     grep -v '^torch' requirements/ml.txt > "$REPO_ROOT/.ml_requirements_notorch.txt"
     "$VENV/bin/pip" install -q torch -r "$REPO_ROOT/.ml_requirements_notorch.txt"
