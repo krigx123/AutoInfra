@@ -41,6 +41,8 @@
   --text-xl: 1.44rem;
   --text-2xl: 1.728rem;
   --text-3xl: 2.074rem;
+  --text-4xl: 2.488rem;
+  --text-5xl: 2.986rem;
   --text-section: clamp(1.75rem, 1.1rem + 1.7vw, 2.75rem);
   --text-display: clamp(2.5rem, 1.6rem + 2.6vw, 4.25rem);
 

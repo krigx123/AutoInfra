@@ -292,8 +292,12 @@ def iso_estimate(bearing_id: str = "BRG-01", timestamp: Optional[str] = None,
     res = orchestrator().run_iso_assessment(component_id=bearing_id, timestamp=timestamp,
                                             machine_group=machine_group, basis=basis)
     out = to_jsonable(res)
+    from services.iso_estimator import ISO_BOUNDARIES_MMS, bearing_defect_frequencies
+
     out["label"] = "Indicative ISO zone, estimated from acceleration, not measured velocity"
     out["running"] = _running_verdict(res["zone"])
+    out["defect_frequencies_hz"] = bearing_defect_frequencies()
+    out["boundaries_mms"] = list(ISO_BOUNDARIES_MMS.get(machine_group, ISO_BOUNDARIES_MMS[2]))
     return out
 
 
@@ -302,8 +306,11 @@ def iso_check(req: schemas.IsoCheckRequest):
     res = orchestrator().run_compliance_check(req.bearing_id, rms_velocity=req.velocity_mms,
                                               machine_group=req.machine_group)
     out = to_jsonable(res)
+    from services.iso_estimator import ISO_BOUNDARIES_MMS
+
     out["label"] = "ISO zone for the velocity you entered"
     out["running"] = _running_verdict(res["zone"])
+    out["boundaries_mms"] = list(ISO_BOUNDARIES_MMS.get(req.machine_group, ISO_BOUNDARIES_MMS[2]))
     return out
 
 

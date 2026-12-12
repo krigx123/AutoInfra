@@ -12,9 +12,10 @@ type Props = {
   /** vertical annotations, e.g. the first held alarm */
   marks?: Mark[];
   height?: number;
+  /** viewBox width; smaller means larger text when the chart sits in a narrow column */
+  width?: number;
 };
 
-const W = 1200;
 const M = { top: 46, right: 84, bottom: 52, left: 64 };
 
 /**
@@ -22,8 +23,9 @@ const M = { top: 46, right: 84, bottom: 52, left: 64 };
  * above-threshold snapshots as a rug, DAQ clipping as diamonds and signal loss as a hatched band.
  * Rendered on the server: it reads with scripting off.
  */
-export function ErrorTrace({ points, threshold, title, marks = [], height = 380 }: Props) {
+export function ErrorTrace({ points, threshold, title, marks = [], height = 380, width = 1200 }: Props) {
   const H = height;
+  const W = width;
   const valid = points.filter((p) => !p.signal_lost && p.error > 0);
   const t0 = new Date(points[0].timestamp);
   const t1 = new Date(points[points.length - 1].timestamp);

@@ -101,3 +101,71 @@ export async function api<T>(path: string, init?: { method?: "GET" | "POST"; bod
     return { ok: false, error: { kind: "api_down", message: `No answer from the API at ${API_BASE}.` } };
   }
 }
+
+export type Health = {
+  status: string;
+  database: { ok: boolean; version: string | null; error: string | null };
+  rag: { index_loaded: boolean; embedding_engine: string | null };
+  workflow_engine: string;
+  agent_provider: string;
+};
+
+export type RiskTrend = {
+  source: Source; bearing_id: string; step: number;
+  points: { timestamp: string; score: number; level: string; data_quality: string; factors: Record<string, number> }[];
+  level_counts: Record<string, number>;
+};
+
+export type IsoCitation = { code: string; title: string; section: string; page: number; text: string };
+export type IsoEstimate = {
+  component_id: string; timestamp: string; zone: string; rating: string; running: string; remedy_window_days: number;
+  label: string; boundaries_mms: [number, number, number]; defect_frequencies_hz: Record<string, number>;
+  estimate: {
+    accel_rms_g: number | null; accel_rms_ms2: number | null; reference_frequency_hz: number; reference_basis: string;
+    velocity_rms_mms: number | null; velocity_upper_bound_mms: number | null; data_quality: string; notes: string[];
+  };
+  citations: IsoCitation[];
+};
+export type IsoCheck = { zone: string; rating: string; running: string; remedy_window_days: number; label: string; boundaries_mms: [number, number, number]; citations: IsoCitation[] };
+export type IsoTimeline = {
+  bearing_id: string; machine_group: number; basis: string; reference_frequency_hz: number; reference_basis: string;
+  boundaries_mms: [number, number, number];
+  points: { timestamp: string; rms_g: number; velocity_mms: number | null; zone: string | null; signal_lost: boolean }[];
+};
+
+export type Citation = {
+  source_type: string; reference: string; claim: string; document_code: string | null; page_number: number | null;
+  section_title: string | null; excerpt: string | null; similarity_score: number | null;
+};
+export type FullReport = {
+  incident_summary: string;
+  telemetry_evidence: Record<string, unknown>;
+  maintenance_directives: { action: string; instruction: string; citation: string; chunk_id?: string }[];
+  compliance_checklist: { item: string; status: string; directive: string; citation?: string }[];
+  missing_evidence: string[];
+  diagnosis: { fault_hypothesis: string; fault_code: string; confidence: number; confidence_breakdown: Record<string, number>; evidence: Citation[]; rationale: string; alternative_hypotheses: string[]; data_quality: string } | null;
+  risk_assessment: (Risk & { data_quality: string }) | null;
+  root_cause_analysis: {
+    method?: string;
+    problem_statement?: { statement: string; citation: string };
+    timeline?: { timestamp: string; event: string; reference: string }[];
+    probable_root_cause?: { statement: string; citation: string }[];
+    contributing_factors?: { factor: string; citation: string }[];
+    verification_required?: string[];
+  };
+  citations: Citation[];
+  workflow_trace: { node: string; ms: number }[];
+  markdown?: string;
+};
+
+export const DEFAULT_BEARINGS = ["BRG-01", "BRG-02", "BRG-03", "BRG-04"];
+
+/** The bearing named in the URL if it exists, else the first one. */
+export function pickBearing(param: string | string[] | undefined, ids: string[] = DEFAULT_BEARINGS): string {
+  const v = Array.isArray(param) ? param[0] : param;
+  return v && ids.includes(v) ? v : ids[0];
+}
+
+export function one(param: string | string[] | undefined): string | undefined {
+  return Array.isArray(param) ? param[0] : param;
+}
