@@ -1,0 +1,17 @@
+bearing_id,persistence_windows,first_persistent_alarm,end_of_run,lead_time_to_end_h,first_clipping,lead_time_to_first_clipping_h,role,approach
+BRG-01,3,2004-02-16 21:42:39,2004-02-19 06:22:39,56.67,2004-02-19 05:02:39,55.33,failed bearing,shared
+BRG-01,6,2004-02-16 21:42:39,2004-02-19 06:22:39,56.67,2004-02-19 05:02:39,55.33,failed bearing,shared
+BRG-02,3,2004-02-18 19:32:39,2004-02-19 06:22:39,10.83,,,control (false persistent alarm if set),shared
+BRG-02,6,2004-02-18 19:32:39,2004-02-19 06:22:39,10.83,,,control (false persistent alarm if set),shared
+BRG-03,3,,2004-02-19 06:22:39,,,,control (false persistent alarm if set),shared
+BRG-03,6,,2004-02-19 06:22:39,,,,control (false persistent alarm if set),shared
+BRG-04,3,2004-02-18 18:52:39,2004-02-19 06:22:39,11.5,,,control (false persistent alarm if set),shared
+BRG-04,6,2004-02-18 18:52:39,2004-02-19 06:22:39,11.5,,,control (false persistent alarm if set),shared
+BRG-01,3,2004-02-16 03:12:39,2004-02-19 06:22:39,75.17,2004-02-19 05:02:39,73.83,failed bearing,bearingwise
+BRG-01,6,2004-02-16 03:12:39,2004-02-19 06:22:39,75.17,2004-02-19 05:02:39,73.83,failed bearing,bearingwise
+BRG-02,3,2004-02-18 12:42:39,2004-02-19 06:22:39,17.67,,,control (false persistent alarm if set),bearingwise
+BRG-02,6,2004-02-18 12:42:39,2004-02-19 06:22:39,17.67,,,control (false persistent alarm if set),bearingwise
+BRG-03,3,2004-02-18 12:12:39,2004-02-19 06:22:39,18.17,,,control (false persistent alarm if set),bearingwise
+BRG-03,6,2004-02-18 13:02:39,2004-02-19 06:22:39,17.33,,,control (false persistent alarm if set),bearingwise
+BRG-04,3,2004-02-17 09:42:39,2004-02-19 06:22:39,44.67,,,control (false persistent alarm if set),bearingwise
+BRG-04,6,2004-02-17 11:02:39,2004-02-19 06:22:39,43.33,,,control (false persistent alarm if set),bearingwise

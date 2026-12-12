@@ -6,6 +6,7 @@ classifies machine severity zones (Zone A/B/C/D), and generates safety audit che
 
 from typing import Dict, Any, List
 from agents.base_agent import BaseAgent
+from services.iso_estimator import classify_velocity, estimate_for_snapshot
 from services.rag_service import get_rag_engine
 
 
@@ -21,66 +22,106 @@ class ComplianceDocumentationAgent(BaseAgent):
     @staticmethod
     def classify_iso_zone(rms_velocity_mms: float, machine_group: int = 2) -> Dict[str, Any]:
         """
-        Classifies ISO 10816-3 severity zones:
-        Group 2 (Medium Machines 15-300 kW, Rigid Support):
-          Zone A (Good): < 1.4 mm/s
-          Zone B (Acceptable): 1.4 - 2.8 mm/s
-          Zone C (Unsatisfactory): 2.8 - 4.5 mm/s
-          Zone D (Dangerous): > 4.5 mm/s
+        Classifies an RMS *velocity* (mm/s) into ISO 10816-3 zones (rigid support):
+        Group 2 (15-300 kW): A < 1.4 | B 1.4-2.8 | C 2.8-4.5 | D > 4.5 mm/s
+        Group 1 (> 300 kW):  A < 2.3 | B 2.3-4.5 | C 4.5-7.1 | D > 7.1 mm/s
+        Velocity must come from services.iso_estimator (never from reconstruction error).
         """
-        if machine_group == 2:
-            if rms_velocity_mms < 1.4:
-                return {"zone": "Zone A", "rating": "Good", "color": "green", "allow_operation": True}
-            elif rms_velocity_mms <= 2.8:
-                return {"zone": "Zone B", "rating": "Acceptable", "color": "blue", "allow_operation": True}
-            elif rms_velocity_mms <= 4.5:
-                return {"zone": "Zone C", "rating": "Unsatisfactory", "color": "orange", "allow_operation": False, "remedy_days": 14}
-            else:
-                return {"zone": "Zone D", "rating": "Dangerous", "color": "red", "allow_operation": False, "remedy_days": 0}
-        else:
-            if rms_velocity_mms < 2.3:
-                return {"zone": "Zone A", "rating": "Good", "color": "green", "allow_operation": True}
-            elif rms_velocity_mms <= 4.5:
-                return {"zone": "Zone B", "rating": "Acceptable", "color": "blue", "allow_operation": True}
-            elif rms_velocity_mms <= 7.1:
-                return {"zone": "Zone C", "rating": "Unsatisfactory", "color": "orange", "allow_operation": False, "remedy_days": 14}
-            else:
-                return {"zone": "Zone D", "rating": "Dangerous", "color": "red", "allow_operation": False, "remedy_days": 0}
+        info = dict(classify_velocity(rms_velocity_mms, machine_group=machine_group))
+        if info.get("remedy_days") is None:
+            info.pop("remedy_days", None)
+        return info
 
     def execute(self, context: Dict[str, Any]) -> Dict[str, Any]:
         """
         Context inputs:
-        - reconstruction_error, threshold, clipping_flag, component_id, rms
+        - component_id, timestamp, clipping_flag, telemetry (optional physical features)
+        Real RMS acceleration is taken from the event telemetry or looked up in the
+        feature store; it is converted to an indicative velocity (see services.iso_estimator).
         """
-        clipping_flag = context.get("clipping_flag", False)
-        rec_error = context.get("reconstruction_error", 0.0)
-        threshold = context.get("threshold", 0.5)
+        clipping_flag = bool(context.get("clipping_flag", False))
+        component_id = context.get("component_id", "BRG-01")
+        timestamp = context.get("timestamp", "")
+        machine_group = int(context.get("machine_group", 2))
 
-        # Estimate RMS velocity (mm/s) from acceleration RMS or reconstruction ratio
-        rms_accel = context.get("feature_errors", {}).get("rms", 0.2)
-        # Empirical conversion proxy for test rig
-        estimated_velocity = max(0.5, float(rms_accel * 8.5) if not clipping_flag else 6.2)
-
-        zone_info = self.classify_iso_zone(estimated_velocity, machine_group=2)
-        if clipping_flag:
-            zone_info["zone"] = "Zone D"
-            zone_info["rating"] = "Dangerous (DAQ Saturation Enforced)"
-            zone_info["color"] = "red"
-            zone_info["allow_operation"] = False
+        estimate = estimate_for_snapshot(
+            component_id,
+            timestamp,
+            telemetry=context.get("telemetry") or {},
+            clipping_flag=clipping_flag,
+            machine_group=machine_group,
+            basis=context.get("iso_reference_basis", "bpfo"),
+        )
+        zone_info = {
+            "zone": estimate.zone,
+            "rating": estimate.rating,
+            "color": estimate.color,
+            "allow_operation": estimate.allow_operation,
+        }
+        estimated_velocity = estimate.velocity_rms_mms
 
         # Query RAG for ISO 10816-3 chunks
         rag_engine = get_rag_engine()
-        iso_chunks = rag_engine.query_knowledge_base("ISO 10816-3 severity zones safety actions", top_k=2, min_similarity=0.25)
+        retrieved = rag_engine.query_knowledge_base(
+            "ISO 10816-3 vibration severity zones velocity thresholds mandatory safety actions",
+            top_k=4, min_similarity=0.2,
+        )
+        # Only ISO-standard chunks may back an ISO compliance claim.
+        iso_chunks = [c for c in retrieved if "ISO" in c.document_code.upper()][:2]
 
         checklist: List[Dict[str, str]] = []
         missing_evidence: List[str] = []
 
+        def _pick(query: str, keywords: List[str]):
+            """Best ISO chunk for a specific claim: must be an ISO document AND contain a keyword."""
+            pool = list(iso_chunks) + [
+                c for c in rag_engine.query_knowledge_base(query, top_k=4, min_similarity=0.15)
+                if "ISO" in c.document_code.upper()
+            ]
+            for c in pool:
+                if any(k.lower() in c.content.lower() for k in keywords):
+                    return c
+            return None
+
+        def _cite(chunk) -> Dict[str, str]:
+            if chunk is None:
+                return {"citation": "EVIDENCE_UNAVAILABLE", "chunk_id": ""}
+            return {
+                "citation": f"{chunk.document_title} (Doc: {chunk.document_code}, Page {chunk.page_number})",
+                "chunk_id": chunk.chunk_id,
+            }
+
+        zone_cite = _cite(_pick("ISO 10816-3 severity zone RMS velocity mm/s thresholds Group 2", ["mm/s"]))
+        safety_cite = _cite(_pick("ISO 10816-3 Zone D mandatory safety lockout Zone C notification 14 days",
+                                  ["LOTO", "LOCKOUT", "14 days"]))
+        daq_cite = _cite(_pick("sensor saturation DAQ integrity clause voltage clipping", ["DAQ", "saturation"]))
+        iso_citation = zone_cite["citation"]
+
         # Mandatory compliance checklist
-        checklist.append({
-            "item": "ISO 10816-3 Severity Classification",
-            "status": f"{zone_info['zone']} ({zone_info['rating']}) at ~{estimated_velocity:.2f} mm/s",
-            "directive": "Permissible for long-term run" if zone_info["allow_operation"] else "Immediate remedial action / inspection required",
-        })
+        if estimate.data_quality in ("SIGNAL_LOSS", "NO_TELEMETRY"):
+            checklist.append({
+                "item": "Indicative ISO 10816-3 Zone (estimated from acceleration)",
+                "status": f"INDETERMINATE - {estimate.rating}",
+                "directive": "Severity cannot be assessed from this snapshot; verify rig state and sensor wiring, "
+                             "then assess the last snapshot with valid signal.",
+                **zone_cite,
+            })
+        else:
+            checklist.append({
+                "item": "Indicative ISO 10816-3 Zone (estimated from acceleration)",
+                "status": (
+                    f"{zone_info['zone']} ({zone_info['rating']}) - est. {estimated_velocity:.2f} mm/s RMS from "
+                    f"{estimate.accel_rms_g:.3f} g RMS at {estimate.reference_frequency_hz:.1f} Hz "
+                    f"(conservative 1x bound {estimate.velocity_upper_bound_mms:.1f} mm/s)"
+                ),
+                "directive": {
+                    "Zone A": "Permissible for long-term run",
+                    "Zone B": "Permissible for long-term run",
+                    "Zone C": "Continuous operation not recommended; limited-duration operation until corrective maintenance",
+                    "Zone D": "Immediate shutdown and physical inspection required",
+                }.get(zone_info["zone"], "Severity cannot be bounded from this signal; physical inspection required"),
+                **zone_cite,
+            })
 
         if zone_info["zone"] in ["Zone C", "Zone D"]:
             checklist.append({
@@ -91,6 +132,7 @@ class ComplianceDocumentationAgent(BaseAgent):
                     if zone_info["zone"] == "Zone D" else
                     "Notify plant maintenance supervisor; schedule physical verification within 14 days."
                 ),
+                **safety_cite,
             })
 
         if clipping_flag:
@@ -98,9 +140,14 @@ class ComplianceDocumentationAgent(BaseAgent):
                 "item": "DAQ Integrity Clause (ISO 10816-3 Sec 3.2)",
                 "status": "NON-COMPLIANT / CORRUPTED TELEMETRY",
                 "directive": "Sensor clipping detected (+-5.0 V). Telemetry data validity suspended. Manual inspection enforced.",
+                **daq_cite,
             })
 
         # Missing evidence items
+        missing_evidence.append(
+            "Housing-mounted broadband RMS velocity (10-1000 Hz) for a certified ISO 10816-3 assessment "
+            "(zone above is estimated from acceleration)."
+        )
         missing_evidence.append("Phase angle / tachometer pulse signal (1x/2x rotational frequency unverified).")
         missing_evidence.append("Direct temperature sensor reading on pillow block housing.")
         missing_evidence.append("Recent lubricant ferrography / wear metal particulate count.")
@@ -109,6 +156,8 @@ class ComplianceDocumentationAgent(BaseAgent):
             "iso_zone": zone_info["zone"],
             "iso_rating": zone_info["rating"],
             "estimated_rms_velocity_mms": estimated_velocity,
+            "iso_estimate": estimate,
+            "iso_chunks": iso_chunks,
             "compliance_checklist": checklist,
             "missing_evidence": missing_evidence,
         }

@@ -1,0 +1,68 @@
+{
+  "data": "synthetic IMS-format files, Spark local mode",
+  "n_files_total": 984,
+  "total_mb": 524.0,
+  "spark_startup_s": 4.34,
+  "results": [
+    {
+      "fraction_pct": 25,
+      "files": 246,
+      "input_mb": 131.0,
+      "feature_rows": 984,
+      "median_s": 2.84,
+      "min_s": 2.65,
+      "max_s": 3.02,
+      "repeats": 2,
+      "files_per_s": 86.7,
+      "engine": "spark local[*]"
+    },
+    {
+      "fraction_pct": 50,
+      "files": 492,
+      "input_mb": 262.0,
+      "feature_rows": 1968,
+      "median_s": 4.77,
+      "min_s": 4.66,
+      "max_s": 4.88,
+      "repeats": 2,
+      "files_per_s": 103.1,
+      "engine": "spark local[*]"
+    },
+    {
+      "fraction_pct": 100,
+      "files": 984,
+      "input_mb": 524.0,
+      "feature_rows": 3936,
+      "median_s": 8.86,
+      "min_s": 8.83,
+      "max_s": 8.9,
+      "repeats": 2,
+      "files_per_s": 111.0,
+      "engine": "spark local[*]"
+    },
+    {
+      "fraction_pct": 25,
+      "files": 246,
+      "input_mb": 131.0,
+      "feature_rows": 984,
+      "median_s": 7.82,
+      "min_s": 7.82,
+      "max_s": 7.82,
+      "repeats": 1,
+      "files_per_s": 31.5,
+      "engine": "single-process python (same function)"
+    }
+  ],
+  "run": {
+    "generated_utc": "2026-12-11T20:42:34+00:00",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "embedding_engine": "hashed-projection-fallback",
+    "llm_keys_present": {
+      "OPENAI_API_KEY": false,
+      "GEMINI_API_KEY": false,
+      "GOOGLE_API_KEY": false
+    }
+  }
+}

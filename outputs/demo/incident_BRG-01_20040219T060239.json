@@ -1,0 +1,490 @@
+{
+  "incident_summary": "Automated incident alert for Machine 'IMS-RIG-01', Component 'BRG-01' at 2004-02-19T06:02:39+00:00. PyTorch Autoencoder detected statistical reconstruction anomaly (MSE: 358.2897 vs. Q99 Cutoff: 0.5897). Classified as CRITICAL DEGRADATION. Indicative ISO 10816-3 zone (estimated from acceleration): Zone C (Unsatisfactory). Diagnosis: Advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely) (confidence 0.90). Deterministic risk score 73.7/100 (HIGH). Human sign-off is required before any maintenance action.",
+  "telemetry_evidence": {
+    "machine_id": "IMS-RIG-01",
+    "component_id": "BRG-01",
+    "timestamp": "2004-02-19T06:02:39+00:00",
+    "reconstruction_error": 358.289737,
+    "validation_threshold_q99": 0.589656,
+    "error_ratio": 607.63,
+    "dominant_driver": "RMS",
+    "feature_attribution_pct": {
+      "Kurtosis": 10.7,
+      "RMS": 55.7,
+      "Peak-to-Peak": 33.6
+    },
+    "clipping_flag": false,
+    "estimated_velocity_mms": 3.1943654081498085,
+    "iso_label": "Indicative ISO zone (estimated from acceleration)",
+    "iso_zone": "Zone C",
+    "accel_rms_g": 0.483835,
+    "iso_reference_frequency_hz": 236.4,
+    "iso_reference_basis": "BPFO outer-race ball-pass (2000 RPM, ZA-2115 geometry)",
+    "estimated_velocity_upper_bound_mms": 22.655,
+    "iso_data_quality": "OK",
+    "fault_code": "ADVANCED_SPALLING",
+    "diagnosis_confidence": 0.9,
+    "risk_score": 73.73,
+    "risk_level": "HIGH",
+    "series_source": "postgresql",
+    "workflow_engine": "langgraph",
+    "agent_provider": "deterministic"
+  },
+  "diagnostic_hypotheses": [
+    "Localized raceway defect on BRG-01: Dominant kurtosis error (10.7%) signifies repetitive impulsive shock transients consistent with early-stage fatigue flaking/micro-spalling.",
+    "Generalized mechanical energy elevation on BRG-01: Elevated RMS contribution (55.7%) indicates broadband vibration energy from shaft unbalance, angular misalignment, or lubrication breakdown.",
+    "High-amplitude impact excursions on BRG-01: Peak-to-Peak spikes (33.6%) point to intermittent heavy shock loading or excessive radial internal clearance."
+  ],
+  "maintenance_directives": [
+    {
+      "action": "OEM Procedure [OEM-NSK-GUIDE-REV4 Sec 3]",
+      "instruction": "t. - Symptom: High RMS, Normal Kurtosis -> Diagnostic: Unbalance, misalignment, or shaft looseness. - Symptom: Continuous broadband acoustic hiss -> Diagnostic: Lubrication starvation or contaminated grease. 3.2 Bearing ...",
+      "citation": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE (Doc: OEM-NSK-GUIDE-REV4, Page 3)",
+      "chunk_id": "243975bd-1c85-59e9-8771-b66b305b5e67"
+    },
+    {
+      "action": "OEM Procedure [OEM-NSK-GUIDE-REV4 Sec 1]",
+      "instruction": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE DOCUMENT CODE: OEM-NSK-GUIDE-REV4 SECTION 1: VIBRATION MONITORING AND SIGNAL INTERPRETATION Vibration analysis is the primary non-destructive condition monitoring tec...",
+      "citation": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE (Doc: OEM-NSK-GUIDE-REV4, Page 1)",
+      "chunk_id": "1df39ec6-e800-50d4-b5f4-26571b8ac6e8"
+    },
+    {
+      "action": "OEM Procedure [OEM-REX-ZA2115-REV2 Sec 4]",
+      "instruction": "1 deg F). 4.2 Peak-to-Peak Vibration Limits: - Normal baseline: Peak-to-Peak vibration under 1.5 g. - Alert threshold: Peak-to-Peak >= 3.0 g indicates incipient subsurface race defects. - Danger / Shutdown threshold: Pea...",
+      "citation": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL (Doc: OEM-REX-ZA2115-REV2, Page 4)",
+      "chunk_id": "ee4efad8-e1af-59ca-8ab3-1c49a757a4a2"
+    }
+  ],
+  "compliance_checklist": [
+    {
+      "item": "Indicative ISO 10816-3 Zone (estimated from acceleration)",
+      "status": "Zone C (Unsatisfactory) - est. 3.19 mm/s RMS from 0.484 g RMS at 236.4 Hz (conservative 1x bound 22.7 mm/s)",
+      "directive": "Continuous operation not recommended; limited-duration operation until corrective maintenance",
+      "citation": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD (Doc: STD-ISO-10816-3-2009, Page 2)",
+      "chunk_id": "a20fda10-7925-5d4d-81ea-1b924604241f"
+    },
+    {
+      "item": "Safety Protocol Enforcement",
+      "status": "WARNING NOTIFICATION",
+      "directive": "Notify plant maintenance supervisor; schedule physical verification within 14 days.",
+      "citation": "ISO 10816-3: MECHANICAL VIBRATION COMPLIANCE STANDARD (Doc: STD-ISO-10816-3-2009, Page 3)",
+      "chunk_id": "404ec6ca-525a-51a9-ae52-4fd35b72c10c"
+    }
+  ],
+  "missing_evidence": [
+    "Housing-mounted broadband RMS velocity (10-1000 Hz) for a certified ISO 10816-3 assessment (zone above is estimated from acceleration).",
+    "Phase angle / tachometer pulse signal (1x/2x rotational frequency unverified).",
+    "Direct temperature sensor reading on pillow block housing.",
+    "Recent lubricant ferrography / wear metal particulate count."
+  ],
+  "human_signoff_required": true,
+  "diagnosis": {
+    "fault_hypothesis": "Advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely)",
+    "fault_code": "ADVANCED_SPALLING",
+    "confidence": 0.9,
+    "confidence_breakdown": {
+      "model_evidence": 1.0,
+      "physical_signature": 1.0,
+      "persistence": 1.0,
+      "literature_support": 1.0
+    },
+    "evidence": [
+      {
+        "source_type": "telemetry",
+        "reference": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00",
+        "claim": "Reconstruction error 358.3 vs Q99 threshold 0.5897 (ratio 607.63x); status POTENTIAL_ANOMALY.",
+        "document_code": null,
+        "page_number": null,
+        "section_title": null,
+        "excerpt": null,
+        "similarity_score": null
+      },
+      {
+        "source_type": "telemetry",
+        "reference": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00",
+        "claim": "RMS acceleration 0.4838 g = 6.26x the healthy baseline 0.0772 g (train split).",
+        "document_code": null,
+        "page_number": null,
+        "section_title": null,
+        "excerpt": null,
+        "similarity_score": null
+      },
+      {
+        "source_type": "telemetry",
+        "reference": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00",
+        "claim": "Excess kurtosis 4.892 (Pearson 7.892) vs baseline 0.436 excess: z = 44.8.",
+        "document_code": null,
+        "page_number": null,
+        "section_title": null,
+        "excerpt": null,
+        "similarity_score": null
+      },
+      {
+        "source_type": "telemetry",
+        "reference": "anomaly_events:BRG-01:last_12_windows",
+        "claim": "12 of the last 12 windows were flagged anomalous.",
+        "document_code": null,
+        "page_number": null,
+        "section_title": null,
+        "excerpt": null,
+        "similarity_score": null
+      },
+      {
+        "source_type": "document",
+        "reference": "33740932-245e-52c9-9103-cb8292e252dc",
+        "claim": "Reference guidance relevant to ADVANCED_SPALLING.",
+        "document_code": "OEM-REX-ZA2115-REV2",
+        "page_number": 3,
+        "section_title": "SECTION 3: FAILURE MODES AND ROOT CAUSE TROUBLESHOOTING",
+        "excerpt": "REXNORD ZA-2115 TECHNICAL MANUAL (PAGE 3)\nSECTION 3: FAILURE MODES AND ROOT CAUSE TROUBLESHOOTING\n3.1 Outer Ring Fatigue Flaking (Spalling):\nOuter ring fatigue flaking produces repetitive impact shocks when rolling elements pass the defect zone.\nThis drives excess vibration kurtosis above 3.0 prior to gross mechanical failure.\nRoot Cause: Sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate RIC.\nCorrective Action: Replace bearing assembly immediately; inspect housing bore for fretting corrosion.",
+        "similarity_score": 0.669
+      },
+      {
+        "source_type": "document",
+        "reference": "10278811-b502-5449-80ae-d6d2e94f1ae2",
+        "claim": "Reference guidance relevant to ADVANCED_SPALLING.",
+        "document_code": "OEM-NSK-GUIDE-REV4",
+        "page_number": 3,
+        "section_title": "SECTION 3: STEP-BY-STEP TROUBLESHOOTING AND REPLACEMENT CRITERIA",
+        "excerpt": "NSK INDUSTRIAL BEARING GUIDE (PAGE 3)\nSECTION 3: STEP-BY-STEP TROUBLESHOOTING AND REPLACEMENT CRITERIA\n3.1 Rapid Troubleshooting Matrix:\n- Symptom: High Kurtosis (> 4.0), Normal RMS -> Diagnostic: Early micro-spalling on race; Action: Lubricate & monitor.\n- Symptom: High Kurtosis (> 5.0), Elevated RMS (> 2x baseline) -> Diagnostic: Advanced spalling; Action: Plan replacement.\n- Symptom: High RMS, Normal Kurtosis -> Diagnostic: Unbalance, misalignment, or shaft looseness.",
+        "similarity_score": 0.6381
+      }
+    ],
+    "rationale": "Primary hypothesis ADVANCED_SPALLING: Advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely). RMS is 6.26x baseline and excess kurtosis z = 44.8 (elevated under the NSK >4.0 Pearson rule combined with z >= 3). Confidence 0.90 = 0.30*model 1.00 + 0.30*physical 1.00 + 0.20*persistence 1.00 + 0.20*literature 1.0, capped at 0.90 pending physical inspection.",
+    "alternative_hypotheses": [
+      "Incipient localized raceway defect (early micro-spalling)",
+      "Distributed degradation: unbalance, misalignment, looseness or lubrication breakdown"
+    ],
+    "data_quality": "OK"
+  },
+  "risk_assessment": {
+    "machine_id": "IMS-RIG-01",
+    "component_id": "BRG-01",
+    "timestamp": "2004-02-19T06:02:39+00:00",
+    "score": 73.73,
+    "level": "HIGH",
+    "factors": [
+      {
+        "name": "error_ratio",
+        "raw_value": 607.6253,
+        "normalized": 1.0,
+        "weight": 0.3,
+        "contribution": 30.0,
+        "explanation": "Reconstruction error is 607.63x the Q99 threshold (358.3 vs 0.5897)."
+      },
+      {
+        "name": "persistence",
+        "raw_value": 1.0,
+        "normalized": 1.0,
+        "weight": 0.25,
+        "contribution": 25.0,
+        "explanation": "12/12 of the last 12 windows were flagged anomalous."
+      },
+      {
+        "name": "trend",
+        "raw_value": 0.1454,
+        "normalized": 0.5818,
+        "weight": 0.15,
+        "contribution": 8.73,
+        "explanation": "Error trend +0.145 decades/hour over the last 12 windows (saturates at +0.25)."
+      },
+      {
+        "name": "iso_zone",
+        "raw_value": "Zone C",
+        "normalized": 0.6667,
+        "weight": 0.15,
+        "contribution": 10.0,
+        "explanation": "Indicative ISO 10816-3 zone (estimated from acceleration): Zone C."
+      },
+      {
+        "name": "clipping",
+        "raw_value": false,
+        "normalized": 0.0,
+        "weight": 0.05,
+        "contribution": 0.0,
+        "explanation": "No DAQ clipping in this snapshot."
+      },
+      {
+        "name": "history",
+        "raw_value": 0,
+        "normalized": 0.0,
+        "weight": 0.1,
+        "contribution": 0.0,
+        "explanation": "0 prior fault episode(s) on BRG-01 (cap 3)."
+      }
+    ],
+    "weights": {
+      "error_ratio": 0.3,
+      "persistence": 0.25,
+      "trend": 0.15,
+      "iso_zone": 0.15,
+      "clipping": 0.05,
+      "history": 0.1
+    },
+    "config_version": "risk-v1.0",
+    "summary": "Risk 73.7/100 (HIGH) for BRG-01 at 2004-02-19T06:02:39+00:00. Largest contributors: error_ratio (30.0 pts), persistence (25.0 pts).",
+    "data_quality": "OK"
+  },
+  "root_cause_analysis": {
+    "problem_statement": {
+      "statement": "BRG-01 flagged at 2004-02-19T06:02:39+00:00: Advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely).",
+      "citation": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00"
+    },
+    "timeline": [
+      {
+        "timestamp": "2004-02-13T15:52:39+00:00",
+        "event": "First window above the Q99 threshold",
+        "reference": "anomaly_events:BRG-01@2004-02-13T15:52:39+00:00"
+      },
+      {
+        "timestamp": "2004-02-16T21:12:39+00:00",
+        "event": "Start of fault episode BRG-01-EP01 (341 anomalous windows so far)",
+        "reference": "episode:BRG-01-EP01"
+      },
+      {
+        "timestamp": "2004-02-16T22:22:39+00:00",
+        "event": "Reconstruction error first exceeds 10x threshold",
+        "reference": "anomaly_events:BRG-01@2004-02-16T22:22:39+00:00"
+      },
+      {
+        "timestamp": "2004-02-17T07:32:39+00:00",
+        "event": "Reconstruction error first exceeds 100x threshold",
+        "reference": "anomaly_events:BRG-01@2004-02-17T07:32:39+00:00"
+      },
+      {
+        "timestamp": "2004-02-19T05:02:39+00:00",
+        "event": "First DAQ clipping (+-5 V saturation)",
+        "reference": "anomaly_events:BRG-01@2004-02-19T05:02:39+00:00"
+      }
+    ],
+    "probable_root_cause": [
+      {
+        "statement": "Most probable cause: Advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely) (confidence 0.90, rule-based).",
+        "citation": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00"
+      },
+      {
+        "statement": "OEM-documented root causes for this failure mode: Sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate RIC.",
+        "citation": "OEM-REX-ZA2115-REV2 p.3 [chunk 33740932-245e-52c9-9103-cb8292e252dc]"
+      }
+    ],
+    "contributing_factors": [
+      {
+        "factor": "Sustained anomaly episode BRG-01-EP01 since 2004-02-16T21:12:39+00:00 (341 anomalous windows, peak error 2554).",
+        "citation": "episode:BRG-01-EP01"
+      },
+      {
+        "factor": "Risk driver 'error_ratio' (30.0 pts): Reconstruction error is 607.63x the Q99 threshold (358.3 vs 0.5897).",
+        "citation": "risk_engine:risk-v1.0"
+      },
+      {
+        "factor": "Risk driver 'persistence' (25.0 pts): 12/12 of the last 12 windows were flagged anomalous.",
+        "citation": "risk_engine:risk-v1.0"
+      },
+      {
+        "factor": "Risk driver 'iso_zone' (10.0 pts): Indicative ISO 10816-3 zone (estimated from acceleration): Zone C.",
+        "citation": "risk_engine:risk-v1.0"
+      }
+    ],
+    "corrective_actions": [
+      {
+        "action": "OEM Procedure [OEM-NSK-GUIDE-REV4 Sec 3]",
+        "citation": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE (Doc: OEM-NSK-GUIDE-REV4, Page 3)",
+        "chunk_id": "243975bd-1c85-59e9-8771-b66b305b5e67"
+      },
+      {
+        "action": "OEM Procedure [OEM-NSK-GUIDE-REV4 Sec 1]",
+        "citation": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE (Doc: OEM-NSK-GUIDE-REV4, Page 1)",
+        "chunk_id": "1df39ec6-e800-50d4-b5f4-26571b8ac6e8"
+      },
+      {
+        "action": "OEM Procedure [OEM-REX-ZA2115-REV2 Sec 4]",
+        "citation": "REXNORD ZA-2115 SPHERICAL ROLLER BEARING TECHNICAL MANUAL (Doc: OEM-REX-ZA2115-REV2, Page 4)",
+        "chunk_id": "ee4efad8-e1af-59ca-8ab3-1c49a757a4a2"
+      }
+    ],
+    "verification_required": [
+      "Housing-mounted broadband RMS velocity (10-1000 Hz) for a certified ISO 10816-3 assessment (zone above is estimated from acceleration).",
+      "Phase angle / tachometer pulse signal (1x/2x rotational frequency unverified).",
+      "Direct temperature sensor reading on pillow block housing.",
+      "Recent lubricant ferrography / wear metal particulate count."
+    ],
+    "method": "Deterministic RCA: rule-based diagnosis + episode history + retrieved OEM/ISO guidance; conclusions are hypotheses until confirmed by physical inspection (human sign-off)."
+  },
+  "citations": [
+    {
+      "source_type": "telemetry",
+      "reference": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00",
+      "claim": "Reconstruction error 358.3 vs Q99 threshold 0.5897 (ratio 607.63x); status POTENTIAL_ANOMALY.",
+      "document_code": null,
+      "page_number": null,
+      "section_title": null,
+      "excerpt": null,
+      "similarity_score": null
+    },
+    {
+      "source_type": "telemetry",
+      "reference": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00",
+      "claim": "RMS acceleration 0.4838 g = 6.26x the healthy baseline 0.0772 g (train split).",
+      "document_code": null,
+      "page_number": null,
+      "section_title": null,
+      "excerpt": null,
+      "similarity_score": null
+    },
+    {
+      "source_type": "telemetry",
+      "reference": "anomaly_events:BRG-01@2004-02-19T06:02:39+00:00",
+      "claim": "Excess kurtosis 4.892 (Pearson 7.892) vs baseline 0.436 excess: z = 44.8.",
+      "document_code": null,
+      "page_number": null,
+      "section_title": null,
+      "excerpt": null,
+      "similarity_score": null
+    },
+    {
+      "source_type": "telemetry",
+      "reference": "anomaly_events:BRG-01:last_12_windows",
+      "claim": "12 of the last 12 windows were flagged anomalous.",
+      "document_code": null,
+      "page_number": null,
+      "section_title": null,
+      "excerpt": null,
+      "similarity_score": null
+    },
+    {
+      "source_type": "document",
+      "reference": "33740932-245e-52c9-9103-cb8292e252dc",
+      "claim": "Reference guidance relevant to ADVANCED_SPALLING.",
+      "document_code": "OEM-REX-ZA2115-REV2",
+      "page_number": 3,
+      "section_title": "SECTION 3: FAILURE MODES AND ROOT CAUSE TROUBLESHOOTING",
+      "excerpt": "REXNORD ZA-2115 TECHNICAL MANUAL (PAGE 3)\nSECTION 3: FAILURE MODES AND ROOT CAUSE TROUBLESHOOTING\n3.1 Outer Ring Fatigue Flaking (Spalling):\nOuter ring fatigue flaking produces repetitive impact shocks when rolling elements pass the defect zone.\nThis drives excess vibration kurtosis above 3.0 prior to gross mechanical failure.\nRoot Cause: Sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate RIC.\nCorrective Action: Replace bearing assembly immediately; inspect housing bore for fretting corrosion.",
+      "similarity_score": 0.669
+    },
+    {
+      "source_type": "document",
+      "reference": "10278811-b502-5449-80ae-d6d2e94f1ae2",
+      "claim": "Reference guidance relevant to ADVANCED_SPALLING.",
+      "document_code": "OEM-NSK-GUIDE-REV4",
+      "page_number": 3,
+      "section_title": "SECTION 3: STEP-BY-STEP TROUBLESHOOTING AND REPLACEMENT CRITERIA",
+      "excerpt": "NSK INDUSTRIAL BEARING GUIDE (PAGE 3)\nSECTION 3: STEP-BY-STEP TROUBLESHOOTING AND REPLACEMENT CRITERIA\n3.1 Rapid Troubleshooting Matrix:\n- Symptom: High Kurtosis (> 4.0), Normal RMS -> Diagnostic: Early micro-spalling on race; Action: Lubricate & monitor.\n- Symptom: High Kurtosis (> 5.0), Elevated RMS (> 2x baseline) -> Diagnostic: Advanced spalling; Action: Plan replacement.\n- Symptom: High RMS, Normal Kurtosis -> Diagnostic: Unbalance, misalignment, or shaft looseness.",
+      "similarity_score": 0.6381
+    },
+    {
+      "source_type": "document",
+      "reference": "243975bd-1c85-59e9-8771-b66b305b5e67",
+      "claim": "OEM Procedure [OEM-NSK-GUIDE-REV4 Sec 3]",
+      "document_code": "OEM-NSK-GUIDE-REV4",
+      "page_number": 3,
+      "section_title": "SECTION 3: STEP-BY-STEP TROUBLESHOOTING AND REPLACEMENT CRITERIA",
+      "excerpt": "t.\n- Symptom: High RMS, Normal Kurtosis -> Diagnostic: Unbalance, misalignment, or shaft looseness.\n- Symptom: Continuous broadband acoustic hiss -> Diagnostic: Lubrication starvation or contaminated grease.\n3.2 Bearing Replacement Protocol:\nWhen vibration amplitude exceeds ISO Class III boundaries ",
+      "similarity_score": null
+    },
+    {
+      "source_type": "document",
+      "reference": "1df39ec6-e800-50d4-b5f4-26571b8ac6e8",
+      "claim": "OEM Procedure [OEM-NSK-GUIDE-REV4 Sec 1]",
+      "document_code": "OEM-NSK-GUIDE-REV4",
+      "page_number": 1,
+      "section_title": "SECTION 1: VIBRATION MONITORING AND SIGNAL INTERPRETATION",
+      "excerpt": "NSK INDUSTRIAL BEARING MAINTENANCE & INSPECTION GUIDE\nDOCUMENT CODE: OEM-NSK-GUIDE-REV4\nSECTION 1: VIBRATION MONITORING AND SIGNAL INTERPRETATION\nVibration analysis is the primary non-destructive condition monitoring technique for rolling element bearings.\n1.1 Vibration Metrics for Failure Detection",
+      "similarity_score": null
+    },
+    {
+      "source_type": "document",
+      "reference": "ee4efad8-e1af-59ca-8ab3-1c49a757a4a2",
+      "claim": "OEM Procedure [OEM-REX-ZA2115-REV2 Sec 4]",
+      "document_code": "OEM-REX-ZA2115-REV2",
+      "page_number": 4,
+      "section_title": "SECTION 4: DIAGNOSTIC CLEARANCE TOLERANCES AND RETIREMENT LIMITS",
+      "excerpt": "1 deg F).\n4.2 Peak-to-Peak Vibration Limits:\n- Normal baseline: Peak-to-Peak vibration under 1.5 g.\n- Alert threshold: Peak-to-Peak >= 3.0 g indicates incipient subsurface race defects.\n- Danger / Shutdown threshold: Peak-to-Peak >= 5.0 g with DAQ voltage clipping indicates severe degradation.\n4.3 H",
+      "similarity_score": null
+    },
+    {
+      "source_type": "document",
+      "reference": "a20fda10-7925-5d4d-81ea-1b924604241f",
+      "claim": "Indicative ISO 10816-3 Zone (estimated from acceleration)",
+      "document_code": "STD-ISO-10816-3-2009",
+      "page_number": 2,
+      "section_title": "SECTION 2: VIBRATION SEVERITY ZONES AND VELOCITY THRESHOLDS",
+      "excerpt": "ISO 10816-3 COMPLIANCE STANDARD (PAGE 2)\nSECTION 2: VIBRATION SEVERITY ZONES AND VELOCITY THRESHOLDS\nVibration severity is measured in broad-band RMS velocity (mm/s) in frequency range 10 Hz to 1,000 Hz.\n2.1 Severity Zone Definitions for Group 2 Machines on Rigid Supports:\n- Zone A (Good): RMS veloc",
+      "similarity_score": null
+    },
+    {
+      "source_type": "document",
+      "reference": "404ec6ca-525a-51a9-ae52-4fd35b72c10c",
+      "claim": "Safety Protocol Enforcement",
+      "document_code": "STD-ISO-10816-3-2009",
+      "page_number": 3,
+      "section_title": "SECTION 3: MANDATORY SAFETY ACTIONS AND AUDIT COMPLIANCE",
+      "excerpt": "ISO 10816-3 COMPLIANCE STANDARD (PAGE 3)\nSECTION 3: MANDATORY SAFETY ACTIONS AND AUDIT COMPLIANCE\n3.1 Mandatory Regulatory Directives:\n- Zone A / B: Routine quarterly vibration logging. No corrective intervention required.\n- Zone C: Mandatory notification of plant maintenance supervisor. Perform aco",
+      "similarity_score": null
+    },
+    {
+      "source_type": "computation",
+      "reference": "services.iso_estimator",
+      "claim": "Indicative ISO zone (estimated from acceleration): Zone C from 0.4838 g RMS at 236.4 Hz -> 3.19 mm/s",
+      "document_code": null,
+      "page_number": null,
+      "section_title": null,
+      "excerpt": null,
+      "similarity_score": null
+    }
+  ],
+  "asset_history": {
+    "asset_id": "BRG-01",
+    "source": "postgresql",
+    "total_windows": 982,
+    "anomalous_windows": 354,
+    "episodes": [
+      {
+        "episode_id": "BRG-01-EP01",
+        "component_id": "BRG-01",
+        "start": "2004-02-16T21:12:39+00:00",
+        "end": "2004-02-19T06:02:39+00:00",
+        "anomalous_windows": 341,
+        "span_windows": 342,
+        "duration_hours": 57.0,
+        "peak_reconstruction_error": 2553.611746284849,
+        "peak_timestamp": "2004-02-19T05:02:39+00:00",
+        "mean_error_ratio": 97.003,
+        "clipping_windows": 2
+      }
+    ],
+    "isolated_alerts": 13,
+    "maintenance_records": [],
+    "episode_rule": {
+      "min_windows": 3,
+      "max_gap_windows": 1
+    },
+    "first_timestamp": "2004-02-12T10:32:39+00:00",
+    "last_timestamp": "2004-02-19T06:02:39+00:00"
+  },
+  "workflow_trace": [
+    {
+      "node": "diagnostic",
+      "ms": 3971.5
+    },
+    {
+      "node": "history",
+      "ms": 58.0
+    },
+    {
+      "node": "maintenance",
+      "ms": 0.6
+    },
+    {
+      "node": "compliance",
+      "ms": 1.8
+    },
+    {
+      "node": "risk",
+      "ms": 3.2
+    },
+    {
+      "node": "report",
+      "ms": 4.8
+    }
+  ]
+}

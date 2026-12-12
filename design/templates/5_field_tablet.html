@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoInfra: field tablet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #E6EAF0; --card: #FFFFFF; --navy: #1B2A41; --muted: #4F5D73; --line: #CBD3DE; --hivis: #FF6B00; --red: #C62828; --ok: #1E7F4F; --focus: #2F6FDE; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--navy); font: 400 18px/1.5 "Atkinson Hyperlegible", sans-serif; font-variant-numeric: tabular-nums; }
+  .top { background: var(--navy); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .top b { font-size: 1.15rem; }
+  .top span { opacity: .8; font-size: .95rem; }
+  .app { max-width: 1180px; margin: 0 auto; padding: 22px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: start; }
+  .card { background: var(--card); border-radius: 18px; padding: 22px; }
+  .job { border-top: 10px solid var(--hivis); }
+  .job .due { display: inline-block; background: var(--hivis); color: #fff; font-weight: 700; padding: 4px 12px; border-radius: 999px; font-size: .95rem; }
+  h1 { margin: 12px 0 6px; font-size: 2rem; line-height: 1.15; }
+  .why { margin: 0 0 18px; color: var(--muted); max-width: 46ch; }
+  h2 { margin: 0 0 12px; font-size: 1.3rem; }
+  .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .steps label { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: center; border: 2px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; min-height: 72px; }
+  .steps input { width: 32px; height: 32px; accent-color: var(--ok); margin: 0 6px; }
+  .steps input:checked + span { color: var(--muted); text-decoration: line-through; }
+  .steps label:has(input:checked) { border-color: var(--ok); background: #F0F8F3; }
+  .steps small { display: block; color: var(--muted); font-size: .88rem; text-decoration: none; }
+  .outcome { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+  .outcome button { font: 700 1.05rem "Atkinson Hyperlegible"; min-height: 64px; border-radius: 14px; border: 2px solid var(--navy); background: #fff; color: var(--navy); cursor: pointer; }
+  .outcome button.primary { background: var(--navy); color: #fff; }
+  button:focus-visible, label:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .side { display: grid; gap: 22px; }
+  .bearings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .b { border-radius: 14px; padding: 12px; background: var(--bg); text-align: center; }
+  .b .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; margin-bottom: 4px; }
+  .b strong { display: block; font-size: 1.05rem; }
+  .b .score { font-size: 1.8rem; font-weight: 700; line-height: 1.1; }
+  .b small { color: var(--muted); display: block; font-size: .85rem; }
+  .b.sel { outline: 3px solid var(--navy); background: #fff; }
+  .diag { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; }
+  .ring { width: 92px; height: 92px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin: 16px 0 0; }
+  .facts dt { color: var(--muted); font-size: .9rem; } .facts dd { margin: 0; font-weight: 700; }
+  details { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; }
+  summary { cursor: pointer; font-weight: 700; min-height: 32px; }
+  svg text { font-family: "Atkinson Hyperlegible", sans-serif; }
+  @media (max-width: 880px) { .app { grid-template-columns: 1fr; padding: 14px; } .bearings { grid-template-columns: repeat(2, 1fr); } .outcome { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="top"><b>AutoInfra</b><span>Rig IMS-RIG-01, data to 19 Feb 2004 06:22 UTC</span></div>
+<main class="app">
+  <section class="card job" aria-labelledby="job-title">
+    <span class="due">Due within 14 days</span>
+    <h1 id="job-title">Inspect bearing 1 for raceway spalling</h1>
+    <p class="why">The vibration model has flagged this bearing on every snapshot since 16 February, and the reading now points to advanced outer-race damage.</p>
+    <h2>Your checklist</h2>
+    <ol class="steps" id="steps"></ol>
+    <h2 style="margin-top:22px">What did you find?</h2>
+    <div class="outcome">
+      <button type="button" class="primary">Fault confirmed</button>
+      <button type="button">No fault found</button>
+      <button type="button">Could not inspect</button>
+    </div>
+    <p style="color:var(--muted);font-size:.9rem;margin:12px 0 0">Your answer and technician ID go into the maintenance log. Nothing is saved before you choose.</p>
+  </section>
+
+  <div class="side">
+    <section class="card">
+      <h2>Bearings on this rig</h2>
+      <div class="bearings" id="bearings"></div>
+    </section>
+    <section class="card">
+      <h2>Bearing 1 diagnosis</h2>
+      <div class="diag">
+        <svg class="ring" viewBox="0 0 100 100" role="img" aria-label="Confidence 0.90">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#E6EAF0" stroke-width="12"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#1B2A41" stroke-width="12" stroke-dasharray="${0}" id="arc" transform="rotate(-90 50 50)" stroke-linecap="round"/>
+          <text x="50" y="57" text-anchor="middle" font-size="22" font-weight="700" fill="#1B2A41">0.90</text>
+        </svg>
+        <div><b style="font-size:1.15rem">Advanced fatigue spalling, outer race most likely</b><br><span style="color:var(--muted)">Confidence from fixed rules, capped at 0.90 until inspected.</span></div>
+      </div>
+      <dl class="facts" id="facts"></dl>
+      <svg id="chart" viewBox="0 0 460 150" width="100%" style="margin-top:16px" role="img" aria-label="Bearing 1 model error over the run"></svg>
+      <details><summary>Where the risk score comes from</summary><div id="factors" style="margin-top:10px"></div></details>
+      <details><summary>Root cause</summary><p style="margin:8px 0 0">Sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate internal clearance. Source: Rexnord ZA-2115 manual, page 3.</p></details>
+    </section>
+  </div>
+</main>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+  const D = AI.D, b1 = AI.bearing("BRG-01");
+  const acts = [{ step: "Lock out and tag out the machine", source: "ISO 10816-3, page 3" }].concat(D.incident.plain_actions);
+  AI.el("#steps").innerHTML = acts.map((a, i) => `<li><label><input type="checkbox" ${i === 0 ? "checked" : ""}><span>${a.step}<small>${a.source}</small></span></label></li>`).join("");
+  const col = l => ({ LOW: "#1E7F4F", MEDIUM: "#B26A00", HIGH: "#C62828", CRITICAL: "#C62828" })[l];
+  AI.el("#bearings").innerHTML = D.bearings.map((b, i) => `<div class="b ${i === 0 ? "sel" : ""}"><span class="dot" style="background:${col(b.level)}"></span>
+    <strong>Bearing ${i + 1}</strong><span class="score">${b.risk.toFixed(0)}</span><small>${AI.levelWord(b.level)} risk</small><small>Zone ${b.iso_zone.slice(-1)}</small></div>`).join("");
+  const C = 2 * Math.PI * 42; const arc = AI.el("#arc"); arc.setAttribute("stroke-dasharray", `${C * .9} ${C}`);
+  AI.el("#facts").innerHTML = [["Risk", "74 of 100, high"], ["Indicative ISO zone", "C, 3.19 mm/s"], ["Alarms", "356 of 984 snapshots"], ["Fault episode since", "16 Feb, 21:12"]]
+    .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  const W = 460, H = 115, X0 = 34, w = W - X0;
+  let s = `<g transform="translate(${X0},6)">`;
+  const ty = AI.ly(D.threshold, H);
+  [-4, 0, 4].forEach(l => { const y = AI.ly(Math.pow(10, l), H); s += `<text x="-6" y="${y + 4}" text-anchor="end" font-size="11" fill="#4F5D73">${l === 0 ? "1" : "1e" + l}</text>`; });
+  s += `<line x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#FF6B00" stroke-width="2" stroke-dasharray="6 4"/>`;
+  s += `<path d="${AI.path(b1.series, w, H)}" fill="none" stroke="#1B2A41" stroke-width="1.4"/>`;
+  ["2004-02-13", "2004-02-16", "2004-02-19"].forEach((d, i) => { s += `<text x="${AI.tx(d + "T00:00", w)}" y="${H + 18}" text-anchor="${i === 2 ? "end" : "middle"}" font-size="12" fill="#4F5D73">${AI.dayLabel(d)}</text>`; });
+  AI.el("#chart").innerHTML = s + `<text x="${w}" y="${ty - 6}" text-anchor="end" font-size="12" fill="#B34A00">alarm line</text></g>`;
+  AI.el("#factors").innerHTML = b1.factors.map(f => `<div style="display:flex;justify-content:space-between;border-bottom:1px solid #CBD3DE;padding:6px 0"><span>${AI.factorName(f.name)}</span><b>${f.points.toFixed(1)}</b></div>`).join("");
+</script>
+</body>
+</html>

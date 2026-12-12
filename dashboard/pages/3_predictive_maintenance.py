@@ -1,69 +1,52 @@
 """
-Dashboard Page 3: Predictive Maintenance
-Chronological vibration telemetry timelines and deep autoencoder reconstruction error trajectories.
+Dashboard Page 3: Telemetry trends
+Reconstruction error against the Q99 threshold, plus the physical vibration features.
 """
 
 import sys
 from pathlib import Path
 
-# Ensure repository root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import streamlit as st
-from dashboard.utils.data_provider import (
-    load_bearing_ids,
-    load_telemetry_series,
-    require_backend,
-)
-from dashboard.utils.charts import (
-    create_vibration_timeline_chart,
-    create_reconstruction_error_chart,
-)
 
-st.title("📈 Predictive Maintenance & Telemetry Trends")
-st.markdown("Chronological vibration trends and unsupervised autoencoder anomaly boundaries.")
+from dashboard.utils.charts import create_reconstruction_error_chart, create_vibration_timeline_chart
+from dashboard.utils.data_provider import load_bearing_ids, load_telemetry_series, require_backend
+from dashboard.utils.ui import callout, kpi_strip, page_header, section
 
 backend, _ = require_backend()
 bearing_ids = load_bearing_ids(backend)
+page_header("Telemetry trends", "How each bearing's signal and model error evolved over the 7-day run.")
 if not bearing_ids:
-    st.info("No components found in PostgreSQL. Run `python -m services.db_ingest` to ingest asset telemetry.")
+    callout("No components found. Run <code>python -m services.db_ingest</code> to load telemetry.")
     st.stop()
-selected_brg = st.selectbox("Select Bearing Channel:", bearing_ids, index=0)
 
-# Load series data
-df = load_telemetry_series(backend, selected_brg)
-
+selected = st.segmented_control("Bearing", bearing_ids, default=bearing_ids[0], key="trend_bearing") or bearing_ids[0]
+df = load_telemetry_series(backend, selected)
 if df.empty:
-    st.warning(f"No telemetry data available for {selected_brg}.")
-else:
-    # Top stats
-    last_row = df.iloc[-1]
-    threshold = float(last_row["selected_threshold"])
-    curr_mse = float(last_row["reconstruction_error"])
-    curr_kurt = float(last_row["kurtosis"])
-    curr_rms = float(last_row["rms"])
+    callout(f"No telemetry stored for {selected}.", "advisory")
+    st.stop()
 
-    c1, c2, c3, c4 = st.columns(4)
-    with c1:
-        st.metric("Latest Reconstruction MSE", f"{curr_mse:.4f}", delta=f"Q99: {threshold:.4f}", delta_color="inverse")
-    with c2:
-        st.metric("Current Kurtosis", f"{curr_kurt:.3f}", delta="Baseline: ~3.0", delta_color="inverse")
-    with c3:
-        st.metric("Current RMS (g)", f"{curr_rms:.4f}")
-    with c4:
-        status_label = str(last_row["anomaly_status"])
-        st.metric("Current Health Status", status_label)
+threshold = float(df["selected_threshold"].iloc[-1])
+valid = df[df["rms"] >= 0.01]
+last = (valid if not valid.empty else df).iloc[-1]
+flagged = int((df["anomaly_status"] == "POTENTIAL_ANOMALY").sum())
+base = df[df["split"] == "train"]["rms"].mean() if (df["split"] == "train").any() else df["rms"].iloc[:50].mean()
 
-    st.divider()
+kpi_strip([
+    {"label": "Error on last valid snapshot", "value": f"{last['reconstruction_error']:.3g}",
+     "note": f"{last['reconstruction_error'] / threshold:.0f}× the threshold {threshold:.3f}",
+     "state": "critical" if last["reconstruction_error"] > threshold else ""},
+    {"label": "RMS acceleration", "value": f"{last['rms']:.3f} g", "note": f"{last['rms'] / base:.1f}× its healthy baseline"},
+    {"label": "Excess kurtosis", "value": f"{last['kurtosis']:.2f}", "note": "0 for a Gaussian signal"},
+    {"label": "Snapshots above threshold", "value": f"{flagged}", "note": f"of {len(df)}"},
+])
+if len(valid) < len(df):
+    callout(f"The last {len(df) - len(valid)} snapshot(s) have near-zero signal and are excluded from the figures above.", "indeterminate")
 
-    # Plot 1: Reconstruction Error Timeline
-    st.subheader("Autoencoder Reconstruction Error vs. Validation Q99 Cutoff")
-    fig_mse = create_reconstruction_error_chart(df, bearing_id=selected_brg, threshold=threshold)
-    st.plotly_chart(fig_mse, use_container_width=True)
-
-    # Plot 2: Physical Vibration Features Timeline
-    st.subheader("Physical Vibration Metrics (RMS, Kurtosis, Peak-to-Peak)")
-    fig_vib = create_vibration_timeline_chart(df, bearing_id=selected_brg)
-    st.plotly_chart(fig_vib, use_container_width=True)
+section("Model error", "Log scale. Red points exceed the threshold calibrated on the validation split.")
+st.plotly_chart(create_reconstruction_error_chart(df, selected, threshold), width="stretch")
+section("Vibration features")
+st.plotly_chart(create_vibration_timeline_chart(df, selected), width="stretch")

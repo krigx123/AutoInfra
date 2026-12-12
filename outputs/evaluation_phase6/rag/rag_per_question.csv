@@ -1,0 +1,21 @@
+id,question,expected,top1,top1_similarity,first_relevant_rank,rr,answerable_with_cutoff,latency_ms_median,p@1,r@1,hit@1,p@3,r@3,hit@3,p@5,r@5,hit@5
+Q01,What RMS velocity range defines Zone C for a Group 2 machine on a rigid support?,STD-ISO-10816-3-2009 p.2,STD-ISO-10816-3-2009 p.2,0.6455,1,1.0,True,0.31,1.0,0.3333,1,0.6667,0.6667,1,0.6,1.0,1
+Q02,Which zone boundaries apply to Group 1 machines or flexible foundations?,STD-ISO-10816-3-2009 p.2,STD-ISO-10816-3-2009 p.2,0.6657,1,1.0,True,0.278,1.0,0.3333,1,0.6667,0.6667,1,0.6,1.0,1
+Q03,What frequency range is vibration severity measured in for ISO 10816-3?,STD-ISO-10816-3-2009 p.2,STD-ISO-10816-3-2009 p.1,0.5877,2,0.5,True,0.257,0.0,0.0,0,0.3333,0.3333,1,0.2,0.3333,1
+Q04,"What power rating and speed range does ISO 10816-3 cover, and how are machine groups classified?",STD-ISO-10816-3-2009 p.1,STD-ISO-10816-3-2009 p.1,0.4859,1,1.0,True,0.305,1.0,0.5,1,0.3333,0.5,1,0.2,0.5,1
+Q05,What mandatory actions are required when vibration is in Zone D?,STD-ISO-10816-3-2009 p.3,STD-ISO-10816-3-2009 p.3,0.5353,1,1.0,True,0.259,1.0,0.5,1,0.3333,0.5,1,0.2,0.5,1
+Q06,What must be done if the accelerometer signal shows DAQ voltage clipping or saturation?,STD-ISO-10816-3-2009 p.3,OEM-REX-ZA2115-REV2 p.4,0.3412,2,0.5,True,0.329,0.0,0.0,0,0.3333,0.5,1,0.2,0.5,1
+Q07,Within how many days must remedial action be scheduled for Zone C?,STD-ISO-10816-3-2009 p.3,STD-ISO-10816-3-2009 p.2,0.5822,2,0.5,True,0.335,0.0,0.0,0,0.3333,0.5,1,0.4,1.0,1
+Q08,What does high kurtosis indicate about a rolling element bearing?,OEM-NSK-GUIDE-REV4 p.1; OEM-NSK-GUIDE-REV4 p.3,OEM-NSK-GUIDE-REV4 p.3,0.4674,1,1.0,True,0.282,1.0,0.2,1,1.0,0.6,1,0.8,0.8,1
+Q09,What is ball pass frequency outer race (BPFO)?,OEM-NSK-GUIDE-REV4 p.1,OEM-NSK-GUIDE-REV4 p.1,0.5968,1,1.0,True,0.282,1.0,0.3333,1,0.6667,0.6667,1,0.4,0.6667,1
+Q10,Which grease should be used when the operating temperature is between 80 and 120 deg C?,OEM-NSK-GUIDE-REV4 p.2,OEM-NSK-GUIDE-REV4 p.2,0.6167,1,1.0,True,0.264,1.0,0.5,1,0.6667,1.0,1,0.4,1.0,1
+Q11,What does a sudden temperature rise in a steady-state machine signify?,OEM-NSK-GUIDE-REV4 p.2,OEM-NSK-GUIDE-REV4 p.2,0.5048,1,1.0,True,0.26,1.0,0.5,1,0.6667,1.0,1,0.4,1.0,1
+Q12,High kurtosis with elevated RMS: what is the diagnosis and the recommended action?,OEM-NSK-GUIDE-REV4 p.3,OEM-NSK-GUIDE-REV4 p.3,0.6925,1,1.0,True,0.32,1.0,0.5,1,0.3333,0.5,1,0.4,1.0,1
+Q13,"When must a bearing be locked out and replaced, and within how many operating hours?",OEM-NSK-GUIDE-REV4 p.3,OEM-NSK-GUIDE-REV4 p.3,0.4233,1,1.0,True,0.27,1.0,0.5,1,0.3333,0.5,1,0.2,0.5,1
+Q14,What is the dynamic load rating and maximum operating speed of the Rexnord ZA-2115?,OEM-REX-ZA2115-REV2 p.1,OEM-REX-ZA2115-REV2 p.1,0.5166,1,1.0,True,0.26,1.0,0.5,1,0.3333,0.5,1,0.4,1.0,1
+Q15,How often should the ZA-2115 be relubricated and how much grease per pillow block housing?,OEM-REX-ZA2115-REV2 p.2,OEM-NSK-GUIDE-REV4 p.2,0.4162,2,0.5,True,0.276,0.0,0.0,0,0.3333,0.3333,1,0.4,0.6667,1
+Q16,What is the root cause of outer ring fatigue flaking (spalling) and the corrective action?,OEM-REX-ZA2115-REV2 p.3,OEM-REX-ZA2115-REV2 p.3,0.7287,1,1.0,True,0.333,1.0,0.5,1,0.3333,0.5,1,0.4,1.0,1
+Q17,What causes roller skidding and inner ring cracking?,OEM-REX-ZA2115-REV2 p.3,OEM-REX-ZA2115-REV2 p.3,0.5166,1,1.0,True,0.275,1.0,0.5,1,0.3333,0.5,1,0.2,0.5,1
+Q18,What housing temperature triggers an alarm or an emergency trip for the ZA-2115?,OEM-REX-ZA2115-REV2 p.4,OEM-NSK-GUIDE-REV4 p.2,0.3567,2,0.5,True,0.271,0.0,0.0,0,0.3333,0.5,1,0.2,0.5,1
+Q19,What peak-to-peak vibration level indicates incipient subsurface race defects?,OEM-REX-ZA2115-REV2 p.4,OEM-REX-ZA2115-REV2 p.4,0.5764,1,1.0,True,0.291,1.0,0.5,1,0.6667,1.0,1,0.4,1.0,1
+Q20,What must the field technician verify during human sign-off?,OEM-REX-ZA2115-REV2 p.4,OEM-REX-ZA2115-REV2 p.4,0.142,1,1.0,False,0.289,1.0,0.5,1,0.3333,0.5,1,0.2,0.5,1

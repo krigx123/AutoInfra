@@ -1,72 +1,59 @@
 """
-Dashboard Page 2: Machine Monitoring
-Interactive industrial asset tree hierarchy and telemetry acquisition specs.
+Dashboard Page 2: Asset register
+Factory -> rig -> bearing -> accelerometer hierarchy and acquisition specification.
 """
 
 import sys
 from pathlib import Path
 
-# Ensure repository root is on sys.path
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-import streamlit as st
 import pandas as pd
-from dashboard.utils.data_provider import load_machine_hierarchy, require_backend
+import streamlit as st
 
-st.title("⚙️ Machine Architecture & Sensor Hierarchy")
-st.markdown("Asset decomposition: Factory ➔ Machine ➔ Component Bearing ➔ High-Frequency Accelerometer.")
+from dashboard.utils.data_provider import load_machine_hierarchy, require_backend
+from dashboard.utils.ui import callout, facts_panel, page_header, section
 
 backend, _ = require_backend()
 hierarchy = load_machine_hierarchy(backend)
 if hierarchy is None or not hierarchy.get("components"):
-    st.info("No machine or component records found in PostgreSQL. Run `python -m services.db_ingest` to initialize assets.")
+    page_header("Asset register", "Where each sensor sits on the rig.")
+    callout("No machine or component records found. Run <code>python -m services.db_ingest</code> to register assets.")
     st.stop()
-factory = hierarchy["factory"]
-machine = hierarchy["machine"]
-components = hierarchy["components"]
-sensor_spec = hierarchy["sensor_spec"]
 
-# Machine Header
-col1, col2 = st.columns([2, 1])
-with col1:
-    st.subheader(f"Rig: {machine['id']} — {machine['name']}")
-    st.markdown(f"**Facility:** {factory['name']} ({factory['location']})")
-    st.markdown(f"**Operating Duty:** {machine['speed_rpm']} RPM continuous under {machine['radial_load_lbs']} lbf radial load.")
-with col2:
-    st.info(f"**Commission Date:** {machine['commission_date']}\n\n**Operational Status:** {machine['status']}")
+factory, machine = hierarchy["factory"], hierarchy["machine"]
+components, spec = hierarchy["components"], hierarchy["sensor_spec"]
 
-st.divider()
+page_header(
+    "Asset register",
+    "Where each accelerometer sits on the rig and how its signal is acquired.",
+    {"Facility": factory["name"].split(" (")[0], "Status": machine["status"].title()},
+)
 
-# Interactive Asset Selector
-st.subheader("Component & Channel Mapping")
-comp_names = [f"{c['id']} — {c['name']}" for c in components]
-selected_comp_name = st.selectbox("Select Component to Inspect:", comp_names)
+left, right = st.columns([3, 2], gap="large")
+with left:
+    section(f"{machine['id']}, {machine['name']}")
+    facts_panel([
+        ("Location", factory["location"]),
+        ("Duty", f"{machine['speed_rpm']} RPM continuous, {machine['radial_load_lbs']:,} lbf radial load"),
+        ("Bearings", f"{len(components)} × Rexnord ZA-2115 double-row spherical roller"),
+        ("Commissioned", machine["commission_date"]),
+    ])
+with right:
+    section("Acquisition")
+    facts_panel([
+        ("Transducer", spec["type"]),
+        ("Sampling", f"{spec['sampling_rate_hz']:,} Hz, {spec['samples_per_snapshot']:,} samples per snapshot"),
+        ("Snapshot interval", "10 minutes"),
+        ("Range", f"{spec['voltage_range']} (clips at ±4.998 V)"),
+    ])
 
-selected_idx = comp_names.index(selected_comp_name)
-selected_comp = components[selected_idx]
-
-# Display component details
-col_c1, col_c2 = st.columns(2)
-with col_c1:
-    st.markdown(f"### Component: `{selected_comp['id']}`")
-    st.markdown(f"- **Description:** {selected_comp['name']}")
-    st.markdown(f"- **Bearing Model:** `{selected_comp['type']}`")
-    st.markdown(f"- **DAQ Channel:** Channel {selected_comp['channel']}")
-    st.markdown(f"- **Physical Status:** `{selected_comp['status']}`")
-
-with col_c2:
-    st.markdown(f"### Sensor Assignment: `{selected_comp['sensor_id']}`")
-    st.markdown(f"- **Transducer Type:** {sensor_spec['type']}")
-    st.markdown(f"- **Sampling Frequency:** `{sensor_spec['sampling_rate_hz']} Hz` (20 kHz continuous)")
-    st.markdown(f"- **Snapshot Buffer Size:** `{sensor_spec['samples_per_snapshot']}` samples per 10-min interval")
-    st.markdown(f"- **Voltage Range:** `{sensor_spec['voltage_range']}` (Clipping bound at ±4.998 V)")
-    st.markdown(f"- **Sensitivity:** `{sensor_spec['sensitivity_mv_per_g']} mV/g`")
-
-st.divider()
-
-# Full Channel Mapping Table
-st.subheader("Asset Mapping Summary Table")
-comp_df = pd.DataFrame(components)
-st.dataframe(comp_df, use_container_width=True)
+section("Channel map", "One accelerometer per bearing housing.")
+df = pd.DataFrame(components)[["id", "name", "type", "sensor_id", "channel", "status"]]
+st.dataframe(
+    df, hide_index=True, width="stretch",
+    column_config={"id": "Bearing", "name": "Name", "type": "Model", "sensor_id": "Sensor",
+                   "channel": st.column_config.NumberColumn("DAQ channel", format="%d"), "status": "Alarm summary"},
+)

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoInfra: drawing sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --film: #FBFCFD; --line: #1D4E89; --faint: #9DB4CF; --grid: #E3EBF4; --red: #D2342B; --amber: #C98A0B; --ink: #13243A; --ok: #2E7D5B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #DDE5EE; color: var(--ink); font: 400 15px/1.5 "IBM Plex Sans", sans-serif; font-variant-numeric: tabular-nums; }
+  .cond { font-family: "IBM Plex Sans Condensed", sans-serif; }
+  .frame { max-width: 1320px; margin: 28px auto; background: var(--film); border: 2px solid var(--line); padding: 26px; position: relative;
+           background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+           background-size: 24px 24px; }
+  /* drawing-zone references on the border: used in the text ("see C3") */
+  .zones { position: absolute; inset: 0; pointer-events: none; font: 600 11px "IBM Plex Sans Condensed"; color: var(--line); }
+  .zones span { position: absolute; }
+  .inner { border: 1px solid var(--line); background: rgba(251, 252, 253, .86); display: grid; grid-template-columns: 1fr 360px; }
+  .drawing { padding: 22px 26px; border-right: 1px solid var(--line); }
+  h1 { margin: 0; font: 700 1.9rem/1.1 "IBM Plex Sans Condensed"; color: var(--line); }
+  .lede { margin: 6px 0 0; max-width: 70ch; }
+  svg text { font-family: "IBM Plex Sans Condensed", sans-serif; }
+  .notes { padding: 18px 22px; display: flex; flex-direction: column; gap: 18px; }
+  h2 { margin: 0 0 6px; font: 700 1.05rem "IBM Plex Sans Condensed"; color: var(--line); border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .notes ol { margin: 0; padding-left: 20px; }
+  .notes li { margin-bottom: 6px; }
+  .ref { font: 600 .82rem "IBM Plex Sans Condensed"; color: var(--line); }
+  .conf { font: 700 2.4rem/1 "IBM Plex Sans Condensed"; color: var(--red); }
+  table.rev { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  table.rev td, table.rev th { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: top; }
+  table.rev th { font: 600 .8rem "IBM Plex Sans Condensed"; color: var(--line); background: #EEF3F9; }
+  .lower { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); grid-column: 1 / -1; }
+  .lower > div { padding: 18px 26px; }
+  .lower > div + div { border-left: 1px solid var(--line); }
+  .titleblock { grid-column: 1 / -1; display: grid; grid-template-columns: 2fr repeat(4, 1fr) 1.2fr; border-top: 2px solid var(--line); }
+  .titleblock > div { border-right: 1px solid var(--line); padding: 8px 12px; }
+  .titleblock > div:last-child { border-right: 0; }
+  .titleblock small { display: block; font: 500 .72rem "IBM Plex Sans Condensed"; color: var(--line); }
+  .titleblock b { font: 700 1.05rem "IBM Plex Sans Condensed"; }
+  button { font: 700 1rem "IBM Plex Sans Condensed"; background: var(--line); color: #fff; border: 0; padding: 10px 18px; cursor: pointer; width: 100%; }
+  button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+  .factor { display: grid; grid-template-columns: 130px 1fr 40px; gap: 8px; align-items: center; font-size: .9rem; margin: 3px 0; }
+  .factor .t { height: 9px; border: 1px solid var(--line); position: relative; background: #fff; }
+  .factor .t i { position: absolute; inset: 0 auto 0 0; background: var(--line); }
+  @media (max-width: 900px) { .inner, .lower { grid-template-columns: 1fr; } .drawing { border-right: 0; } .titleblock { grid-template-columns: 1fr 1fr; } .zones { display: none; } }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="zones" id="zones"></div>
+  <div class="inner">
+    <div class="drawing">
+      <h1>IMS-RIG-01, bearing condition at 19 Feb 2004, 06:02 UTC</h1>
+      <p class="lede">Shaft at 2000 RPM on four Rexnord ZA-2115 bearings. Each balloon shows a bearing's risk score and indicative ISO zone. The revision cloud marks the bearing that needs work.</p>
+      <svg id="rig" viewBox="0 0 820 330" width="100%" role="img" aria-label="Rig schematic with four bearings"></svg>
+      <svg id="trend" viewBox="0 0 820 210" width="100%" role="img" aria-label="Reconstruction error of all four bearings, log scale"></svg>
+    </div>
+    <aside class="notes">
+      <div>
+        <h2>Finding, BRG-01</h2>
+        <div class="conf">0.90</div>
+        <div>confidence that the outer raceway has advanced fatigue spalling (rule-based, capped until inspected)</div>
+      </div>
+      <div>
+        <h2>Risk 74 of 100, high</h2>
+        <div id="factors"></div>
+      </div>
+      <div>
+        <h2>Notes</h2>
+        <ol id="notes"></ol>
+      </div>
+    </aside>
+    <div class="lower">
+      <div>
+        <h2>Revision history, BRG-01</h2>
+        <table class="rev"><thead><tr><th>Rev</th><th>UTC</th><th>Change</th></tr></thead><tbody id="rev"></tbody></table>
+      </div>
+      <div>
+        <h2>Root cause</h2>
+        <p id="root" style="margin:0 0 14px"></p>
+        <h2>Sign-off</h2>
+        <p style="margin:0 0 10px">Inspect, then record the outcome. Nothing is saved until you sign.</p>
+        <button type="button">Sign off inspection</button>
+      </div>
+    </div>
+    <div class="titleblock">
+      <div><small>Title</small><b>Bearing condition report</b></div>
+      <div><small>Asset</small><b>IMS-RIG-01</b></div>
+      <div><small>Snapshot</small><b>19 Feb 06:02</b></div>
+      <div><small>Model</small><b>Shared AE, Q99</b></div>
+      <div><small>Risk engine</small><b>risk-v1.0</b></div>
+      <div><small>Status</small><b style="color:var(--red)">Awaiting sign-off</b></div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+  const D = AI.D, b1 = AI.bearing("BRG-01");
+  const col = l => ({ LOW: "#2E7D5B", MEDIUM: "#C98A0B", HIGH: "#D2342B", CRITICAL: "#D2342B" })[l];
+  // border zone letters/numbers
+  let z = "";
+  "ABCDEF".split("").forEach((c, i) => { const y = 8 + (i + .5) * (100 - 16) / 6; z += `<span style="left:8px;top:${y}%">${c}</span><span style="right:8px;top:${y}%">${c}</span>`; });
+  for (let i = 1; i <= 8; i++) { const x = (i - .5) * 100 / 8; z += `<span style="top:6px;left:${x}%">${i}</span><span style="bottom:6px;left:${x}%">${i}</span>`; }
+  AI.el("#zones").innerHTML = z;
+  // rig schematic
+  const L = "#1D4E89";
+  let s = `<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="${L}" stroke-width="1"/></pattern></defs>`;
+  s += `<rect x="20" y="140" width="110" height="80" fill="url(#hatch)" stroke="${L}" stroke-width="1.5"/><text x="75" y="240" text-anchor="middle" fill="${L}" font-size="13">AC motor, 2000 RPM</text>`;
+  s += `<line x1="130" y1="180" x2="790" y2="180" stroke="${L}" stroke-width="10"/><line x1="120" y1="180" x2="800" y2="180" stroke="${L}" stroke-dasharray="14 4 3 4" stroke-width=".8"/>`;
+  const xs = [250, 410, 570, 730];
+  D.bearings.forEach((b, i) => {
+    const x = xs[i];
+    s += `<rect x="${x - 34}" y="148" width="68" height="64" fill="#FBFCFD" stroke="${L}" stroke-width="1.6"/>`;
+    s += `<circle cx="${x}" cy="180" r="22" fill="none" stroke="${L}" stroke-width="1.2"/><circle cx="${x}" cy="180" r="13" fill="none" stroke="${L}"/>`;
+    s += `<rect x="${x - 46}" y="212" width="92" height="12" fill="url(#hatch)" stroke="${L}"/>`;
+    // leader + balloon
+    const by = i % 2 ? 66 : 60, bx = x + (i % 2 ? 40 : -40);
+    s += `<line x1="${x + 18}" y1="162" x2="${bx}" y2="${by + 26}" stroke="${L}"/><circle cx="${x + 18}" cy="162" r="2.5" fill="${L}"/>`;
+    s += `<circle cx="${bx}" cy="${by}" r="27" fill="#FBFCFD" stroke="${col(b.level)}" stroke-width="2"/>`;
+    s += `<text x="${bx}" y="${by + 2}" text-anchor="middle" font-size="20" font-weight="700" fill="${col(b.level)}">${b.risk.toFixed(0)}</text>`;
+    s += `<text x="${bx}" y="${by + 16}" text-anchor="middle" font-size="10" fill="${L}">zone ${b.iso_zone.slice(-1)}</text>`;
+    s += `<text x="${x}" y="262" text-anchor="middle" font-size="15" font-weight="700" fill="${L}">${b.id}</text>`;
+    s += `<text x="${x}" y="279" text-anchor="middle" font-size="12" fill="${L}">${AI.levelWord(b.level)} risk, ${b.flagged} alarms</text>`;
+  });
+  // revision cloud around BRG-01
+  let cloud = "M", cx = xs[0], cy = 182, rx = 68, ry = 48, n = 20;
+  for (let k = 0; k <= n; k++) { const a = k / n * 2 * Math.PI; const px = cx + rx * Math.cos(a), py = cy + ry * Math.sin(a);
+    cloud += (k ? ` A 10 10 0 0 1 ` : "") + `${px.toFixed(1)} ${py.toFixed(1)}`; }
+  s += `<path d="${cloud}" fill="none" stroke="#D2342B" stroke-width="1.8"/>`;
+  s += `<g transform="translate(${xs[0] - 78},300)"><path d="M0 18 L11 0 L22 18 Z" fill="none" stroke="#D2342B" stroke-width="1.6"/><text x="11" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#D2342B">1</text>
+        <text x="30" y="15" font-size="13" fill="#D2342B">Rev 1: inspect BRG-01 within 14 days (ISO 10816-3, page 3)</text></g>`;
+  AI.el("#rig").innerHTML = s;
+  // trend
+  const W = 820, H = 160, X0 = 46, w = W - X0 - 10, inks = ["#D2342B", "#1D4E89", "#2E7D5B", "#C98A0B"];
+  let t = `<g transform="translate(${X0},10)"><rect width="${w}" height="${H}" fill="#fff" stroke="${L}"/>`;
+  [-4, -2, 0, 2, 4].forEach(l => { const y = AI.ly(Math.pow(10, l), H); t += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="#E3EBF4"/><text x="-6" y="${y + 4}" text-anchor="end" font-size="11" fill="${L}">1e${l}</text>`; });
+  const ty = AI.ly(D.threshold, H);
+  t += `<line x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="${L}" stroke-dasharray="10 3 2 3"/><text x="6" y="${ty - 5}" font-size="11" fill="${L}">alarm threshold 0.59</text>`;
+  D.bearings.slice().reverse().forEach((b, i) => { t += `<path d="${AI.path(b.series, w, H)}" fill="none" stroke="${inks[3 - i]}" stroke-width="${b.id === "BRG-01" ? 1.5 : .8}" opacity="${b.id === "BRG-01" ? 1 : .8}"/>`; });
+  AI.days.forEach(d => { t += `<text x="${AI.tx(d + "T00:00", w)}" y="${H + 16}" text-anchor="middle" font-size="11" fill="${L}">${AI.dayLabel(d)}</text>`; });
+  D.bearings.forEach((b, i) => { t += `<line x1="${w - 330 + i * 82}" x2="${w - 312 + i * 82}" y1="-1" y2="-1" stroke="${inks[i]}" stroke-width="3"/><text x="${w - 308 + i * 82}" y="3" font-size="11" fill="${L}">${b.id}</text>`; });
+  t += `</g>`; AI.el("#trend").innerHTML = t;
+  AI.el("#factors").innerHTML = b1.factors.map(f => `<div class="factor"><span>${AI.factorName(f.name)}</span><span class="t"><i style="width:${f.points / 30 * 100}%"></i></span><b>${f.points.toFixed(1)}</b></div>`).join("");
+  AI.el("#notes").innerHTML = D.incident.plain_actions.map(a => `<li>${a.step}. <span class="ref">${a.source}</span></li>`).join("");
+  AI.el("#rev").innerHTML = D.incident.timeline.map((e, i) => `<tr><td>${String.fromCharCode(65 + i)}</td><td>${e.t.slice(5)}</td><td>${e.what.replace(/ \(\d+ anomalous windows so far\)/, "")}</td></tr>`).join("");
+  AI.el("#root").textContent = "Sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate radial internal clearance (Rexnord ZA-2115 manual, page 3).";
+</script>
+</body>
+</html>

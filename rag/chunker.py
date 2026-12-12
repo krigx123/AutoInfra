@@ -21,7 +21,10 @@ def extract_pages_from_pdf(filepath: str | Path) -> List[Dict[str, Any]]:
 
     # 1. Try PyMuPDF
     try:
-        import fitz  # PyMuPDF
+        try:
+            import pymupdf as fitz  # PyMuPDF >= 1.24 preferred import name
+        except ImportError:
+            import fitz  # PyMuPDF legacy import name
         doc = fitz.open(filepath)
         for page_idx in range(len(doc)):
             page = doc[page_idx]
@@ -79,6 +82,17 @@ def detect_document_metadata(first_page_text: str, filename: str) -> Dict[str, s
             doc_title = "ISO 10816-3 Vibration Severity Standard"
 
     return {"document_title": doc_title, "document_code": doc_code}
+
+
+CHUNK_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "autoinfra:rag:document_chunks")
+
+
+def deterministic_chunk_id(document_code: str, chunk_index: int, content: str) -> str:
+    """Stable chunk identifier: identical inputs always map to the same UUID."""
+    import hashlib
+
+    digest = hashlib.sha256(content.encode("utf-8")).hexdigest()[:16]
+    return str(uuid.uuid5(CHUNK_NAMESPACE, f"{document_code}:{chunk_index}:{digest}"))
 
 
 def split_text_into_chunks(
@@ -176,7 +190,9 @@ def chunk_pdf_document(
             token_count = max(1, len(text_chunk.split()))
 
             chunk_dict = {
-                "chunk_id": str(uuid.uuid4()),
+                # Deterministic UUIDv5 (document code + index + content hash) so that
+                # re-ingestion is idempotent for both the FAISS metadata and PostgreSQL.
+                "chunk_id": deterministic_chunk_id(doc_code, chunk_idx, text_chunk),
                 "chunk_index": chunk_idx,
                 "document_title": doc_title,
                 "document_code": doc_code,
@@ -184,6 +200,7 @@ def chunk_pdf_document(
                 "page_number": page_num,
                 "content": text_chunk,
                 "token_count": token_count,
+                "source_file": filepath.name,
             }
             all_chunks.append(chunk_dict)
             chunk_idx += 1
