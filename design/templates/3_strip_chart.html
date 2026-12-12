@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoInfra: strip chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper: #FBF3F2; --minor: #F0D3D7; --major: #DFA3AC; --ink: #2A2230; --muted: #6E5F6B;
+          --p1: #5B3FA0; --p2: #2D5DA8; --p3: #2E7D5B; --p4: #8A5A2B; --red: #C8102E; --case: #E7E2DC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--case); color: var(--ink); font: 400 16px/1.5 "Chivo", sans-serif; font-variant-numeric: tabular-nums; }
+  .recorder { max-width: 1360px; margin: 0 auto; padding: 28px 32px 48px; }
+  header { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 16px; }
+  h1 { margin: 0; font-weight: 800; font-size: 2.2rem; line-height: 1.05; letter-spacing: -.02em; max-width: 22ch; }
+  header p { margin: 6px 0 0; color: var(--muted); max-width: 60ch; }
+  .run { text-align: right; color: var(--muted); }
+  .run b { display: block; color: var(--ink); font-size: 1.3rem; font-weight: 600; }
+  .roll { position: relative; background: var(--paper); border-radius: 4px; padding: 18px 0 30px;
+          box-shadow: inset 0 10px 14px -12px rgba(42, 34, 48, .35), inset 0 -10px 14px -12px rgba(42, 34, 48, .35); }
+  .roll::before, .roll::after { content: ""; position: absolute; top: 0; bottom: 0; width: 14px;
+          background: radial-gradient(circle at 7px 12px, var(--case) 3px, transparent 3.5px) 0 0 / 14px 24px repeat-y; }
+  .roll::before { left: 0; } .roll::after { right: 0; }
+  svg text { font-family: Chivo, sans-serif; }
+  .pens { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 18px 0 30px; border-top: 3px solid var(--ink); }
+  .pen { padding: 14px 18px 4px 0; }
+  .pen + .pen { padding-left: 18px; border-left: 1px solid #CFC6BF; }
+  .pen h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 800; }
+  .pen h3 i { width: 26px; height: 4px; border-radius: 2px; }
+  .pen .score { font-size: 2.8rem; font-weight: 300; line-height: 1; margin: 8px 0 2px; }
+  .pen .score small { font-size: 1rem; color: var(--muted); font-weight: 400; }
+  .pen .lv { font-weight: 600; }
+  .pen dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 10px 0 0; font-size: .92rem; color: var(--muted); }
+  .pen dd { margin: 0; color: var(--ink); text-align: right; }
+  .note { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 36px; }
+  h2 { margin: 0 0 10px; font-size: 1.25rem; font-weight: 800; }
+  .diag { font-size: 1.55rem; font-weight: 300; line-height: 1.25; margin: 0 0 14px; }
+  .conf { display: flex; gap: 10px; align-items: baseline; }
+  .conf b { font-size: 2rem; font-weight: 800; color: var(--p1); }
+  .factor { display: grid; grid-template-columns: 140px 1fr 38px; gap: 10px; align-items: center; font-size: .93rem; margin: 6px 0; }
+  .factor .t { height: 6px; background: #E9DCD8; border-radius: 3px; position: relative; }
+  .factor .t i { position: absolute; inset: 0 auto 0 0; background: var(--p1); border-radius: 3px; }
+  ol { margin: 0; padding-left: 22px; } li { margin-bottom: 8px; }
+  li small { display: block; color: var(--muted); }
+  button { margin-top: 14px; font: 600 1rem Chivo; background: var(--ink); color: var(--paper); border: 0; border-radius: 999px; padding: 12px 22px; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--p1); outline-offset: 3px; }
+  @media (max-width: 900px) { header { flex-direction: column; align-items: start; } .run { text-align: left; } .pens, .note { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .pens, .note { grid-template-columns: 1fr; } .pen + .pen { border-left: 0; padding-left: 0; } }
+  @media (prefers-reduced-motion: no-preference) {
+    .trace { stroke-dasharray: var(--len); stroke-dashoffset: var(--len); animation: draw 2.4s ease-out forwards; }
+    @keyframes draw { to { stroke-dashoffset: 0; } }
+  }
+</style>
+</head>
+<body>
+<div class="recorder">
+  <header>
+    <div>
+      <h1>Seven days of vibration on rig IMS-RIG-01</h1>
+      <p>Each pen is one bearing's model error, on a log scale. Anything above the red line is an alarm. Bearing 1 leaves the band on 16 February and never comes back.</p>
+    </div>
+    <div class="run"><b>12 Feb to 19 Feb 2004</b>984 snapshots per bearing, every 10 minutes</div>
+  </header>
+  <div class="roll"><svg id="chart" viewBox="0 0 1300 430" width="100%" role="img" aria-label="Reconstruction error of four bearings over seven days"></svg></div>
+  <div class="pens" id="pens"></div>
+  <div class="note">
+    <div>
+      <h2>Bearing 1, what the system thinks</h2>
+      <p class="diag">Advanced fatigue spalling of the raceway, outer race most likely.</p>
+      <div class="conf"><b>0.90</b><span>confidence, rule-based and capped until someone inspects it</span></div>
+      <p style="color:var(--muted);margin-top:12px">Root cause per the Rexnord manual, page 3: sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate internal clearance.</p>
+    </div>
+    <div>
+      <h2>Where the risk score comes from</h2>
+      <div id="factors"></div>
+      <p style="color:var(--muted);font-size:.92rem">74 of 100. A language model may explain this score but never sets it.</p>
+    </div>
+    <div>
+      <h2>Next, within 14 days</h2>
+      <ol id="steps"></ol>
+      <button type="button">Sign off inspection</button>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+  const D = AI.D, inks = ["#5B3FA0", "#2D5DA8", "#2E7D5B", "#8A5A2B"];
+  const W = 1300, H = 360, X0 = 54, X1 = 24, w = W - X0 - X1;
+  let s = `<g transform="translate(${X0},14)">`;
+  // chart paper grid: minor every 2h, major every day
+  for (let h = 0; h <= 7 * 12; h++) { const x = (h / 84) * w; s += `<line x1="${x}" x2="${x}" y1="0" y2="${H}" stroke="${h % 12 ? "#F0D3D7" : "#DFA3AC"}" stroke-width="${h % 12 ? .6 : 1.1}"/>`; }
+  for (let k = 0; k <= 40; k++) { const y = k / 40 * H; s += `<line x1="0" x2="${w}" y1="${y}" y2="${y}" stroke="${k % 5 ? "#F0D3D7" : "#DFA3AC"}" stroke-width="${k % 5 ? .6 : 1.1}"/>`; }
+  [-4, -2, 0, 2, 4].forEach(l => { const y = AI.ly(Math.pow(10, l), H); s += `<text x="-10" y="${y + 4}" text-anchor="end" font-size="12" fill="#6E5F6B">${l === 0 ? "1" : "10" + (l < 0 ? "⁻" : "") + "¹²³⁴"[Math.abs(l) - 1]}</text>`; });
+  const ty = AI.ly(D.threshold, H);
+  s += `<line x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#C8102E" stroke-width="1.6"/><text x="6" y="${ty - 7}" font-size="12" fill="#C8102E">alarm threshold</text>`;
+  D.bearings.slice().reverse().forEach((b, i) => {
+    const idx = 3 - i;
+    s += `<path class="trace" d="${AI.path(b.series, w, H)}" fill="none" stroke="${inks[idx]}" stroke-width="${idx === 0 ? 1.8 : 1}" stroke-linejoin="round" opacity="${idx === 0 ? 1 : .75}"/>`;
+  });
+  // event marks for bearing 1
+  [["2004-02-16T21:12", "fault episode starts, error passes 10× within the hour", "end", 0],
+   ["2004-02-17T07:32", "error passes 100×", "start", 1],
+   ["2004-02-19T05:02", "sensor clipping", "end", 1]].forEach(([t, label, anchor, row]) => {
+    const x = AI.tx(t, w);
+    s += `<line x1="${x}" x2="${x}" y1="${H}" y2="${H + 10 + row * 16}" stroke="#2A2230" stroke-width="1.5"/><text x="${x + (anchor === "start" ? 4 : -4)}" y="${H + 20 + row * 16}" text-anchor="${anchor}" font-size="12" fill="#2A2230">${label}</text>`;
+  });
+  AI.days.forEach(d => { s += `<text x="${AI.tx(d + "T00:00", w)}" y="-2" text-anchor="middle" font-size="12" fill="#6E5F6B">${AI.dayLabel(d)}</text>`; });
+  s += `</g>`;
+  AI.el("#chart").innerHTML = s;
+  document.querySelectorAll(".trace").forEach(p => p.style.setProperty("--len", p.getTotalLength()));
+  const col = l => ({ LOW: "#2E7D5B", MEDIUM: "#8A5A2B", HIGH: "#C8102E", CRITICAL: "#C8102E" })[l];
+  AI.el("#pens").innerHTML = D.bearings.map((b, i) => `<div class="pen"><h3><i style="background:${inks[i]}"></i>Bearing ${i + 1}</h3>
+    <div class="score">${b.risk.toFixed(0)}<small> / 100 risk</small></div><div class="lv" style="color:${col(b.level)}">${AI.levelWord(b.level)}</div>
+    <dl><dt>ISO zone (est.)</dt><dd>${b.iso_zone.slice(-1)}, ${b.velocity} mm/s</dd><dt>Alarms</dt><dd>${b.flagged} of ${b.total}</dd><dt>Asset</dt><dd>${b.id}</dd></dl></div>`).join("");
+  const b1 = AI.bearing("BRG-01");
+  AI.el("#factors").innerHTML = b1.factors.map(f => `<div class="factor"><span>${AI.factorName(f.name)}</span><span class="t"><i style="width:${f.points / 30 * 100}%"></i></span><b>${f.points.toFixed(1)}</b></div>`).join("");
+  AI.el("#steps").innerHTML = D.incident.plain_actions.slice(0, 4).map(a => `<li>${a.step}<small>${a.source}</small></li>`).join("");
+</script>
+</body>
+</html>

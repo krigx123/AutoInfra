@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoInfra: safety signage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+  :root { --yellow: #F6C700; --black: #000; --white: #FFF; --red: #D2232A; --green: #00873E; --blue: #005387; --grey: #EDEDED; --text: #1A1A1A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--grey); color: var(--text); font: 400 17px/1.5 "Overpass", sans-serif; font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 28px; }
+  .warning { display: grid; grid-template-columns: 220px 1fr auto; gap: 34px; align-items: center; background: var(--yellow); padding: 30px 34px;
+             border: 6px solid var(--black); }
+  .warning h1 { margin: 0; font-weight: 900; font-size: 3rem; line-height: 1; letter-spacing: -.02em; }
+  .warning p { margin: 10px 0 0; font-size: 1.15rem; max-width: 52ch; }
+  .warning .big { text-align: center; border-left: 4px solid var(--black); padding-left: 30px; }
+  .warning .big b { display: block; font-weight: 900; font-size: 5.4rem; line-height: .9; }
+  .stripe { height: 18px; background: repeating-linear-gradient(-45deg, var(--black) 0 18px, var(--yellow) 18px 36px); }
+  h2 { font-weight: 900; font-size: 1.6rem; margin: 34px 0 14px; }
+  .plates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .plate { color: var(--white); padding: 18px 20px; border-radius: 10px; display: grid; gap: 4px; }
+  .plate.HIGH, .plate.CRITICAL { background: var(--red); }
+  .plate.MEDIUM { background: var(--yellow); color: var(--black); }
+  .plate.LOW { background: var(--green); }
+  .plate .id { font-weight: 900; font-size: 1.9rem; line-height: 1; }
+  .plate .state { font-weight: 800; font-size: 1.2rem; }
+  .plate .meta { font-size: .95rem; opacity: .95; }
+  .plate .risk { font-weight: 900; font-size: 3rem; line-height: 1; margin-top: 8px; }
+  .row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 26px; }
+  .panel { background: var(--white); border: 3px solid var(--black); padding: 22px 24px; }
+  .must { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; }
+  .must div { align-content: start; }
+  @media (max-width: 1100px) { .must { grid-template-columns: repeat(2, 1fr); } }
+  .must div { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .must b { display: block; font-weight: 800; line-height: 1.25; }
+  .must small { color: #555; }
+  .conf { font-weight: 900; font-size: 2.6rem; line-height: 1; }
+  .factor { display: grid; grid-template-columns: 150px 1fr 44px; gap: 10px; align-items: center; margin: 6px 0; }
+  .factor .t { height: 14px; background: var(--grey); }
+  .factor .t i { display: block; height: 100%; background: var(--black); }
+  svg text { font-family: Overpass, sans-serif; }
+  button { font: 800 1.15rem Overpass; background: var(--green); color: var(--white); border: 3px solid var(--black); padding: 14px 24px; cursor: pointer; margin-top: 16px; }
+  button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+  @media (max-width: 960px) { .warning { grid-template-columns: 1fr; } .warning .big { border-left: 0; padding-left: 0; text-align: left; } .plates { grid-template-columns: 1fr 1fr; } .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stripe" aria-hidden="true"></div>
+  <section class="warning">
+    <svg viewBox="0 0 200 176" width="200" role="img" aria-label="Warning sign">
+      <path d="M100 8 L192 168 L8 168 Z" fill="#F6C700" stroke="#000" stroke-width="12" stroke-linejoin="round"/>
+      <!-- bearing pictogram: outer ring, rollers, inner ring, with a crack on the outer ring -->
+      <circle cx="100" cy="116" r="36" fill="none" stroke="#000" stroke-width="7"/>
+      <circle cx="100" cy="116" r="15" fill="none" stroke="#000" stroke-width="6"/>
+      <g fill="#000"><circle cx="100" cy="91" r="5"/><circle cx="125" cy="116" r="5"/><circle cx="100" cy="141" r="5"/><circle cx="75" cy="116" r="5"/>
+        <circle cx="118" cy="98" r="5"/><circle cx="118" cy="134" r="5"/><circle cx="82" cy="134" r="5"/><circle cx="82" cy="98" r="5"/></g>
+      <path d="M128 84 L134 92 L129 96 L137 104" fill="none" stroke="#F6C700" stroke-width="5"/>
+    </svg>
+    <div>
+      <h1>Bearing 1 is likely spalling</h1>
+      <p>Advanced fatigue damage on the outer raceway of BRG-01, rig IMS-RIG-01. Inspect within 14 days. Lock out the machine before any physical inspection.</p>
+    </div>
+    <div class="big"><b>74</b>risk out of 100</div>
+  </section>
+
+  <h2>All four bearings</h2>
+  <div class="plates" id="plates"></div>
+
+  <h2>Do this before signing off</h2>
+  <div class="panel"><div class="must" id="must"></div></div>
+
+  <div class="row">
+    <div>
+      <h2>Why the system thinks so</h2>
+      <div class="panel">
+        <div style="display:flex;gap:16px;align-items:baseline"><span class="conf">0.90</span><span>confidence, from fixed rules. It stays capped at 0.90 until the bearing is inspected.</span></div>
+        <svg id="chart" viewBox="0 0 640 210" width="100%" role="img" aria-label="BRG-01 model error over the run" style="margin-top:12px"></svg>
+        <p style="margin:6px 0 0">Root cause per the Rexnord manual, page 3: sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate internal clearance.</p>
+      </div>
+    </div>
+    <div>
+      <h2>How the 74 is made up</h2>
+      <div class="panel">
+        <div id="factors"></div>
+        <p style="margin:12px 0 0;color:#555">Points out of 100 from fixed weights. A language model may explain the score but cannot change it.</p>
+        <button type="button">Sign off inspection</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="data.js"></script>
+<script src="shared.js"></script>
+<script>
+  const D = AI.D, b1 = AI.bearing("BRG-01");
+  AI.el("#plates").innerHTML = D.bearings.map(b => `<div class="plate ${b.level}"><span class="id">${b.id}</span>
+    <span class="state">${AI.levelWord(b.level)} risk</span><span class="risk">${b.risk.toFixed(0)}</span>
+    <span class="meta">ISO zone ${b.iso_zone.slice(-1)} (est. ${b.velocity} mm/s), ${b.flagged} alarms</span></div>`).join("");
+  // ISO 7010-style mandatory action signs: blue disc with white pictogram
+  const icons = [
+    `<circle cx="32" cy="32" r="30" fill="#005387"/><circle cx="32" cy="22" r="8" fill="#fff"/><path d="M18 50 C18 36 46 36 46 50 Z" fill="#fff"/>`,
+    `<circle cx="32" cy="32" r="30" fill="#005387"/><path d="M20 18 C20 34 28 38 32 38 C36 38 44 34 44 18" fill="none" stroke="#fff" stroke-width="4"/><circle cx="32" cy="46" r="6" fill="none" stroke="#fff" stroke-width="4"/>`,
+    `<circle cx="32" cy="32" r="30" fill="#005387"/><line x1="12" y1="32" x2="52" y2="32" stroke="#fff" stroke-width="5"/><line x1="12" y1="24" x2="12" y2="40" stroke="#fff" stroke-width="4"/><line x1="52" y1="24" x2="52" y2="40" stroke="#fff" stroke-width="4"/>`,
+    `<circle cx="32" cy="32" r="30" fill="#005387"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#fff"/>`,
+    `<circle cx="32" cy="32" r="30" fill="#005387"/><rect x="22" y="28" width="20" height="16" rx="2" fill="#fff"/><path d="M26 28 V22 a6 6 0 0 1 12 0 V28" fill="none" stroke="#fff" stroke-width="4"/>`
+  ];
+  const acts = [{ step: "Lock out and tag out before touching the machine", source: "ISO 10816-3, page 3" }].concat(D.incident.plain_actions.slice(0, 4));
+  icons.unshift(icons.pop());
+  AI.el("#must").innerHTML = acts.map((a, i) => `<div><svg viewBox="0 0 64 64" width="64" height="64" aria-hidden="true">${icons[i]}</svg><span><b>${a.step}</b><small>${a.source}</small></span></div>`).join("");
+  const W = 640, H = 170, X0 = 40, w = W - X0;
+  let s = `<g transform="translate(${X0},8)">`;
+  const ty = AI.ly(D.threshold, H);
+  s += `<rect x="0" y="0" width="${w}" height="${ty}" fill="#FDECEC"/>`;
+  [-4, -2, 0, 2, 4].forEach(l => { const y = AI.ly(Math.pow(10, l), H); s += `<text x="-8" y="${y + 4}" text-anchor="end" font-size="12">${l === 0 ? "1" : "1e" + l}</text>`; });
+  s += `<line x1="0" x2="${w}" y1="${ty}" y2="${ty}" stroke="#D2232A" stroke-width="2"/><text x="${w - 4}" y="${ty - 8}" text-anchor="end" font-size="13" font-weight="800" fill="#D2232A">alarm</text>`;
+  s += `<path d="${AI.path(b1.series, w, H)}" fill="none" stroke="#000" stroke-width="1.5"/>`;
+  AI.days.forEach(d => { s += `<text x="${AI.tx(d + "T00:00", w)}" y="${H + 18}" text-anchor="middle" font-size="12">${AI.dayLabel(d)}</text>`; });
+  AI.el("#chart").innerHTML = s + "</g>";
+  AI.el("#factors").innerHTML = b1.factors.map(f => `<div class="factor"><span>${AI.factorName(f.name)}</span><span class="t"><i style="width:${f.points / 30 * 100}%"></i></span><b>${f.points.toFixed(1)}</b></div>`).join("");
+</script>
+</body>
+</html>
