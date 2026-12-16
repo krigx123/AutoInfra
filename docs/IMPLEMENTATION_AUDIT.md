@@ -16,7 +16,7 @@ not built.
 
 | Plan area | Status | One-line verdict |
 |---|---|---|
-| Datasets (§5) | Partial | IMS Bearings is used end to end. **C-MAPSS, the plan's "primary" dataset, is not used.** The later master plan narrowed the scope to IMS. |
+| Datasets (§5) | Partial, by decision | IMS Bearings is used end to end. **C-MAPSS, the plan's "primary" dataset, is not used.** The later master plan narrowed the scope to IMS, and the team confirmed on 16 Dec 2026 to keep IMS only. |
 | HDFS + PySpark (§7, steps 4–5) | Done | Configurable job with validation, rolling features and Parquet output; checked against numpy/pandas. |
 | Autoencoder (§8.1, step 6) | Done | Trained on the healthy split, scaler fitted on train only, threshold chosen on validation data. |
 | Optional fault classifier (§8.2) | Not done | Optional in the plan. Diagnosis uses a documented rule table instead (see § 4). |
@@ -62,7 +62,7 @@ environment variables, and the row check is computed from what was read.
 | Precision, recall, F1, FPR, lead time (§8.3) | Done | `evaluation/eval_ml.py` | `docs/EVALUATION.md` § 1 |
 | ROC-AUC, false-negative rate (§8.3) | Done (this audit) | same script | Shared model ROC-AUC 0.981–0.992; FNR 0 for K ≤ 300. `test_evaluation_ml.py::test_roc_auc_and_fnr` |
 | Optional fault classifier (§8.2) | Not done | — | IMS has one labelled failure, so a supervised classifier would have one positive example |
-| C-MAPSS (§5.1) | Not done | — | Scope narrowed to IMS in the system-integration master plan |
+| C-MAPSS (§5.1) | Not done, by decision | — | Scope narrowed to IMS in the system-integration master plan; the team decided on 16 Dec 2026 to keep IMS only |
 
 ### 2.3 PostgreSQL
 
