@@ -1,0 +1,454 @@
+% AutoInfra: IEEE conference paper (IEEEtran). Compile with:  pdflatex autoinfra_ieee.tex  (run twice)
+% Every number in this paper comes from a script in the repository; the source of each is noted in a
+% comment next to it. Replace the author block before submitting.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{AutoInfra: An Evidence-Grounded Predictive Maintenance System for Rolling-Element Bearings Combining Autoencoder Anomaly Detection, Retrieval-Augmented Agents and Explainable Risk Scoring}
+
+\author{
+\IEEEauthorblockN{Author One}
+\IEEEauthorblockA{\textit{Department of ---} \\
+\textit{Institution} \\
+City, Country \\
+email@example.com}
+\and
+\IEEEauthorblockN{Author Two}
+\IEEEauthorblockA{\textit{Department of ---} \\
+\textit{Institution} \\
+City, Country \\
+email@example.com}
+\and
+\IEEEauthorblockN{Author Three}
+\IEEEauthorblockA{\textit{Department of ---} \\
+\textit{Institution} \\
+City, Country \\
+email@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+Vibration-based anomaly detectors can flag a degrading bearing days before it fails, but an alarm on its own
+does not tell a maintenance team what is wrong, how urgent it is, or which procedure applies. We present
+AutoInfra, an end-to-end predictive maintenance system that turns an anomaly score into a cited, auditable
+incident report. A 77-parameter shared autoencoder, trained on the healthy first 30\% of the NASA IMS
+run-to-failure test, scores time-domain vibration features. A deterministic risk engine combines six named
+factors into a 0--100 score; a fleet-context rule separates a failing bearing from neighbours that only pick
+up its vibration through the shaft; and a LangGraph workflow of diagnostic, history, maintenance, compliance,
+risk and report nodes retrieves passages from reference manuals and cites one for every recommendation. An
+indicative ISO~10816-3 zone is estimated from acceleration with $v = a/(2\pi f)$. On the IMS second test, the
+first persistent alarm on the failed bearing came 56.7~h before the end of the run; escalating at a HIGH risk
+level reduced the false-positive rate on the three healthy bearings from 10.9\% to 3.1\%, at a recall of
+71\%; and all 64 recommendations in 14 generated reports cited an existing manual passage, with no
+unsupported number. We report the system's limits as measured, including an optimistic time-to-Zone-C
+forecast and the fact that every result comes from a single run-to-failure.
+\end{abstract}
+
+\begin{IEEEkeywords}
+predictive maintenance, bearing fault detection, autoencoder, retrieval-augmented generation, multi-agent
+systems, explainable risk scoring, ISO 10816-3, condition monitoring
+\end{IEEEkeywords}
+
+\section{Introduction}
+Rolling-element bearings are among the most common causes of rotating-machine failure, and condition-based
+maintenance aims to act on measured degradation rather than a fixed schedule~\cite{jardine2006review}.
+Data-driven detectors, autoencoders in particular~\cite{hinton2006reducing,sakurada2014anomaly}, learn a
+machine's healthy behaviour and flag departures from it without needing labelled faults. In practice, an
+alarm is only the start of the work: a technician still has to decide whether it is real, how severe it is,
+what has caused it and which manufacturer or standards procedure applies. That reasoning is usually done by
+hand and rarely recorded.
+
+Large language models (LLMs) can draft such reasoning, but unconstrained generation can invent thresholds,
+part numbers or regulatory limits. Retrieval-augmented generation (RAG)~\cite{lewis2020rag} reduces this by
+grounding text in retrieved documents. For a safety-relevant decision, grounding is necessary but not
+sufficient: the severity and the escalation decision should also be reproducible and explainable.
+
+AutoInfra is built on a deterministic-first principle: every number that drives a decision (anomaly score,
+risk score, ISO zone, alert priority, forecast) is computed by fixed, documented rules, and every
+recommendation in a report cites a retrieved passage. An LLM may optionally phrase the narrative but may not
+set or alter any value. This paper makes the following contributions:
+\begin{itemize}
+\item An integrated pipeline from raw vibration snapshots to a cited incident report with root-cause
+analysis and a human sign-off step, running on PostgreSQL, FAISS, FastAPI and a web interface.
+\item An explainable six-factor risk score and a four-level alert scheme whose escalation behaviour is
+evaluated against proxy labels.
+\item A fleet-context rule that identifies bearings likely to be reacting to a neighbour's fault, with its
+effect on alerts and diagnosis confidence measured.
+\item An honest evaluation of detection, retrieval, grounding, a time-to-Zone-C forecast and the
+contribution of each layer, including where the system falls short.
+\end{itemize}
+
+\section{Related Work}
+Bearing diagnostics traditionally rely on signal processing such as envelope analysis at the bearing defect
+frequencies~\cite{randall2011rolling}. Prognostics surveys~\cite{lei2018machinery} describe the progression
+from health indicators to remaining-useful-life (RUL) models. The IMS bearing data~\cite{qiu2006wavelet,ims2007}
+used here is a standard run-to-failure benchmark; PRONOSTIA~\cite{nectoux2012pronostia} is a comparable
+platform with more runs. Autoencoders trained on healthy data are widely used for unsupervised anomaly
+detection in such settings~\cite{sakurada2014anomaly}.
+
+On the language side, RAG~\cite{lewis2020rag} combines a dense retriever with a generator; sentence
+embeddings~\cite{reimers2019sbert}, compact models such as MiniLM~\cite{wang2020minilm} and vector indices
+such as FAISS~\cite{johnson2021faiss} make retrieval cheap enough to run locally. Our work differs from
+detection-only studies in that it carries the alarm through to a grounded, auditable decision, and from
+general RAG systems in that the decision values themselves are deterministic and tested.
+
+\section{Dataset}
+We use the second test of the IMS bearing dataset~\cite{qiu2006wavelet,ims2007}. Four Rexnord ZA-2115
+double-row bearings were mounted on one shaft driven at 2000~RPM under a 6000~lb radial load. One
+accelerometer per bearing recorded 1-second snapshots of 20,480 samples (20~kHz) every 10~minutes from
+12~Feb~2004 10:32 to 19~Feb~2004 06:22, giving 984 snapshots per bearing (3,936 in total). The test ended
+with an outer-race failure of bearing~1 (BRG-01); the other three bearings did not fail. The last two
+snapshots read near zero on every channel (RMS $<0.01$~g) and are treated as signal loss.
+
+Each bearing's series is split chronologically into training (first 295 snapshots, 30\%), validation
+(197, 20\%) and test (492, 50\%) sets. A baseline sensitivity study showed validation loss rising more than
+threefold when the training window was extended to 35\%, so the first 30\% was taken as the healthy
+regime.
+
+The reference corpus consists of three short reference manuals written for this project (an ISO~10816-3
+summary, a bearing maintenance guide and a ZA-2115 bearing manual). They are not vendor originals, which
+limits how far the retrieval results generalise (Section~\ref{sec:limits}).
+
+\section{System Architecture}
+Fig.~\ref{fig:arch} shows the pipeline. Raw snapshots are converted to features by a PySpark job~\cite{zaharia2016spark}; the
+autoencoder scores them; scores, the asset hierarchy, document chunks, maintenance records, upload batches
+and notifications are stored in PostgreSQL (11 tables, managed by Alembic migrations); a FastAPI service
+exposes every function; and a Next.js web application presents fleet status, telemetry, risk, manual search,
+ISO checks, incident reports, notifications and data upload. Typed dataclass contracts define every payload
+passed between components.
+
+\begin{figure*}[t]
+\centering
+\fbox{\parbox{0.96\textwidth}{\centering\small
+\textbf{Raw snapshots} (20,480 samples, 4 channels)
+$\;\rightarrow\;$ \textbf{PySpark features} (RMS, kurtosis, peak-to-peak)
+$\;\rightarrow\;$ \textbf{Shared autoencoder} (3--6--2--6--3, Q99 threshold)
+$\;\rightarrow\;$ \textbf{PostgreSQL} (events, assets, chunks, records, alerts)\\[4pt]
+$\downarrow$\\[2pt]
+\textbf{LangGraph workflow:} diagnostic $\rightarrow$ history $\rightarrow$ maintenance (RAG)
+$\rightarrow$ compliance (RAG + ISO estimate) $\rightarrow$ risk $\rightarrow$ report (RCA + citations)\\[4pt]
+\textbf{Side services:} risk engine $\cdot$ fleet context $\cdot$ time-to-Zone-C forecast $\cdot$
+priority notifications $\cdot$ upload and replay\\[4pt]
+$\downarrow$\\[2pt]
+\textbf{FastAPI} (REST) $\;\rightarrow\;$ \textbf{Next.js web app} $\;\rightarrow\;$ \textbf{Technician sign-off}
+(stored in \texttt{maintenance\_records})
+}}
+\caption{AutoInfra architecture. Every value that drives a decision is computed by a deterministic service;
+retrieval supplies the cited evidence; an optional LLM may only phrase the narrative.}
+\label{fig:arch}
+\end{figure*}
+
+\section{Methodology}
+
+\subsection{Features and Anomaly Model}
+For each snapshot and channel we compute the root mean square, excess kurtosis (population moments) and peak-to-peak
+amplitude. Each bearing's features are scaled with a robust scaler (median and interquartile range) fitted
+on its training split only. A single shared autoencoder with layers $3\rightarrow6\rightarrow2\rightarrow6\rightarrow3$
+(77 parameters) is trained on the pooled training data of all four bearings with mean squared error, Adam
+($\eta=10^{-3}$), batch size 16, at most 150 epochs and early stopping after 15 epochs without improvement
+(seed 42). It reached a validation MSE of 0.0693. A snapshot is flagged when its reconstruction error exceeds
+the 99th percentile of validation errors, $\tau = 0.5897$. Four bearing-specific autoencoders were trained
+for comparison.
+
+Because the checkpoint is not stored in version control, a reproduction script retrains the model from its
+seed and accepts it only if it reproduces the stored predictions; it did, with 538 of 538 flags in agreement
+and a recomputed threshold of 0.589657 against 0.589656 stored.
+
+\subsection{Indicative ISO 10816-3 Zone}
+ISO~10816-3~\cite{iso10816} classifies machines by RMS vibration velocity, which the IMS rig did not
+measure. We estimate it from RMS acceleration at a stated reference frequency,
+\begin{equation}
+v_{\mathrm{rms}}\,[\mathrm{mm/s}] = \frac{a_{\mathrm{rms}}\,[g]\cdot 9.80665}{2\pi f}\cdot 10^{3},
+\end{equation}
+with $f$ the ball-pass frequency of the outer race (236.4~Hz at 2000~RPM for the ZA-2115 geometry), and
+apply the Group~2 rigid-support boundaries of 1.4, 2.8 and 4.5~mm/s. The result is labelled everywhere as an
+indicative zone estimated from acceleration, not a measured velocity.
+
+\subsection{Explainable Risk Score}
+The risk score is $R = 100\sum_i w_i s_i$ with sub-scores $s_i\in[0,1]$ and the weights in
+Table~\ref{tab:risk}. Levels are LOW ($<25$), MEDIUM ($<50$), HIGH ($<75$) and CRITICAL. Clipping of the
+$\pm5$~V acquisition range or an indicative Zone~D lifts the level to at least HIGH. Every factor reports its
+raw value, sub-score and points, so an operator can see why a score is what it is. An LLM may explain the
+score but cannot set it.
+
+\begin{table}[!htb]
+\caption{Risk factors and weights}
+\label{tab:risk}
+\centering\small
+\begin{tabular}{@{}lp{4.4cm}r@{}}
+\toprule
+Factor & Sub-score & Weight\\
+\midrule
+Error ratio & $\log_{10}(e/\tau)/2$, 0 if $e\le\tau$ & 0.30\\
+Persistence & share of last 12 snapshots flagged & 0.25\\
+Trend & slope of $\log_{10}$ error, per hour, /0.25 & 0.15\\
+ISO zone & A 0, B $\tfrac13$, C $\tfrac23$, D 1 & 0.15\\
+Clipping & 1 if the DAQ saturated & 0.05\\
+History & past fault episodes / 3 & 0.10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Diagnosis and the Agent Workflow}
+The diagnostic node classifies the signature (for example advanced spalling, incipient raceway defect,
+distributed degradation, signal loss) from RMS relative to the healthy baseline and the kurtosis $z$-score,
+and assigns a confidence
+\begin{equation}
+c = 0.3\,m + 0.3\,p + 0.2\,q + 0.2\,\ell,
+\end{equation}
+where $m$ is model evidence from the error ratio, $p$ the strength of the physical signature, $q$
+persistence and $\ell$ whether a retrieved passage supports the hypothesis. Clipping multiplies $c$ by 0.9
+and telemetry-only hypotheses are capped at 0.90, since no inspection has been made.
+
+The workflow is a LangGraph~\cite{langgraph} state graph: diagnostic $\rightarrow$ history (fault episodes
+derived from consecutive alarms, plus any recorded maintenance) $\rightarrow$ maintenance (retrieves OEM
+procedures) $\rightarrow$ compliance (retrieves ISO guidance and applies the indicative zone) $\rightarrow$
+risk $\rightarrow$ report. Retrieval embeds the query with all-MiniLM-L6-v2~\cite{reimers2019sbert,wang2020minilm}
+(384 dimensions) and searches a FAISS inner-product index~\cite{johnson2021faiss} of 23 chunks, also stored
+in PostgreSQL. The report contains the diagnosis with its confidence breakdown, risk, a root-cause section,
+actions, a checklist and a source list; every directive cites a chunk by document and page. A technician
+records the outcome through a sign-off form.
+
+\subsection{Fleet Context}
+The four bearings share a shaft, so a badly damaged bearing raises the vibration measured at its neighbours.
+A bearing is \emph{in alarm} from the first run of six consecutive flagged snapshots until 36 consecutive
+normal ones. Bearing $B$ is a \emph{likely follower} at time $t$ if another bearing $L$ is in alarm at $t$
+and its alarm began at least 12~h before $B$'s (or before $t$ if $B$ is not yet in alarm). Followers have
+their alerts capped at P2 and their diagnosis confidence multiplied by 0.6, with the reason stated; their
+risk scores are unchanged, since they still describe the sensor's own signal. The rule uses only data up to
+$t$.
+
+\subsection{Priority Notifications}
+Alerts have four priorities: P1 (respond within 1~h) for CRITICAL risk, indicative Zone~D or clipping on a
+flagged snapshot; P2 (8~h) for persistent HIGH risk, Zone~C or signal loss; P3 (72~h) for three
+consecutive flags; and P4 (no deadline) for a single crossing. Each bearing has one open alert that is
+updated, superseded by a higher priority, or resolved after six normal snapshots. Alerts can be
+acknowledged, snoozed or resolved, and new P1/P2 alerts can be posted to a chat webhook.
+
+\subsection{Time-to-Zone-C Forecast}
+To estimate urgency, we fit $\log a_{\mathrm{rms}}$ against time over the last 24~h of valid snapshots with
+the Theil--Sen estimator~\cite{sen1968estimates} and extrapolate to the Zone~C level (0.424~g, the 2.8~mm/s
+boundary converted by (1)). The 25th and 75th percentile pairwise slopes give a range. No forecast is made
+outside an anomaly episode or when the trend is flat.
+
+\subsection{Live Data}
+New data enter through an upload endpoint (a raw snapshot file or a feature table) and are scored with the
+same features, scalers, model and threshold, then stored idempotently. Re-scoring all 3,936 recorded feature
+rows through this path reproduced the stored errors with a largest relative difference of 0.014\%. A replay
+tool streams the recorded run snapshot by snapshot; the 52 notifications it raised were identical to those
+rebuilt from the stored history.
+
+\section{Evaluation}
+
+\subsection{Protocol}
+IMS has no per-snapshot labels, so we use proxy labels: the last $K$ test snapshots of BRG-01 are positive;
+all test snapshots of BRG-02--04 are negative (healthy controls); earlier BRG-01 test snapshots are left
+out as an unlabelled transition; and signal-loss snapshots are excluded. The proxy counts any alarm on a
+control as a false positive, even though some reflect real transmitted vibration. All results come from one
+run-to-failure.
+
+\subsection{Anomaly Detection}
+Table~\ref{tab:ml} compares the shared and bearing-wise models. Recall is 1.0 up to $K=300$ for both; the
+shared model has a third of the bearing-wise false-positive rate on controls (10.9\% against 32.4\%).
+Precision rises with $K$ only because the number of positives grows while the 160 control false positives
+stay fixed.
+
+\begin{table}[!htb]
+\caption{Detection against proxy labels (1,470 control snapshots)}
+\label{tab:ml}
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Model & $K$ & Prec. & Rec. & F1 & FPR\\
+\midrule
+\multirow{4}{*}{Shared AE} & 50 & 0.238 & 1.000 & 0.385 & 0.109\\
+ & 100 & 0.385 & 1.000 & 0.556 & 0.109\\
+ & 200 & 0.556 & 1.000 & 0.714 & 0.109\\
+ & 300 & 0.652 & 1.000 & 0.789 & 0.109\\
+\midrule
+\multirow{4}{*}{Bearing-wise} & 50 & 0.095 & 1.000 & 0.174 & 0.324\\
+ & 100 & 0.174 & 1.000 & 0.296 & 0.324\\
+ & 200 & 0.296 & 1.000 & 0.457 & 0.324\\
+ & 300 & 0.387 & 1.000 & 0.558 & 0.324\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lead time.} With a persistent alarm defined as three (or six) consecutive flags, the shared model's
+first persistent alarm on BRG-01 came at 16~Feb 21:42, 56.67~h before the end of the run and 55.33~h before
+the first DAQ clipping (Fig.~\ref{fig:lead}). The first persistent alarms on the controls came 10.83~h
+(BRG-02) and 11.50~h (BRG-04) before the end; BRG-03 had none. The bearing-wise models alarmed earlier on
+BRG-01 (75.17~h) but also raised a persistent alarm on BRG-04 44.67~h before the end.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{lead_time_BRG01.png}
+\caption{BRG-01 reconstruction error over the run with the Q99 threshold and the first persistent alarm.}
+\label{fig:lead}
+\end{figure}
+
+\subsection{Escalation}
+Table~\ref{tab:esc} compares escalation rules on all 1,570 valid test snapshots with $K=100$. Escalating at
+a HIGH or CRITICAL risk level more than halves the control false-positive rate compared with a severity rule
+of three times the threshold (3.1\% against 7.0\%). The cost is recall: risk accumulates over persistence and
+trend, so 29 of BRG-01's last 100 snapshots stay below HIGH.
+
+\begin{table}[!htb]
+\caption{Escalation rules against proxy labels ($K=100$)}
+\label{tab:esc}
+\centering\small
+\begin{tabular}{@{}p{3.3cm}rrrr@{}}
+\toprule
+Rule & Prec. & Rec. & F1 & FPR\\
+\midrule
+Error above threshold & 0.385 & 1.000 & 0.556 & 0.109\\
+Error $\ge3\times$ threshold & 0.493 & 1.000 & 0.660 & 0.070\\
+Risk HIGH or CRITICAL & 0.612 & 0.710 & 0.657 & \textbf{0.031}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fleet Context}
+Table~\ref{tab:fleet} runs the same notification rules and diagnostic node with and without the follower
+rule. BRG-01, the failed bearing, is unaffected. BRG-02's only P1 is removed, and the median diagnosis
+confidence on the three healthy bearings from 18~Feb onwards falls from 0.41--0.63 to 0.24--0.38. Followers
+still receive P2 alerts (19 snapshots on BRG-02 and 30 on BRG-04) by design, so a genuine second fault is
+still inspected within the shift.
+
+\begin{table}[!htb]
+\caption{Effect of the fleet-context rule}
+\label{tab:fleet}
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{P1 snapshots} & \multicolumn{2}{c}{Median confidence}\\
+Bearing & without & with & without & with\\
+\midrule
+BRG-01 (failed) & 14 & 14 & 0.900 & 0.900\\
+BRG-02 & 1 & 0 & 0.520 & 0.312\\
+BRG-03 & 0 & 0 & 0.407 & 0.244\\
+BRG-04 & 0 & 0 & 0.629 & 0.378\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+With fleet context in place, BRG-01's alerts escalated from P3 at 16~Feb 22:02 to P2 at 23:12, about 55~h
+before the end of the run, and to P1 at 18~Feb 22:22; it is the only bearing to reach P1.
+
+\subsection{Retrieval}
+A labelled set of 20 questions with expected document and page was evaluated. Because the evaluation machine
+could not download MiniLM, these figures use the system's offline fallback embedder (a hashed projection) and
+a similarity cut-off of 0.25: precision@1 0.75, hit rate@3 1.00, recall@5 0.748, MRR 0.875 and a median
+retrieval latency of 0.28~ms over 23 chunks. The corpus is small and project-written, so retrieval is easy;
+these numbers should not be read as performance on real manuals.
+
+\subsection{Grounding and Latency of Reports}
+For 14 events covering early, late, clipped and signal-loss snapshots, every one of the 64 maintenance and
+compliance directives cited a chunk that exists in the index with a matching page and excerpt. A number
+check found that all 72 numbers with units in the reports appear in the retrieved text or the computed
+telemetry; the check tolerates rounding, so it gives a lower bound on hallucinations rather than a proof
+of their absence. The median end-to-end report latency was 117.8~ms warm and 5.7~s for the first, cold
+report.
+
+\subsection{Contribution of Each Layer}
+On the same 14 events, a template baseline without retrieval produced one generic action per report and no
+citations; adding retrieval produced 4.6 actionable items per report, all citing a valid chunk; and the full
+workflow added a diagnosis with confidence, risk score, asset history, root-cause section and a source list
+(6.4 document citations per report) in every report. No LLM was run because no API key was available, so the
+LLM-only and LLM-plus-RAG variants remain unevaluated.
+
+\subsection{Time-to-Zone-C Forecast}
+At each BRG-01 snapshot from its alarm onset to its first indicative Zone~C reading (19~Feb 04:22), a
+forecast was issued from the data up to then (Fig.~\ref{fig:forecast}). With the 24~h window, 188 of 328
+issue points produced a forecast. The central estimate was too optimistic every time (median absolute error
+46.8~h); the ``as soon as'' bound had a median error of 11.9~h but was still too late in 74\% of cases. The
+degradation accelerated faster than a constant growth rate allows. Shorter windows were less optimistic on
+BRG-01 but forecast Zone~C within 72~h for healthy bearings (15 times with a 6~h window), whereas the 24~h
+window did so never. The interface therefore presents the bound as a lower limit on urgency, not a date, and
+shows the backtest beside it.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{forecast_backtest_BRG01.png}
+\caption{Forecast hours to the indicative Zone~C level against the hours that actually remained (BRG-01).}
+\label{fig:forecast}
+\end{figure}
+
+\subsection{Feature Pipeline and Software}
+The PySpark feature job was timed in local mode on 984 synthetic IMS-format files (524~MB) because the raw
+files were not available in the evaluation environment: 2.84~s, 4.77~s and 8.86~s for 25\%, 50\% and 100\%
+of the data (86.7 to 111.0 files/s). These are not cluster or HDFS figures. The automated suite of 133 tests,
+including browser tests of every page, passes.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\columnwidth]{ui_risk.png}
+\caption{Risk page for BRG-04 at the last valid snapshot: factor contributions, the fleet-context notice and
+the forecast with its backtest.}
+\label{fig:ui}
+\end{figure}
+
+\section{Discussion and Limitations}\label{sec:limits}
+\textbf{One failure.} Detection, escalation, fleet context and the forecast are all measured on a single
+run-to-failure with proxy labels, and the fleet-context settings were chosen on the same run. They describe
+behaviour here, not validated accuracy.
+
+\textbf{Estimated ISO zone.} The zone comes from acceleration at one frequency, not a velocity transducer or a
+spectrum, so it is indicative only.
+
+\textbf{Simple features.} Three time-domain features cannot distinguish outer-race, inner-race and
+rolling-element faults; envelope analysis at the defect frequencies~\cite{randall2011rolling} would.
+
+\textbf{Small corpus and no LLM evaluation.} The manuals are project-written and the retrieval figures use a
+fallback embedder. The LLM path is implemented but untested with a real model.
+
+\textbf{Deployment.} The system has no authentication, and a new machine would need its own scalers and
+threshold fitted on its healthy period.
+
+\section{Conclusion and Future Work}
+AutoInfra shows that an unsupervised vibration detector can be carried through to a cited, auditable
+maintenance decision while keeping every decision value deterministic and testable. On the IMS second test it
+raised a persistent alarm 56.7~h before the end of the run, its risk-based escalation cut false alarms on
+healthy bearings to 3.1\%, its fleet-context rule removed a spurious critical alert, and its reports cited
+an existing source for every recommendation. Future work will validate on more run-to-failure data (IMS tests
+1 and 3, PRONOSTIA~\cite{nectoux2012pronostia}), add envelope-spectrum features, replace the constant-rate
+forecast with one that allows accelerating degradation, evaluate LLM narratives against the deterministic
+baseline, and test retrieval on real OEM documentation.
+
+\section*{Reproducibility}
+Code, evaluation scripts and their outputs are in the project repository (\texttt{evaluation/} and
+\texttt{outputs/evaluation\_phase6/}). Each table in this paper is produced by one script listed in
+\texttt{docs/EVALUATION.md}.
+
+\begin{thebibliography}{00}
+\bibitem{jardine2006review} A. K. S. Jardine, D. Lin, and D. Banjevic, ``A review on machinery diagnostics and prognostics implementing condition-based maintenance,'' \textit{Mech. Syst. Signal Process.}, vol. 20, no. 7, pp. 1483--1510, 2006.
+\bibitem{hinton2006reducing} G. E. Hinton and R. R. Salakhutdinov, ``Reducing the dimensionality of data with neural networks,'' \textit{Science}, vol. 313, no. 5786, pp. 504--507, 2006.
+\bibitem{sakurada2014anomaly} M. Sakurada and T. Yairi, ``Anomaly detection using autoencoders with nonlinear dimensionality reduction,'' in \textit{Proc. MLSDA Workshop}, 2014, pp. 4--11.
+\bibitem{lewis2020rag} P. Lewis \textit{et al.}, ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 33, 2020, pp. 9459--9474.
+\bibitem{randall2011rolling} R. B. Randall and J. Antoni, ``Rolling element bearing diagnostics---A tutorial,'' \textit{Mech. Syst. Signal Process.}, vol. 25, no. 2, pp. 485--520, 2011.
+\bibitem{lei2018machinery} Y. Lei, N. Li, L. Guo, N. Li, T. Yan, and J. Lin, ``Machinery health prognostics: A systematic review from data acquisition to RUL prediction,'' \textit{Mech. Syst. Signal Process.}, vol. 104, pp. 799--834, 2018.
+\bibitem{qiu2006wavelet} H. Qiu, J. Lee, J. Lin, and G. Yu, ``Wavelet filter-based weak signature detection method and its application on rolling element bearing prognostics,'' \textit{J. Sound Vib.}, vol. 289, no. 4--5, pp. 1066--1090, 2006.
+\bibitem{ims2007} J. Lee, H. Qiu, G. Yu, and J. Lin, ``Bearing data set,'' IMS, Univ. of Cincinnati, NASA Prognostics Data Repository, NASA Ames Research Center, Moffett Field, CA, 2007.
+\bibitem{nectoux2012pronostia} P. Nectoux \textit{et al.}, ``PRONOSTIA: An experimental platform for bearings accelerated degradation tests,'' in \textit{Proc. IEEE Int. Conf. Prognostics Health Manage. (PHM)}, 2012.
+\bibitem{reimers2019sbert} N. Reimers and I. Gurevych, ``Sentence-BERT: Sentence embeddings using Siamese BERT-networks,'' in \textit{Proc. EMNLP-IJCNLP}, 2019, pp. 3982--3992.
+\bibitem{wang2020minilm} W. Wang, F. Wei, L. Dong, H. Bao, N. Yang, and M. Zhou, ``MiniLM: Deep self-attention distillation for task-agnostic compression of pre-trained transformers,'' in \textit{Adv. Neural Inf. Process. Syst. (NeurIPS)}, vol. 33, 2020.
+\bibitem{johnson2021faiss} J. Johnson, M. Douze, and H. J\'egou, ``Billion-scale similarity search with GPUs,'' \textit{IEEE Trans. Big Data}, vol. 7, no. 3, pp. 535--547, 2021.
+\bibitem{iso10816} \textit{Mechanical Vibration---Evaluation of Machine Vibration by Measurements on Non-Rotating Parts---Part 3: Industrial Machines With Nominal Power Above 15 kW and Nominal Speeds Between 120 r/min and 15000 r/min When Measured in Situ}, ISO 10816-3:2009, 2009.
+\bibitem{langgraph} LangChain, ``LangGraph: Build resilient language agents as graphs,'' 2024. [Online]. Available: \url{https://github.com/langchain-ai/langgraph}
+\bibitem{sen1968estimates} P. K. Sen, ``Estimates of the regression coefficient based on Kendall's tau,'' \textit{J. Amer. Statist. Assoc.}, vol. 63, no. 324, pp. 1379--1389, 1968.
+\bibitem{zaharia2016spark} M. Zaharia \textit{et al.}, ``Apache Spark: A unified engine for big data processing,'' \textit{Commun. ACM}, vol. 59, no. 11, pp. 56--65, 2016.
+\end{thebibliography}
+
+\end{document}
