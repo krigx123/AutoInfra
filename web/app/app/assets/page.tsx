@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requirePermission } from "@/lib/auth";
 import type { Metadata } from "next";
 import { Facts, PageHeader, Section } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
@@ -9,6 +10,7 @@ export const metadata: Metadata = { title: "Asset register" };
 export const dynamic = "force-dynamic";
 
 export default async function AssetsPage() {
+  await requirePermission("fleet:read");
   const demo = await demoRequested();
   const [m, fleet] = await Promise.all([api<Machine>("/machine", { demo }), api<Fleet>("/fleet?alerts=0", { demo })]);
   if (!m.ok) {

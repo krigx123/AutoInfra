@@ -254,8 +254,11 @@ def create_maintenance_record(
     maintenance_type: str,
     description: str,
     performed_at: Optional[datetime] = None,
+    performed_by: Optional[uuid.UUID] = None,
 ) -> uuid.UUID:
-    """Persist a human-in-the-loop technician sign-off / maintenance audit record."""
+    """Persist a human-in-the-loop technician sign-off / maintenance audit record.
+
+    performed_by is the signed-in user's id (None only for records written outside the API)."""
     record_id = uuid.uuid4()
     ts = performed_at or datetime.now(timezone.utc)
     with get_session() as session:
@@ -266,6 +269,7 @@ def create_maintenance_record(
             maintenance_type=maintenance_type,
             description=description,
             performed_at=ts,
+            performed_by=performed_by,
         )
         session.add(rec)
         session.commit()

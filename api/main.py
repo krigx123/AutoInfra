@@ -44,12 +44,15 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 os.chdir(REPO_ROOT)  # RAG index paths are repo-relative
 
-from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from agents.report_render import render_report_markdown, to_jsonable
 from api import schemas
+from auth.deps import Principal, ensure_asset, require
+from auth.permissions import P
+from auth.router import router as auth_router
 from integration.contracts.interfaces import AnomalyEventPayload
 
 app = FastAPI(
@@ -62,9 +65,12 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PATCH", "PUT"],
     allow_headers=["*"],
 )
+# Authentication: every route below except /health and /evaluation/lead-time needs a signed-in user
+# with the permission named in its Depends(require(...)) (matrix: auth/permissions.py).
+app.include_router(auth_router)
 
 _orchestrator = None
 
@@ -132,7 +138,7 @@ def _warm_up() -> None:
 
 
 @app.get("/assets", response_model=List[schemas.Asset])
-def assets():
+def assets(user: Principal = Depends(require(P.FLEET_READ))):
     _require_db()
     from services.db_service import get_fleet_summary, get_machine_hierarchy
 
@@ -143,6 +149,8 @@ def assets():
 
     out = []
     for comp in hier["components"]:
+        if not user.can_see(comp["id"]):
+            continue
         series, _ = load_series(comp["id"])
         out.append(schemas.Asset(
             component_id=comp["id"], name=comp["name"], type=comp["type"], machine_id=hier["machine"]["id"],
@@ -154,7 +162,8 @@ def assets():
 
 
 @app.get("/assets/{asset_id}/history", response_model=schemas.AssetHistory)
-def asset_history(asset_id: str, until: Optional[str] = None):
+def asset_history(asset_id: str, until: Optional[str] = None, user: Principal = Depends(require(P.ANOMALIES_READ))):
+    ensure_asset(user, asset_id)
     from services.history_service import get_asset_history
 
     hist = get_asset_history(asset_id, until=until)
@@ -170,17 +179,27 @@ def anomalies(
     start: Optional[datetime] = None,
     end: Optional[datetime] = None,
     limit: int = Query(100, ge=1, le=5000),
+    user: Principal = Depends(require(P.ANOMALIES_READ)),
 ):
     _require_db()
     from services.db_service import get_anomaly_events
 
-    df = get_anomaly_events(bearing_id=bearing_id, status=status, start_time=start, end_time=end, limit=limit)
+    if bearing_id is not None or not user.scoped:
+        ensure_asset(user, bearing_id) if bearing_id is not None else None
+        df = get_anomaly_events(bearing_id=bearing_id, status=status, start_time=start, end_time=end, limit=limit)
+    else:  # a technician without a bearing filter: only their assigned bearings
+        import pandas as pd
+
+        parts = [get_anomaly_events(bearing_id=b, status=status, start_time=start, end_time=end, limit=limit)
+                 for b in user.assigned_assets]
+        parts = [p for p in parts if not p.empty]
+        df = (pd.concat(parts).sort_values("timestamp", ascending=False).head(limit) if parts else pd.DataFrame())
     return [schemas.AnomalyRecord.model_validate(to_jsonable(r)) for r in df.to_dict(orient="records")]
 
 
 @app.get("/evidence", response_model=schemas.EvidenceResponse)
 def evidence(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=20), min_similarity: Optional[float] = None,
-             include_research: bool = True):
+             include_research: bool = True, _: Principal = Depends(require(P.RAG_SEARCH))):
     """Cited passages. Each result keeps the original fields and adds its source type, verification
     status and provenance. NASA research papers are ranked after manufacturer, standards and
     engineering references; include_research=false leaves them out."""
@@ -198,7 +217,7 @@ def evidence(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=2
 
 @app.get("/ask")
 def ask(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=10), min_similarity: Optional[float] = None,
-        include_research: bool = True):
+        include_research: bool = True, _: Principal = Depends(require(P.RAG_SEARCH))):
     """Grounded answer from the manuals: LLM if configured (checked against the passages), otherwise
     the best-matching sentences; "Insufficient evidence" when the manuals do not cover the question."""
     from services.qa_service import answer_question
@@ -230,7 +249,10 @@ def _event_from_db(component_id: str, timestamp: str) -> AnomalyEventPayload:
 
 
 @app.post("/diagnose", response_model=schemas.IncidentReport)
-def diagnose(req: schemas.DiagnoseRequest):
+def diagnose(req: schemas.DiagnoseRequest, user: Principal = Depends(require(P.RECOMMENDATIONS_READ))):
+    if req.save and not user.can(P.REPORTS_GENERATE):
+        raise HTTPException(status_code=403, detail=f"Your role ({user.role.lower()}) cannot store reports: needs {P.REPORTS_GENERATE.value}.")
+    ensure_asset(user, req.event.component_id if req.event is not None else req.component_id)
     if req.event is not None:
         event = AnomalyEventPayload(**req.event.model_dump())
     elif req.component_id and req.timestamp:
@@ -251,32 +273,35 @@ def diagnose(req: schemas.DiagnoseRequest):
 
 
 @app.post("/generate-report", response_model=schemas.IncidentReport)
-def generate_report(req: schemas.DiagnoseRequest):
+def generate_report(req: schemas.DiagnoseRequest, user: Principal = Depends(require(P.REPORTS_GENERATE))):
     """Implementation-plan name for POST /diagnose with save=true: generate and store the report."""
-    return diagnose(req.model_copy(update={"save": True}))
+    return diagnose(req.model_copy(update={"save": True}), user)
 
 
 @app.get("/reports")
-def reports(component_id: Optional[str] = None, limit: int = Query(50, ge=1, le=500)):
+def reports(component_id: Optional[str] = None, limit: int = Query(50, ge=1, le=500),
+            user: Principal = Depends(require(P.REPORTS_READ))):
     _require_db()
     from services.report_store import list_reports
 
-    return list_reports(component_id, limit)
+    if component_id is not None:
+        ensure_asset(user, component_id)
+    return list_reports(component_id, limit, component_ids=user.assigned_assets if user.scoped else None)
 
 
 @app.get("/reports/{report_id}")
-def report_by_id(report_id: str):
+def report_by_id(report_id: str, user: Principal = Depends(require(P.REPORTS_READ))):
     _require_db()
     from services.report_store import get_report
 
     out = get_report(report_id)
-    if out is None:
+    if out is None or not user.can_see(out.get("component_id")):  # 404, not 403: do not confirm it exists
         raise HTTPException(status_code=404, detail=f"No stored report {report_id}")
     return out
 
 
 @app.post("/detect-anomaly")
-def detect_anomaly(rows: List[schemas.FeatureRow]):
+def detect_anomaly(rows: List[schemas.FeatureRow], _: Principal = Depends(require(P.MODEL_SCORE))):
     """Score feature rows with the frozen model and scaler; nothing is stored (use /ingest/* to store)."""
     from services.ingest_service import IngestError, score_rows
 
@@ -292,7 +317,7 @@ def detect_anomaly(rows: List[schemas.FeatureRow]):
 
 
 @app.post("/compliance-check")
-def compliance_check(req: schemas.ComplianceRequest):
+def compliance_check(req: schemas.ComplianceRequest, _: Principal = Depends(require(P.COMPLIANCE_RUN))):
     """Compliance agent on its own: indicative ISO zone, cited checklist, missing evidence."""
     from agents.compliance_agent import ComplianceDocumentationAgent
 
@@ -308,7 +333,9 @@ def compliance_check(req: schemas.ComplianceRequest):
 
 
 @app.get("/risk/{bearing_id}", response_model=schemas.RiskAssessment)
-def risk(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
+def risk(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False,
+         user: Principal = Depends(require(P.RISK_READ))):
+    ensure_asset(user, bearing_id)
     from risk.risk_engine import assess_bearing_risk
     from services.fleet_service import get_backend
 
@@ -322,12 +349,14 @@ def risk(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
 
 
 @app.get("/forecast/{bearing_id}")
-def forecast_route(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
+def forecast_route(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False,
+                   user: Principal = Depends(require(P.RISK_READ))):
     """Time until the indicative ISO Zone C level if the recent trend holds, plus fleet context (is this bearing
     following an earlier fault elsewhere?). Backtest: outputs/evaluation_phase6/forecast/."""
     from services import fleet_context, forecast
     from services.fleet_service import get_backend
 
+    ensure_asset(user, bearing_id)
     get_backend(demo)
     if bearing_id not in fleet_context.BEARINGS:
         raise HTTPException(status_code=404, detail=f"Unknown bearing {bearing_id}.")
@@ -342,17 +371,23 @@ def forecast_route(bearing_id: str, timestamp: Optional[str] = None, demo: bool 
 
 
 @app.post("/signoff", response_model=schemas.SignoffResponse, status_code=201)
-def signoff(req: schemas.SignoffRequest):
+def signoff(req: schemas.SignoffRequest, user: Principal = Depends(require(P.MAINTENANCE_WRITE))):
+    """The record names the signed-in user (from the session, not the request body); technician_id
+    is kept only as an optional badge number the user may add."""
+    ensure_asset(user, req.component_id)
     _require_db()
     from services.db_service import create_maintenance_record
 
+    badge = f" (ID {req.technician_id.strip()})" if req.technician_id and req.technician_id.strip() else ""
     desc = (
-        f"Technician {req.technician_id}: {req.action_taken}. Confirmed fault: {'TRUE' if req.confirmed_fault else 'FALSE'}."
+        f"Signed off by {user.full_name} <{user.email}>, {user.role.lower()}{badge}: {req.action_taken}. "
+        f"Confirmed fault: {'TRUE' if req.confirmed_fault else 'FALSE'}."
         + (f" Event: {req.component_id}@{req.event_timestamp}." if req.event_timestamp else "")
         + (f" Notes: {req.notes}" if req.notes else "")
     )
     try:
-        rec_id = create_maintenance_record(req.machine_id, req.component_id, req.maintenance_type, desc)
+        rec_id = create_maintenance_record(req.machine_id, req.component_id, req.maintenance_type, desc,
+                                           performed_by=user.user_id)
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Sign-off rejected: {exc}")
     return schemas.SignoffResponse(maintenance_id=str(rec_id))
@@ -387,18 +422,36 @@ def _schema_out_of_date(_: Request, exc: ProgrammingError):
 
 
 @app.get("/fleet")
-def fleet(demo: bool = False, alerts: int = Query(15, ge=0, le=200)):
-    return fleet_service.fleet_overview(demo=demo, alerts=alerts)
+def fleet(demo: bool = False, alerts: int = Query(15, ge=0, le=200), user: Principal = Depends(require(P.FLEET_READ))):
+    out = fleet_service.fleet_overview(demo=demo, alerts=alerts if not user.scoped else 200)
+    if user.scoped:  # a technician sees only assigned bearings; figures are recomputed from those alone
+        bs = [b for b in out["bearings"] if user.can_see(b["bearing_id"])]
+        out["bearings"] = bs
+        out["latest_alarms"] = [a for a in out["latest_alarms"] if user.can_see(a["bearing_id"])][:alerts]
+        out["kpis"] = {
+            "bearings": len(bs),
+            "high_or_critical": sum(1 for b in bs if b.get("risk_level") in ("HIGH", "CRITICAL")),
+            "snapshots": sum(b.get("windows", 0) for b in bs),
+            "above_threshold": sum(b.get("above_threshold", 0) for b in bs),
+            "clipping_events": sum(b.get("clipping_events", 0) for b in bs),
+            "fault_episodes": sum(b.get("episodes", 0) for b in bs),
+        }
+        out["scope"] = {"assigned_assets": user.assigned_assets}
+    return out
 
 
 @app.get("/machine")
-def machine_info(demo: bool = False):
-    return fleet_service.machine(demo=demo)
+def machine_info(demo: bool = False, user: Principal = Depends(require(P.FLEET_READ))):
+    out = fleet_service.machine(demo=demo)
+    if user.scoped:
+        out["components"] = [c for c in out.get("components", []) if user.can_see(c.get("id"))]
+    return out
 
 
 @app.get("/bearings/{bearing_id}/series")
 def bearing_series(bearing_id: str, demo: bool = False, start: Optional[str] = None, end: Optional[str] = None,
-                   step: int = Query(1, ge=1, le=100)):
+                   step: int = Query(1, ge=1, le=100), user: Principal = Depends(require(P.TELEMETRY_READ))):
+    ensure_asset(user, bearing_id)
     out = fleet_service.telemetry_series(bearing_id, demo=demo, start=start, end=end, step=step)
     if not out["points"] and not (start or end):
         raise HTTPException(status_code=404, detail=f"No telemetry for '{bearing_id}'")
@@ -406,7 +459,8 @@ def bearing_series(bearing_id: str, demo: bool = False, start: Optional[str] = N
 
 
 @app.get("/bearings/{bearing_id}/snapshots/{timestamp}")
-def bearing_snapshot(bearing_id: str, timestamp: str, demo: bool = False):
+def bearing_snapshot(bearing_id: str, timestamp: str, demo: bool = False, user: Principal = Depends(require(P.TELEMETRY_READ))):
+    ensure_asset(user, bearing_id)
     out = fleet_service.snapshot(bearing_id, timestamp, demo=demo)
     if out is None:
         raise HTTPException(status_code=404, detail=f"No snapshot for {bearing_id} at {timestamp}")
@@ -414,7 +468,9 @@ def bearing_snapshot(bearing_id: str, timestamp: str, demo: bool = False):
 
 
 @app.get("/risk/{bearing_id}/trend")
-def risk_trend_route(bearing_id: str, demo: bool = False, step: int = Query(6, ge=1, le=100)):
+def risk_trend_route(bearing_id: str, demo: bool = False, step: int = Query(6, ge=1, le=100),
+                     user: Principal = Depends(require(P.RISK_READ))):
+    ensure_asset(user, bearing_id)
     out = fleet_service.risk_trend_points(bearing_id, demo=demo, step=step)
     if not out["points"]:
         raise HTTPException(status_code=404, detail=f"No telemetry for '{bearing_id}'")
@@ -424,7 +480,8 @@ def risk_trend_route(bearing_id: str, demo: bool = False, step: int = Query(6, g
 @app.get("/iso/estimate")
 def iso_estimate(bearing_id: str = "BRG-01", timestamp: Optional[str] = None,
                  machine_group: int = Query(2, ge=1, le=2), basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"),
-                 demo: bool = False):
+                 demo: bool = False, user: Principal = Depends(require(P.ISO_USE))):
+    ensure_asset(user, bearing_id)
     fleet_service.get_backend(demo)
     res = orchestrator().run_iso_assessment(component_id=bearing_id, timestamp=timestamp,
                                             machine_group=machine_group, basis=basis)
@@ -439,7 +496,7 @@ def iso_estimate(bearing_id: str = "BRG-01", timestamp: Optional[str] = None,
 
 
 @app.post("/iso/check")
-def iso_check(req: schemas.IsoCheckRequest):
+def iso_check(req: schemas.IsoCheckRequest, _: Principal = Depends(require(P.ISO_USE))):
     res = orchestrator().run_compliance_check(req.bearing_id, rms_velocity=req.velocity_mms,
                                               machine_group=req.machine_group)
     out = to_jsonable(res)
@@ -459,7 +516,9 @@ def _running_verdict(zone: str) -> str:
 
 @app.get("/iso/{bearing_id}/timeline")
 def iso_timeline(bearing_id: str, machine_group: int = Query(2, ge=1, le=2),
-                 basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"), demo: bool = False):
+                 basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"), demo: bool = False,
+                 user: Principal = Depends(require(P.ISO_USE))):
+    ensure_asset(user, bearing_id)
     fleet_service.get_backend(demo)
     out = fleet_service.iso_timeline(bearing_id, machine_group=machine_group, basis=basis)
     if not out["points"]:
@@ -468,7 +527,7 @@ def iso_timeline(bearing_id: str, machine_group: int = Query(2, ge=1, le=2),
 
 
 @app.post("/reports/render")
-def reports_render(report: schemas.IncidentReport):
+def reports_render(report: schemas.IncidentReport, _: Principal = Depends(require(P.REPORTS_READ))):
     from agents.report_render import report_from_dict
 
     return {"markdown": render_report_markdown(report_from_dict(report.model_dump(exclude={"markdown"})))}
@@ -476,7 +535,8 @@ def reports_render(report: schemas.IncidentReport):
 
 @app.get("/evaluation/lead-time")
 def evaluation_lead_time(bearing_id: str = "BRG-01", approach: str = "shared", persistence: int = 3):
-    """The detection lead time exactly as the Phase 6 evaluation wrote it (no recomputation here)."""
+    """The detection lead time exactly as the Phase 6 evaluation wrote it (no recomputation here).
+    Public on purpose: it is a published evaluation result (cited on the landing page), not plant data."""
     import json
 
     import pandas as pd
@@ -528,7 +588,8 @@ def _ingest_call(fn, *args, dry_run: bool):
 
 
 @app.post("/ingest/raw")
-async def ingest_raw(file: UploadFile = File(...), timestamp: Optional[str] = Form(None), dry_run: bool = Form(False)):
+async def ingest_raw(file: UploadFile = File(...), timestamp: Optional[str] = Form(None), dry_run: bool = Form(False),
+                     _: Principal = Depends(require(P.INGEST_WRITE))):
     """Upload one raw IMS snapshot file (4 or 8 columns of samples). Scored, stored, notified."""
     from services.ingest_service import ingest_raw as run
 
@@ -537,7 +598,8 @@ async def ingest_raw(file: UploadFile = File(...), timestamp: Optional[str] = Fo
 
 
 @app.post("/ingest/features")
-async def ingest_features(file: UploadFile = File(...), dry_run: bool = Form(False)):
+async def ingest_features(file: UploadFile = File(...), dry_run: bool = Form(False),
+                          _: Principal = Depends(require(P.INGEST_WRITE))):
     """Upload a CSV of features: timestamp, bearing_id, rms, kurtosis, peak_to_peak (+ min/max)."""
     from services.ingest_service import ingest_feature_csv as run
 
@@ -546,7 +608,7 @@ async def ingest_features(file: UploadFile = File(...), dry_run: bool = Form(Fal
 
 
 @app.get("/ingest/batches")
-def ingest_batches(limit: int = Query(20, ge=1, le=200)):
+def ingest_batches(limit: int = Query(20, ge=1, le=200), _: Principal = Depends(require(P.INGEST_WRITE))):
     _require_db()
     from services.ingest_service import list_batches
 
@@ -554,12 +616,17 @@ def ingest_batches(limit: int = Query(20, ge=1, le=200)):
 
 
 @app.get("/notifications")
-def notifications(status: str = Query("active"), priority: Optional[str] = None, bearing_id: Optional[str] = None, limit: int = Query(100, ge=1, le=500)):
-    """Prioritised notifications. status: active (default), all, OPEN, ACKNOWLEDGED, SNOOZED, RESOLVED, SUPERSEDED."""
+def notifications(status: str = Query("active"), priority: Optional[str] = None, bearing_id: Optional[str] = None, limit: int = Query(100, ge=1, le=500),
+                  user: Principal = Depends(require(P.NOTIFICATIONS_READ))):
+    """Prioritised notifications. status: active (default), all, OPEN, ACKNOWLEDGED, SNOOZED, RESOLVED, SUPERSEDED.
+    Technicians see only the alerts of their assigned bearings (items and counts)."""
     _require_db()
     from services.notification_service import list_notifications
 
-    return list_notifications(status=status, priority=priority, bearing_id=bearing_id, limit=limit)
+    if bearing_id is not None:
+        ensure_asset(user, bearing_id)
+    return list_notifications(status=status, priority=priority, bearing_id=bearing_id, limit=limit,
+                              bearing_ids=user.assigned_assets if user.scoped else None)
 
 
 class NotificationAction(schemas._Base):
@@ -570,14 +637,20 @@ class NotificationAction(schemas._Base):
 
 
 @app.post("/notifications/{notification_id}/action")
-def notification_action(notification_id: str, body: NotificationAction):
+def notification_action(notification_id: str, body: NotificationAction, user: Principal = Depends(require(P.NOTIFICATIONS_READ))):
+    """acknowledge needs notifications:acknowledge (technicians: their assigned bearings only);
+    snooze, resolve and reopen need notifications:manage. The acting user is taken from the session."""
     _require_db()
-    from services.notification_service import act
+    from services.notification_service import act, notification_component
 
-    if body.action == "acknowledge" and not (body.user or "").strip():
-        raise HTTPException(status_code=422, detail="Say who is acknowledging: user is required.")
+    needed = P.NOTIFICATIONS_ACK if body.action == "acknowledge" else P.NOTIFICATIONS_MANAGE
+    if not user.can(needed):
+        raise HTTPException(status_code=403, detail=f"Your role ({user.role.lower()}) cannot {body.action} alerts: needs {needed.value}.")
+    comp = notification_component(notification_id)
+    if comp is None or not user.can_see(comp):
+        raise HTTPException(status_code=404, detail="No such notification")
     try:
-        return act(notification_id, body.action, body.user, body.snooze_hours, body.note)
+        return act(notification_id, body.action, user.full_name, body.snooze_hours, body.note)
     except KeyError:
         raise HTTPException(status_code=404, detail="No such notification")
     except ValueError as exc:
@@ -585,7 +658,7 @@ def notification_action(notification_id: str, body: NotificationAction):
 
 
 @app.post("/notifications/rebuild")
-def notifications_rebuild():
+def notifications_rebuild(_: Principal = Depends(require(P.NOTIFICATIONS_MANAGE))):
     """Run every stored reading through the notification rules (idempotent, never delivers)."""
     _require_db()
     from services.notification_service import backfill

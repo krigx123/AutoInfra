@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { bearingsFor, requirePermission } from "@/lib/auth";
 import { Callout, Facts, PageHeader, Section, Segmented } from "@/components/app/Page";
 import { ReportDownloads } from "@/components/app/ReportDownloads";
 import { SignoffForm } from "@/components/app/SignoffForm";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { api, DEFAULT_BEARINGS, demoRequested, one, pickBearing, type Citation, type FullReport, type Series } from "@/lib/api";
+import { api, demoRequested, one, pickBearing, type Citation, type FullReport, type Series } from "@/lib/api";
 import { FACTOR_NAMES } from "@/lib/factors";
 import { dateTime, num, riskLevel, sentence, titleCase, trimFragment } from "@/lib/format";
 
@@ -59,11 +60,12 @@ function citeLabel(c: Citation): string {
 }
 
 export default async function ReportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const me = await requirePermission("recommendations:read");
   const sp = await searchParams;
-  const bearing = pickBearing(sp.bearing);
+  const bearing = pickBearing(sp.bearing, bearingsFor(me));
   const demo = await demoRequested();
   const header = (
-    <PageHeader title="Incident report" actions={<Segmented label="Bearing" options={DEFAULT_BEARINGS} value={bearing} href={(b) => `/app/report?bearing=${b}`} />}>
+    <PageHeader title="Incident report" actions={<Segmented label="Bearing" options={bearingsFor(me)} value={bearing} href={(b) => `/app/report?bearing=${b}`} />}>
       Pick a flagged snapshot and write the report: diagnosis, root cause, actions from the manuals, and a sign-off. Every claim names its source.
     </PageHeader>
   );
@@ -296,7 +298,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
 
         <Section title="Technician sign-off">
           {rep.report_id && <p className="mb-4 text-sm text-muted">This report is stored in the database as <span className="measured">{rep.report_id}</span>, exactly as shown here.</p>}
-          <SignoffForm bearing={bearing} timestamp={ts} disabledReason={demoData ? "Sign-off is off while demo data is in use: it writes to the maintenance log in PostgreSQL." : undefined} />
+          <SignoffForm signer={me.full_name} bearing={bearing} timestamp={ts} disabledReason={demoData ? "Sign-off is off while demo data is in use: it writes to the maintenance log in PostgreSQL." : undefined} />
         </Section>
       </article>
     </>

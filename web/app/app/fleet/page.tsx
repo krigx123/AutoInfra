@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { requirePermission } from "@/lib/auth";
 import type { Metadata } from "next";
 import { Sparkline } from "@/components/charts/Sparkline";
 import { Callout, PageHeader, Section, Stats } from "@/components/app/Page";
@@ -11,6 +12,7 @@ export const metadata: Metadata = { title: "Fleet overview" };
 export const dynamic = "force-dynamic";
 
 export default async function FleetPage() {
+  await requirePermission("fleet:read");
   const demo = await demoRequested();
   const fleet = await api<Fleet>("/fleet?alerts=12", { demo });
   if (!fleet.ok) {

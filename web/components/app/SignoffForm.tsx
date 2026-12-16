@@ -1,5 +1,6 @@
 "use client";
 
+import { CSRF_HEADERS } from "@/lib/csrf";
 import { useState } from "react";
 
 const OUTCOMES = [
@@ -10,7 +11,7 @@ const OUTCOMES = [
 
 type State = { kind: "idle" } | { kind: "sending" } | { kind: "done"; id: string } | { kind: "error"; message: string };
 
-export function SignoffForm({ bearing, timestamp, disabledReason }: { bearing: string; timestamp: string; disabledReason?: string }) {
+export function SignoffForm({ bearing, timestamp, disabledReason, signer }: { bearing: string; timestamp: string; disabledReason?: string; signer: string }) {
   const [state, setState] = useState<State>({ kind: "idle" });
   const disabled = Boolean(disabledReason) || state.kind === "sending" || state.kind === "done";
 
@@ -22,11 +23,11 @@ export function SignoffForm({ bearing, timestamp, disabledReason }: { bearing: s
     try {
       const res = await fetch("/api/signoff", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: { "content-type": "application/json", ...CSRF_HEADERS },
         body: JSON.stringify({
           machine_id: "IMS-RIG-01",
           component_id: bearing,
-          technician_id: String(f.get("technician") ?? "").trim(),
+          technician_id: String(f.get("technician") ?? "").trim() || null,
           action_taken: String(f.get("action") ?? "").trim(),
           confirmed_fault: outcome.confirmed,
           event_timestamp: timestamp,
@@ -49,8 +50,9 @@ export function SignoffForm({ bearing, timestamp, disabledReason }: { bearing: s
     <form onSubmit={submit} className="panel grid gap-5 p-6 md:grid-cols-2">
       {disabledReason && <p role="note" className="text-sm text-ink-2 md:col-span-2">{disabledReason}</p>}
       <label className="block">
-        <span className="mb-1.5 block text-sm text-ink-2">Technician ID</span>
-        <input name="technician" required minLength={1} disabled={disabled} className="input w-full" autoComplete="off" />
+        <span className="mb-1.5 block text-sm text-ink-2">Badge or employee ID (optional)</span>
+        <input name="technician" maxLength={60} disabled={disabled} className="input w-full" autoComplete="off" />
+        <span className="mt-1.5 block text-xs text-muted">Signing as <span className="text-ink-2">{signer}</span>; the record names your account.</span>
       </label>
       <fieldset disabled={disabled}>
         <legend className="mb-1.5 text-sm text-ink-2">Outcome</legend>

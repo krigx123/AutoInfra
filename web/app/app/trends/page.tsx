@@ -1,21 +1,23 @@
 import type { Metadata } from "next";
+import { bearingsFor, requirePermission } from "@/lib/auth";
 import { ErrorTrace } from "@/components/charts/ErrorTrace";
 import { TimeChart } from "@/components/charts/TimeChart";
 import { ChartLegend } from "@/components/ChartLegend";
 import { Callout, PageHeader, Section, Segmented, Stats } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
-import { api, DEFAULT_BEARINGS, demoRequested, pickBearing, type Series } from "@/lib/api";
+import { api, demoRequested, pickBearing, type Series } from "@/lib/api";
 import { dateTime, int, num, sig } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Telemetry trends" };
 export const dynamic = "force-dynamic";
 
 export default async function TrendsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const me = await requirePermission("telemetry:read");
   const sp = await searchParams;
-  const bearing = pickBearing(sp.bearing);
+  const bearing = pickBearing(sp.bearing, bearingsFor(me));
   const demo = await demoRequested();
   const s = await api<Series>(`/bearings/${bearing}/series`, { demo });
-  const picker = <Segmented label="Bearing" options={DEFAULT_BEARINGS} value={bearing} href={(b) => `/app/trends?bearing=${b}`} />;
+  const picker = <Segmented label="Bearing" options={bearingsFor(me)} value={bearing} href={(b) => `/app/trends?bearing=${b}`} />;
   if (!s.ok) {
     return (
       <>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { bearingsFor, requirePermission } from "@/lib/auth";
 import { FACTOR_NAMES } from "@/lib/factors";
 import { HBars } from "@/components/charts/HBars";
 import { TimeChart } from "@/components/charts/TimeChart";
@@ -6,7 +7,7 @@ import { Callout, PageHeader, Section, Segmented } from "@/components/app/Page";
 import { SnapshotSlider } from "@/components/app/SnapshotSlider";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { api, DEFAULT_BEARINGS, demoRequested, one, pickBearing, type Forecast, type Risk, type RiskTrend, type Series } from "@/lib/api";
+import { api, demoRequested, one, pickBearing, type Forecast, type Risk, type RiskTrend, type Series } from "@/lib/api";
 import { dateTime, num, riskLevel, sentence } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Risk assessment" };
@@ -21,10 +22,11 @@ function observed(v: unknown): string {
 }
 
 export default async function RiskPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const me = await requirePermission("risk:read");
   const sp = await searchParams;
-  const bearing = pickBearing(sp.bearing);
+  const bearing = pickBearing(sp.bearing, bearingsFor(me));
   const demo = await demoRequested();
-  const picker = <Segmented label="Bearing" options={DEFAULT_BEARINGS} value={bearing} href={(b) => `/app/risk?bearing=${b}`} />;
+  const picker = <Segmented label="Bearing" options={bearingsFor(me)} value={bearing} href={(b) => `/app/risk?bearing=${b}`} />;
   const header = (
     <PageHeader title="Risk assessment" actions={picker}>
       A score from 0 to 100 built from six fixed rules. Each factor shows what it saw and how many points it added.

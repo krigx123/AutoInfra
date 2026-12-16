@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requirePermission } from "@/lib/auth";
 import { NotificationActions } from "@/components/app/NotificationActions";
 import { PageHeader, Section, Segmented, Stats } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
@@ -19,6 +20,7 @@ const PRIORITIES = ["Any", "P1", "P2", "P3", "P4"];
 type Params = Promise<{ view?: string; priority?: string; bearing?: string }>;
 
 export default async function NotificationsPage({ searchParams }: { searchParams: Params }) {
+  const me = await requirePermission("notifications:read");
   const sp = await searchParams;
   const view = sp.view === "All" ? "All" : "Active";
   const priority = PRIORITIES.includes(sp.priority ?? "") ? sp.priority! : "Any";
@@ -88,7 +90,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
                   </p>
                 </div>
                 <div className="mt-4">
-                  <NotificationActions id={n.notification_id} status={n.status} title={`${n.priority} ${n.component_id}`} />
+                  <NotificationActions id={n.notification_id} status={n.status} title={`${n.priority} ${n.component_id}`} canManage={me.permissions.includes("notifications:manage")} />
                 </div>
               </li>
             ))}

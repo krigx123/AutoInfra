@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { bearingsFor, requirePermission } from "@/lib/auth";
 import { Callout, Facts, PageHeader, Section, Segmented } from "@/components/app/Page";
 import { SnapshotSlider } from "@/components/app/SnapshotSlider";
 import { TimeChart } from "@/components/charts/TimeChart";
 import { ZoneBand } from "@/components/charts/ZoneBand";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { api, DEFAULT_BEARINGS, demoRequested, one, pickBearing, type IsoCheck, type IsoCitation, type IsoEstimate, type IsoTimeline, type Series } from "@/lib/api";
+import { api, demoRequested, one, pickBearing, type IsoCheck, type IsoCitation, type IsoEstimate, type IsoTimeline, type Series } from "@/lib/api";
 import { dateTime, num, sig, titleCase, zoneLevel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "ISO 10816-3 check" };
@@ -48,10 +49,11 @@ function Verdict({ zone, rating, running, remedy }: { zone: string; rating: stri
 }
 
 export default async function IsoPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const me = await requirePermission("iso:use");
   const sp = await searchParams;
   const demo = await demoRequested();
   const p: Params = {
-    bearing: pickBearing(sp.bearing),
+    bearing: pickBearing(sp.bearing, bearingsFor(me)),
     group: one(sp.group) === "1" ? "1" : "2",
     basis: one(sp.basis) === "shaft" ? "shaft" : "bpfo",
     mode: one(sp.mode) === "measured" ? "measured" : "estimate",
@@ -60,7 +62,7 @@ export default async function IsoPage({ searchParams }: { searchParams: Promise<
   };
 
   const header = (
-    <PageHeader title="ISO 10816-3 check" actions={<Segmented label="Bearing" options={DEFAULT_BEARINGS} value={p.bearing} href={(b) => href(p, { bearing: b, ts: undefined })} />}>
+    <PageHeader title="ISO 10816-3 check" actions={<Segmented label="Bearing" options={bearingsFor(me)} value={p.bearing} href={(b) => href(p, { bearing: b, ts: undefined })} />}>
       Rates vibration against the ISO 10816-3 zones A to D. The rig had no velocity sensor, so the zone here is estimated from acceleration.
     </PageHeader>
   );

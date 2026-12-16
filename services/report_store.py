@@ -68,7 +68,8 @@ def get_report(report_id: str) -> Optional[Dict[str, Any]]:
         return None if r is None else {**_summary(r), "report": r.report}
 
 
-def list_reports(component_id: Optional[str] = None, limit: int = 50) -> List[Dict[str, Any]]:
+def list_reports(component_id: Optional[str] = None, limit: int = 50, component_ids: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    """component_ids (optional) limits the list to those bearings: a technician's assigned assets."""
     from sqlalchemy import select
 
     from database.connection import get_session
@@ -77,5 +78,7 @@ def list_reports(component_id: Optional[str] = None, limit: int = 50) -> List[Di
     q = select(IncidentReport).order_by(IncidentReport.created_at.desc()).limit(limit)
     if component_id:
         q = q.where(IncidentReport.component_id == component_id)
+    if component_ids is not None:
+        q = q.where(IncidentReport.component_id.in_(component_ids))
     with get_session() as s:
         return [_summary(r) for r in s.execute(q).scalars().all()]

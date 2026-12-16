@@ -1,5 +1,6 @@
 "use client";
 
+import { CSRF_HEADERS } from "@/lib/csrf";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { IngestResult } from "@/lib/api";
@@ -42,7 +43,7 @@ export function UploadForm() {
     if (kind === "raw" && ts) body.set("timestamp", ts);
     setState({ kind: "sending" });
     try {
-      const res = await fetch(`/api/ingest/${kind}`, { method: "POST", body });
+      const res = await fetch(`/api/ingest/${kind}`, { method: "POST", body, headers: CSRF_HEADERS });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const detail = typeof data.detail === "string" ? data.detail

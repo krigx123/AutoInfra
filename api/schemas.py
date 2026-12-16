@@ -222,7 +222,7 @@ class AnomalyRecord(_Base):
 class SignoffRequest(_Base):
     machine_id: str = "IMS-RIG-01"
     component_id: str = Field(..., examples=["BRG-01"])
-    technician_id: str = Field(..., min_length=1)
+    technician_id: Optional[str] = Field(None, max_length=60, description="Optional badge number; the signer is the signed-in user.")
     action_taken: str = Field(..., min_length=3)
     confirmed_fault: bool = False
     event_timestamp: Optional[str] = None

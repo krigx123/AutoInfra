@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { bearingsFor, requirePermission } from "@/lib/auth";
 import type { Metadata } from "next";
 import { HBars } from "@/components/charts/HBars";
 import { Callout, Facts, PageHeader, Section, Segmented, Stats } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { api, DEFAULT_BEARINGS, demoRequested, one, pickBearing, type Series, type Snapshot } from "@/lib/api";
+import { api, demoRequested, one, pickBearing, type Series, type Snapshot } from "@/lib/api";
 import { dateTime, int, num, sig } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Anomaly inspector" };
@@ -14,13 +15,14 @@ const SHOW = { above: "Above threshold", all: "All", normal: "Below threshold" }
 type Show = keyof typeof SHOW;
 
 export default async function InspectorPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const me = await requirePermission("telemetry:read");
   const sp = await searchParams;
-  const bearing = pickBearing(sp.bearing);
+  const bearing = pickBearing(sp.bearing, bearingsFor(me));
   const show: Show = (one(sp.show) as Show) in SHOW ? (one(sp.show) as Show) : "above";
   const demo = await demoRequested();
   const href = (q: Record<string, string>) => `/app/inspector?${new URLSearchParams({ bearing, show, ...q }).toString()}`;
   const header = (
-    <PageHeader title="Anomaly inspector" actions={<Segmented label="Bearing" options={DEFAULT_BEARINGS} value={bearing} href={(b) => `/app/inspector?bearing=${b}&show=${show}`} />}>
+    <PageHeader title="Anomaly inspector" actions={<Segmented label="Bearing" options={bearingsFor(me)} value={bearing} href={(b) => `/app/inspector?bearing=${b}&show=${show}`} />}>
       Open one snapshot to see what drove the alarm and whether the reading can be trusted.
     </PageHeader>
   );

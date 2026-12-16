@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requirePermission } from "@/lib/auth";
 import Link from "next/link";
 import { PageHeader } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
@@ -21,6 +22,7 @@ function clamp(v: string | undefined, lo: number, hi: number, dflt: number) {
 }
 
 export default async function Manuals({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requirePermission("rag:search");
   const sp = await searchParams;
   const q = (one(sp.q) ?? "").trim();
   const topK = Math.round(clamp(one(sp.top_k), 1, 8, 4));

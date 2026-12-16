@@ -3,6 +3,9 @@ import { cookies } from "next/headers";
 
 export const API_BASE = process.env.AUTOINFRA_API_URL ?? "http://127.0.0.1:8000";
 export const DEMO_COOKIE = "autoinfra_demo";
+/** httpOnly session cookie set by FastAPI's /auth/login (through the /api rewrite). */
+export const SESSION_COOKIE = "autoinfra_session";
+
 
 export type Source = "postgresql" | "demo_csv";
 
@@ -73,7 +76,7 @@ export type Report = {
   };
 };
 
-export type ApiError = { kind: "api_down" | "db_down" | "schema_old" | "not_found" | "error"; message: string };
+export type ApiError = { kind: "api_down" | "db_down" | "schema_old" | "not_found" | "unauthorized" | "forbidden" | "error"; message: string };
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 export type QAAnswer = {
@@ -95,10 +98,15 @@ export async function demoRequested(): Promise<boolean> {
 export async function api<T>(path: string, init?: { method?: "GET" | "POST"; body?: unknown; revalidate?: number; demo?: boolean }): Promise<Result<T>> {
   const url = new URL(path, API_BASE);
   if (init?.demo) url.searchParams.set("demo", "1");
+  // Server components call FastAPI directly, so the browser's session cookie is passed on as a bearer token.
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const headers: Record<string, string> = {};
+  if (init?.body) headers["content-type"] = "application/json";
+  if (token) headers.authorization = `Bearer ${token}`;
   try {
     const res = await fetch(url, {
       method: init?.method ?? "GET",
-      headers: init?.body ? { "content-type": "application/json" } : undefined,
+      headers,
       body: init?.body ? JSON.stringify(init.body) : undefined,
       // Live data is never cached, so a database outage shows at once; slow, static results opt in to revalidate.
       ...(init?.revalidate ? { next: { revalidate: init.revalidate } } : { cache: "no-store" as const }),
@@ -108,6 +116,8 @@ export async function api<T>(path: string, init?: { method?: "GET" | "POST"; bod
     if (res.status === 503 && body.code === "schema_out_of_date") return { ok: false, error: { kind: "schema_old", message: body.detail } };
     if (res.status === 503) return { ok: false, error: { kind: "db_down", message: body.detail ?? "PostgreSQL is unreachable." } };
     if (res.status === 404) return { ok: false, error: { kind: "not_found", message: body.detail ?? "Not found." } };
+    if (res.status === 401) return { ok: false, error: { kind: "unauthorized", message: body.detail ?? "Sign in to see this." } };
+    if (res.status === 403) return { ok: false, error: { kind: "forbidden", message: body.detail ?? "Your role does not allow this." } };
     return { ok: false, error: { kind: "error", message: body.detail ?? `API answered ${res.status}.` } };
   } catch {
     return { ok: false, error: { kind: "api_down", message: `No answer from the API at ${API_BASE}.` } };

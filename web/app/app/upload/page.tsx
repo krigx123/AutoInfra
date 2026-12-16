@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requirePermission } from "@/lib/auth";
 import { PageHeader, Section } from "@/components/app/Page";
 import { UploadForm } from "@/components/app/UploadForm";
 import { api, type IngestBatch } from "@/lib/api";
@@ -10,6 +11,7 @@ export const dynamic = "force-dynamic";
 const SOURCE: Record<string, string> = { raw_snapshot: "Raw snapshot", feature_csv: "Feature CSV", replay: "Replay" };
 
 export default async function UploadPage() {
+  await requirePermission("ingest:write");
   const batches = await api<{ items: IngestBatch[] }>("/ingest/batches");
   return (
     <>
