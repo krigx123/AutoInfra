@@ -91,21 +91,44 @@ def _require_db():
 
 @app.get("/health", response_model=schemas.Health)
 def health():
+    """Cheap by design: every web page calls it, so it never loads the embedding model or the agents."""
     from services.db_service import check_database_health
     from services.rag_service import get_rag_engine
 
     db = check_database_health()
-    eng = get_rag_engine()
-    emb = eng.embedding_engine
-    wf = orchestrator().workflow
+    rag = get_rag_engine().index_status()
+    import importlib.util
+
+    if _orchestrator is not None:
+        wf_engine = _orchestrator.workflow.engine
+    else:  # what the workflow will use, without building it
+        wf_engine = "langgraph" if importlib.util.find_spec("langgraph") else "sequential-fallback"
+    provider = getattr(_orchestrator.provider, "name", "deterministic") if _orchestrator is not None else "not loaded yet"
     return schemas.Health(
-        status="ok" if db["ok"] and emb else "degraded",
+        status="ok" if db["ok"] and rag["index_present"] else "degraded",
         database={"ok": db["ok"], "version": (db["version"] or "").split(",")[0] or None, "error": db["error"]},
-        rag={"index_loaded": emb is not None, "embedding_engine": emb,
-             "index_embedding_engine": getattr(eng, "index_embedding_engine", None)},
-        workflow_engine=wf.engine,
-        agent_provider=getattr(orchestrator().provider, "name", "deterministic"),
+        rag={"index_loaded": rag["index_present"], "model_loaded": rag["model_loaded"],
+             "embedding_engine": rag["embedding_engine"] or rag["index_embedding_engine"],
+             "index_embedding_engine": rag["index_embedding_engine"]},
+        workflow_engine=wf_engine,
+        agent_provider=provider,
     )
+
+
+@app.on_event("startup")
+def _warm_up() -> None:
+    """Load the embedding model and FAISS index once, in the background, so the first search is fast."""
+    import threading
+
+    def run():
+        try:
+            from services.rag_service import get_rag_engine
+
+            get_rag_engine()._ensure_initialized()
+        except Exception as exc:  # warm-up is best effort
+            print(f"[api] RAG warm-up skipped: {exc}")
+
+    threading.Thread(target=run, name="rag-warmup", daemon=True).start()
 
 
 @app.get("/assets", response_model=List[schemas.Asset])

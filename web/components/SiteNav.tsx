@@ -10,7 +10,7 @@ export function SiteNav() {
           <label htmlFor="nav-search" className="sr-only">Search the maintenance manuals</label>
           <input id="nav-search" name="q" type="search" placeholder="Search the manuals, e.g. outer race spalling" className="input w-full" />
         </form>
-        <Link href="/app/fleet" className="btn btn-primary btn-lg ml-auto md:ml-0">Open dashboard</Link>
+        <a href="/app/fleet" className="btn btn-primary btn-lg ml-auto md:ml-0">Open dashboard</a>
       </div>
     </header>
   );

@@ -162,7 +162,8 @@ export default async function Landing() {
           </h1>
           <p className="mt-6 max-w-[46ch] text-lg text-ink-2">Condition monitoring for maintenance teams, from raw vibration to signed-off repair.</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/app/fleet" className="btn btn-primary btn-lg">Open dashboard</Link>
+            {/* A full page load, not a client-side transition: the browser shows its own progress and always gets an HTML document. */}
+            <a href="/app/fleet" className="btn btn-primary btn-lg">Open dashboard</a>
             <a href="#how" className="btn btn-lg">See how it works</a>
           </div>
         </section>
@@ -304,7 +305,8 @@ export default async function Landing() {
                 <h2 id="close-title" className="text-[length:var(--text-section)]">See every bearing</h2>
                 <p className="mt-3 max-w-[52ch] text-muted">Trends, risk, manual search and the incident report are one click away.</p>
               </div>
-              <Link href="/app/fleet" className="btn btn-primary btn-lg">Open dashboard</Link>
+            {/* A full page load, not a client-side transition: the browser shows its own progress and always gets an HTML document. */}
+            <a href="/app/fleet" className="btn btn-primary btn-lg">Open dashboard</a>
             </div>
             <ul className="panels mt-10 sm:grid-cols-2 lg:grid-cols-4">
               {fleet.ok && fleet.data.bearings.map((b, i) => {

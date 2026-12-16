@@ -6,6 +6,8 @@ deterministic semantic projection engine for zero-dependency environments.
 """
 
 import hashlib
+import threading
+
 import numpy as np
 from typing import List, Dict, Any, Union
 
@@ -27,13 +29,25 @@ class DenseEmbedder:
         self._tfidf = None
         self._proj_matrix = None
 
+    _lock = threading.Lock()
+
     def _init_model(self):
         if self._initialized:
             return
+        with DenseEmbedder._lock:  # concurrent requests must not each load the model
+            if self._initialized:
+                return
+            self._load()
+            self._initialized = True
 
+    def _load(self):
         try:
             from sentence_transformers import SentenceTransformer
-            self._st_model = SentenceTransformer(self.model_name)
+            try:
+                # Use the cached copy without asking the Hugging Face Hub for updates (slow, and offline-safe).
+                self._st_model = SentenceTransformer(self.model_name, local_files_only=True)
+            except Exception:
+                self._st_model = SentenceTransformer(self.model_name)  # first run: download it
             self._use_fallback = False
         except Exception:
             # Fallback to local semantic projection
@@ -45,8 +59,6 @@ class DenseEmbedder:
             # Orthogonalize projection matrix
             q, _ = np.linalg.qr(self._proj_matrix)
             self._proj_matrix = q.astype(np.float32)
-
-        self._initialized = True
 
     @property
     def engine_name(self) -> str:
