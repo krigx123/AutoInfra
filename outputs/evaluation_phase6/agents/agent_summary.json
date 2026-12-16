@@ -9,23 +9,23 @@
     "unit_numbers_checked": 72,
     "ungrounded_unit_numbers_total": 0,
     "reports_with_ungrounded": 0,
-    "latency_ms_cold_first_report": 3877.0,
-    "latency_ms_median": 79.2,
-    "latency_ms_median_warm": 79.2,
-    "latency_ms_max": 3877.0,
+    "latency_ms_cold_first_report": 5747.0,
+    "latency_ms_median": 123.9,
+    "latency_ms_median_warm": 117.8,
+    "latency_ms_max": 5747.0,
     "node_latency_ms_median": {
-      "compliance": 1.1,
-      "diagnostic": 32.6,
-      "history": 38.3,
-      "maintenance": 0.4,
-      "report": 3.3,
-      "risk": 1.0
+      "compliance": 15.35,
+      "diagnostic": 45.3,
+      "history": 48.7,
+      "maintenance": 2.7,
+      "report": 5.0,
+      "risk": 1.4
     }
   },
   "run": {
-    "generated_utc": "2026-12-11T20:45:54+00:00",
+    "generated_utc": "2026-12-16T10:25:43+00:00",
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
     "cpu_count": 4,
     "embedding_engine": "hashed-projection-fallback",
     "llm_keys_present": {

@@ -12,7 +12,7 @@ manual pages, scores risk with explainable rules, and produces an incident repor
 analysis. Every claim in the report cites its source, and nothing happens until a technician signs
 off.
 
-![Fleet overview](docs/screenshots/after/01_fleet_overview.png)
+![Fleet overview](docs/screenshots/web/fleet.png)
 
 ---
 
@@ -39,8 +39,8 @@ off.
    in order: diagnosis, history, maintenance (RAG), compliance (RAG and ISO), risk, report. The
    report includes root cause analysis and source citations. An LLM narrative is optional; the
    deterministic narrative is the default.
-7. **FastAPI service** ([`api/`](api/)) and an **8-page Streamlit console**
-   ([`dashboard/`](dashboard/)) in an industrial "annunciator" style.
+7. **FastAPI service** ([`api/`](api/)) and a **Next.js web app** ([`web/`](web/)): a public
+   landing page plus eight app pages, server-rendered from the API.
 
 ## 2. Problem Statement
 
@@ -89,8 +89,7 @@ flowchart TD
     RK["Risk engine (risk/risk_engine.py)"] --> N5
     LLM["Optional LLM narrative (agents/provider.py, number-guarded)"] -.-> N6
     LG --> API["FastAPI (api/main.py)"]
-    LG --> UI["Streamlit console (dashboard/app.py)"]
-    API -. "AUTOINFRA_API_URL" .-> UI
+    API -- "/api/* rewrite" --> UI["Next.js web app (web/)"]
     UI --> SO["Technician sign-off -> maintenance_records"]
 ```
 
@@ -105,8 +104,8 @@ flowchart TD
 | **Database & Migrations** | PostgreSQL `16`, SQLAlchemy `2.1`, Alembic `1.20`, `psycopg2-binary` |
 | **RAG & Embeddings** | PyMuPDF, `sentence-transformers/all-MiniLM-L6-v2` (384-dim; offline hashed-projection fallback), `faiss-cpu` |
 | **Agents & Risk** | LangGraph `StateGraph`, deterministic risk engine, optional OpenAI/Gemini narrative with a number guard |
-| **API & UI** | FastAPI + Uvicorn, Streamlit `1.68` with a custom theme, Plotly |
-| **Testing** | `pytest`, `streamlit.testing.v1.AppTest`, FastAPI `TestClient`, Playwright (screenshots) |
+| **API & UI** | FastAPI + Uvicorn; Next.js 15 (App Router), React 19, TypeScript, Tailwind 4, d3-scale for server-rendered SVG charts |
+| **Testing** | `pytest`, FastAPI `TestClient`, Playwright (`@playwright/test`) for the web app |
 
 ---
 
@@ -227,65 +226,91 @@ mirror the contracts:
 | `POST /diagnose` | An event, or `{component_id, timestamp}`, in; the full incident report out |
 | `GET /risk/{bearing_id}` | Risk assessment, optionally at a given `timestamp` |
 | `POST /signoff` | Technician sign-off, written to `maintenance_records` |
+| `GET /fleet`, `GET /machine` | Fleet status per bearing (risk, estimated ISO zone, episodes, signal loss) and the rig register |
+| `GET /bearings/{id}/series`, `GET /bearings/{id}/snapshots/{ts}` | Telemetry series with threshold and flags; one snapshot in detail |
+| `GET /risk/{id}/trend` | Risk score over the run |
+| `GET /iso/estimate`, `POST /iso/check`, `GET /iso/{id}/timeline` | Indicative ISO zone from acceleration, zone for a measured velocity, velocity estimate over the run |
+| `POST /reports/render` | Markdown for a report payload |
+| `GET /evaluation/lead-time` | Detection lead time from `outputs/evaluation_phase6/ml/ml_summary.json` |
+| `POST /ingest/raw`, `POST /ingest/features`, `GET /ingest/batches` | Upload an IMS snapshot file or a feature CSV; it is scored with the same model and threshold and stored (`dry_run=true` only scores) |
+| `GET /notifications`, `POST /notifications/{id}/action`, `POST /notifications/rebuild` | Priority alerts (P1 to P4), acknowledge / snooze / resolve / reopen, rebuild from history |
+| `GET /forecast/{bearing_id}` | Time until the indicative ISO Zone C level if the trend holds, whether the bearing is following another bearing's fault, and the backtest |
+
+When PostgreSQL is down, data routes answer `503 {"code": "db_unavailable"}` unless `?demo=1` is
+passed; then they read the predictions CSV and every payload says `"source": "demo_csv"`.
 
 ```bash
 .venv/bin/uvicorn api.main:app --reload --port 8000     # docs at http://localhost:8000/docs
 ```
 
-## 15. Dashboard
+## 15. Web app
 
-[`dashboard/app.py`](dashboard/app.py) groups 8 pages under Monitor, Diagnose and Act. The theme
-is set in [`.streamlit/config.toml`](.streamlit/config.toml) and
-[`dashboard/assets/autoinfra.css`](dashboard/assets/autoinfra.css). Shared components are in
-[`dashboard/utils/ui.py`](dashboard/utils/ui.py) and the single Plotly template is in
-[`dashboard/utils/charts.py`](dashboard/utils/charts.py). When `AUTOINFRA_API_URL` is set, the
-pages call the API; otherwise they call the services in-process.
+[`web/`](web/) is a Next.js app. `/` is the public landing page; `/app/*` holds the eight pages,
+grouped under Monitor, Diagnose and Act, plus Notifications and Upload data. Pages are server components that call the API through a
+`/api/*` rewrite, so the browser never talks to FastAPI directly. The design system (tokens, status
+palette, chart rules) is in [`DESIGN.md`](DESIGN.md); the page plan and feature audit of the old
+Streamlit console are in [`docs/FRONTEND_PLAN.md`](docs/FRONTEND_PLAN.md).
 
 | Page | What it shows |
 |---|---|
-| Fleet overview | Bearing annunciator tiles, fleet figures, signal-loss notice, latest alarms |
-| Asset register | Factory → rig → bearing → sensor hierarchy |
-| Telemetry trends | Reconstruction error on a log scale with the threshold, anomalies and clipping; vibration features |
+| Landing (`/`) | What AutoInfra does, BRG-01's error over the run with the cited lead time, live fleet table, how it works |
+| Fleet overview | Fleet figures, signal-loss notice, a tile per bearing with risk, estimated ISO zone and trend, latest alarms |
+| Asset register | Rig, acquisition settings and channel map |
+| Telemetry trends | Reconstruction error on a log scale with the threshold, alarms, clipping and signal loss; RMS, peak to peak, kurtosis |
 | Anomaly inspector | One snapshot: error vs threshold, per-feature error, physical reading |
-| Risk assessment | Score gauge, points by factor, factor table, risk over the run |
-| Manual search | Retrieval over the reference manuals, with citations |
-| ISO 10816-3 check | Indicative zone estimated from acceleration, or from a measured velocity |
-| Incident report | Diagnosis with confidence, risk, RCA, actions, checklist, sources, Markdown/JSON download, sign-off |
+| Notifications | Open alerts by priority with reasons, respond-by time and overdue flag; acknowledge, snooze, resolve; the priority rules. The header shows the open count on every page |
+| Risk assessment | Score at any snapshot, points by factor, a "likely following BRG-01" notice when it applies, time to estimated Zone C with its backtest, factor table, risk over the run |
+| Manual search | Retrieval over the reference manuals, with page numbers and match scores |
+| ISO 10816-3 check | Indicative zone estimated from acceleration (labelled as such), or the zone for a measured velocity |
+| Incident report | Diagnosis with confidence, risk, root cause analysis, actions, checklist, sources, Markdown/JSON download, sign-off |
+| Upload data | Upload a raw snapshot or a feature CSV, see each reading scored, check-only mode, recent uploads, the replay command |
+
+Loading, empty, signal-lost and database-down states are designed. With the database down, an
+error panel gives the start command and offers demo data; while demo data is in use a yellow
+"Demo data" banner stays at the top of every page and sign-off is disabled.
 
 | | |
 |---|---|
-| ![Risk assessment](docs/screenshots/after/05_risk_assessment.png) | ![ISO check](docs/screenshots/after/07_iso_10816_3_check.png) |
-| ![Telemetry trends](docs/screenshots/after/03_telemetry_trends.png) | ![Incident report](docs/screenshots/after/08_incident_report_generated.png) |
+| ![Landing page](docs/screenshots/web/landing.png) | ![Risk assessment](docs/screenshots/web/risk.png) |
+| ![Telemetry trends](docs/screenshots/web/trends.png) | ![ISO check](docs/screenshots/web/iso.png) |
+| ![Incident report](docs/screenshots/web/report.png) | ![Fleet on a tablet](docs/screenshots/web/fleet-tablet.png) |
+| ![Notifications](docs/screenshots/web/notifications.png) | ![Upload data](docs/screenshots/web/upload.png) |
+| ![Risk with follower notice and forecast](docs/screenshots/web/risk-follower-forecast.png) | |
 
-The screenshots from before the redesign are in [`docs/screenshots/before/`](docs/screenshots/before/).
-To regenerate the new ones, start the dashboard and run
-`NODE_PATH=$(npm root -g) node scripts/capture_screenshots.js http://localhost:8501 docs/screenshots/after`.
+To regenerate the screenshots, start the app and run `npm run screenshots` in `web/`. Screenshots
+of the retired Streamlit console are kept in [`docs/screenshots/after/`](docs/screenshots/after/)
+and [`docs/screenshots/before/`](docs/screenshots/before/).
 
 ---
 
 ## 16. Testing Results
 
-Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **92 passed, 0
+Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **133 passed, 0
 failed**.
 
 | Test suite | Scope | Tests |
 | :--- | :--- | ---: |
 | [`test_agent_service.py`](tests/test_agent_service.py) | ISO zone classification, report generation, clipping alert | 3 |
-| [`test_api.py`](tests/test_api.py) | All FastAPI routes via `TestClient` | 7 |
+| [`test_api.py`](tests/test_api.py) | Core FastAPI routes via `TestClient` | 7 |
+| [`test_api_web.py`](tests/test_api_web.py) | Web-app read routes, ISO routes, lead time, database-down 503 and demo fallback | 13 |
 | [`test_chunker.py`](tests/test_chunker.py) | Chunking, PDF metadata, deterministic chunk ids | 3 |
 | [`test_database_integration.py`](tests/test_database_integration.py) | PostgreSQL health, assets, idempotent ingestion, filters, sign-off round trip | 4 |
-| [`test_e2e_and_failures.py`](tests/test_e2e_and_failures.py) | End to end, all 8 Streamlit `AppTest` pages, report generation click, failure modes | 16 |
+| [`test_e2e_and_failures.py`](tests/test_e2e_and_failures.py) | End to end PostgreSQL to RAG to report, failure modes | 7 |
 | [`test_embedder.py`](tests/test_embedder.py) | Normalised embeddings and index search | 3 |
 | [`test_evaluation_grounding.py`](tests/test_evaluation_grounding.py) | Grounding checker passes real reports and catches forged ones | 3 |
 | [`test_evaluation_ml.py`](tests/test_evaluation_ml.py) | Proxy-label protocol, persistent-alarm rule | 3 |
 | [`test_graph_workflow.py`](tests/test_graph_workflow.py) | LangGraph workflow end to end on BRG-01 with no LLM key, citations, RCA, LLM guard | 11 |
+| [`test_fleet_context_and_forecast.py`](tests/test_fleet_context_and_forecast.py) | Alarm onsets, follower detection on the recorded run, P2 cap, confidence factor, forecast maths, no-forecast cases, `/forecast` | 14 |
 | [`test_history_service.py`](tests/test_history_service.py) | Fault episode derivation and asset history | 4 |
+| [`test_ingest_service.py`](tests/test_ingest_service.py) | Feature formulas, raw and CSV parsing, scoring reproduces stored errors, dry run, idempotent store with notifications | 13 |
 | [`test_iso_estimator.py`](tests/test_iso_estimator.py) | `v = a / 2πf`, zone boundaries, signal loss, clipping | 8 |
 | [`test_mock_db_service.py`](tests/test_mock_db_service.py) | Opt-in CSV demo service | 4 |
+| [`test_notification_service.py`](tests/test_notification_service.py) | Open, update, escalate and resolve; rules on the recorded run; idempotent rebuild; actions via the API | 9 |
 | [`test_rag_db_sync.py`](tests/test_rag_db_sync.py) | Writing chunks to PostgreSQL without duplicates | 3 |
 | [`test_rag_service.py`](tests/test_rag_service.py) | Index loading, retrieval, empty query | 2 |
 | [`test_risk_engine.py`](tests/test_risk_engine.py) | Each risk factor, monotonic behaviour, levels, floors | 17 |
 | [`test_run_demo.py`](tests/test_run_demo.py) | Demo script writes a cited Markdown and JSON report | 1 |
+| [`test_web_e2e.py`](tests/test_web_e2e.py) | Runs the Playwright suite in `web/tests/`: all 11 routes render live data, report with citations, sign-off, keyboard tabs, alert badge, upload check (skipped only if Node.js is missing) | 1 |
 
 ## 17. Evaluation (Phase 6)
 
@@ -314,6 +339,18 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+The web app also needs **Node.js 20 or newer** (`node --version`). `scripts/run_app.py` runs
+`npm ci` in `web/` the first time. For the browser tests, install Playwright's Chromium once with
+`cd web && npx playwright install chromium`.
+
+**Run it.** After setup, one command starts the API and the web app:
+
+```bash
+.venv/bin/python scripts/run_app.py
+```
+
+On Windows: `.venv\Scripts\python.exe scripts\run_app.py`. Open http://localhost:3000.
 
 ### One-command local setup
 
@@ -360,7 +397,7 @@ Required keys are `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and
 `AUTOINFRA_AGENT_PROVIDER=deterministic`. Optional keys:
 
 * `OPENAI_API_KEY` or `GEMINI_API_KEY`, for the LLM narrative.
-* `AUTOINFRA_API_URL`, so the dashboard calls the FastAPI service.
+* `AUTOINFRA_API_URL`, where the web app finds the API (default `http://127.0.0.1:8000`).
 
 ## 20. Commands to Run the Project
 
@@ -376,14 +413,19 @@ sudo service postgresql start
 # 3. Build the RAG index and sync chunks into PostgreSQL
 .venv/bin/python -m rag.ingest_docs
 
+# 3b. Model checkpoint (retrained from seed only if missing, then verified) and alerts from history
+.venv/bin/python -m ml.reproduce_checkpoint
+.venv/bin/python -m services.notification_service
+
 # 4. Run the test suite
 .venv/bin/python -m pytest -q
 
-# 5. Dashboard
-.venv/bin/streamlit run dashboard/app.py
+# 5. API and web app together (one command; installs web/node_modules on first run)
+.venv/bin/python scripts/run_app.py          # web at http://localhost:3000, API docs at http://localhost:8000/docs
+.venv/bin/python scripts/run_app.py --prod   # production build instead of dev servers
 
-# 6. API (optional; point the dashboard at it with AUTOINFRA_API_URL=http://localhost:8000)
-.venv/bin/uvicorn api.main:app --port 8000
+# 6. Browser tests on their own (also run by pytest via tests/test_web_e2e.py)
+cd web && npx playwright test && cd ..
 
 # 7. End-to-end demo: late-stage BRG-01 anomaly -> report in outputs/demo/
 .venv/bin/python scripts/run_demo.py
@@ -394,7 +436,16 @@ sudo service postgresql start
 .venv/bin/python -m evaluation.eval_agents
 .venv/bin/python -m evaluation.eval_comparison
 .venv/bin/python -m evaluation.bench_spark    # synthetic data unless --raw-dir is given
+.venv/bin/python -m evaluation.eval_forecast  # fleet-context before/after and the forecast backtest
+
+# 9. Live data: replay the run into its own database, then point the app at it
+.venv/bin/python scripts/replay_stream.py --create --speed 5
+.venv/bin/python scripts/run_app.py --db-name autoinfra_replay
 ```
+
+New readings can also be uploaded on the *Upload data* page or with
+`curl -F file=@2004.02.19.06.32.39 http://localhost:8000/ingest/raw`. Set
+`AUTOINFRA_NOTIFY_WEBHOOK` to a Slack or Teams incoming-webhook URL to receive new P1/P2 alerts.
 
 To reproduce the ML results offline, run
 `PYTHONPATH=. .venv/bin/python -m ml.train_autoencoder`, then `ml.anomaly_detector` and
@@ -427,6 +478,9 @@ loss, not vibration; the ISO estimate now reports it as indeterminate.
 
 ## 22. Known Limitations & Future Improvements
 
+Measured limitations, what was fixed and what is left: [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md).
+Progress against the master plan: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+
 - **Known limitations:**
   - `data/manuals/` holds three short project-generated reference PDFs (23 chunks), not vendor
     catalogues.
@@ -434,8 +488,10 @@ loss, not vibration; the ISO estimate now reports it as indeterminate.
     fabricated; asset history uses fault episodes derived from the stored alarms.
   - The ISO zone is estimated from acceleration at a stated frequency, not measured with a
     velocity transducer.
-  - Diagnosis treats each channel on its own. Vibration from BRG-01 that reaches the control
-    bearings late in the run is diagnosed as distributed degradation.
+  - A "likely follower" rule now caps alerts and lowers diagnosis confidence on bearings that rise
+    after BRG-01; its settings were chosen on the only failure in the data.
+  - The time-to-Zone-C forecast was too optimistic in its backtest; the UI leads with the
+    "as soon as" bound and shows the backtest next to it.
   - Live LLM calls were not verified because no API key was available. The fallback and the
     number guard are tested.
   - The Spark job needs HDFS and the raw IMS files. The benchmark in this repo ran on synthetic

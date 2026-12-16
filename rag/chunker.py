@@ -55,33 +55,46 @@ def extract_pages_from_pdf(filepath: str | Path) -> List[Dict[str, Any]]:
     return pages_data
 
 
-def detect_document_metadata(first_page_text: str, filename: str) -> Dict[str, str]:
-    """Infers document title and document code from initial text lines or filename."""
+def detect_document_metadata(first_page_text: str, filename: str) -> Dict[str, Any]:
+    """Document title, code and descriptive metadata, read from the document's own first lines.
+
+    Recognised header lines (any order, case-insensitive): "DOCUMENT CODE:", "REVISION:",
+    "EQUIPMENT:" / "EQUIPMENT TYPE:", "DOCUMENT TYPE:" / "CATEGORY:". A code of the form OEM-... or
+    STD-... anywhere in the first lines also counts. Nothing is keyed on a particular file name: a
+    document without a code gets one derived from its file name, so any new manual can be ingested.
+    """
     lines = [line.strip() for line in first_page_text.split("\n") if line.strip()]
     doc_title = lines[0] if lines else filename.replace("_", " ").title()
+    fields: Dict[str, str] = {}
+    for line in lines[:12]:
+        key, sep, value = line.partition(":")
+        if sep and value.strip():
+            fields[key.strip().upper()] = value.strip()
 
-    doc_code = "DOC-UNKNOWN"
-    for line in lines[:5]:
-        if "DOCUMENT CODE:" in line.upper():
-            doc_code = line.split(":", 1)[1].strip()
-            break
-        elif re.search(r"\b(OEM-[A-Z0-9\-]+|STD-[A-Z0-9\-]+)\b", line):
-            match = re.search(r"\b(OEM-[A-Z0-9\-]+|STD-[A-Z0-9\-]+)\b", line)
-            doc_code = match.group(1)
-            break
+    doc_code = fields.get("DOCUMENT CODE")
+    if not doc_code:
+        for line in lines[:5]:
+            match = re.search(r"\b((?:OEM|STD|SOP)-[A-Z0-9\-]+)\b", line)
+            if match:
+                doc_code = match.group(1)
+                break
+    if not doc_code:
+        doc_code = "DOC-" + re.sub(r"[^A-Z0-9]+", "-", filename.upper()).strip("-")
 
-    if doc_code == "DOC-UNKNOWN":
-        if "rexnord" in filename.lower():
-            doc_code = "OEM-REX-ZA2115-REV2"
-            doc_title = "Rexnord ZA-2115 Bearing Manual"
-        elif "nsk" in filename.lower():
-            doc_code = "OEM-NSK-GUIDE-REV4"
-            doc_title = "NSK Bearing Maintenance Guide"
-        elif "iso" in filename.lower():
-            doc_code = "STD-ISO-10816-3-2009"
-            doc_title = "ISO 10816-3 Vibration Severity Standard"
-
-    return {"document_title": doc_title, "document_code": doc_code}
+    prefix = doc_code.split("-", 1)[0]
+    category = fields.get("DOCUMENT TYPE") or fields.get("CATEGORY") or {
+        "STD": "standard", "OEM": "manufacturer manual", "SOP": "procedure"}.get(prefix, "document")
+    rev = fields.get("REVISION")
+    if not rev:
+        m = re.search(r"REV(\d+)$|-(\d{4})$", doc_code)
+        rev = (m.group(1) or m.group(2)) if m else None
+    return {
+        "document_title": doc_title,
+        "document_code": doc_code,
+        "document_category": category,
+        "equipment_type": fields.get("EQUIPMENT TYPE") or fields.get("EQUIPMENT"),
+        "revision": rev,
+    }
 
 
 CHUNK_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "autoinfra:rag:document_chunks")
@@ -201,6 +214,9 @@ def chunk_pdf_document(
                 "content": text_chunk,
                 "token_count": token_count,
                 "source_file": filepath.name,
+                "document_category": meta["document_category"],
+                "equipment_type": meta["equipment_type"],
+                "revision": meta["revision"],
             }
             all_chunks.append(chunk_dict)
             chunk_idx += 1

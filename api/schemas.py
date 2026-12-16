@@ -30,6 +30,13 @@ class AnomalyEventIn(_Base):
     telemetry: Dict[str, float] = Field(default_factory=dict)
 
 
+class IsoCheckRequest(_Base):
+    """A measured RMS velocity (mm/s, 10-1000 Hz) to classify against ISO 10816-3."""
+    bearing_id: str = "BRG-01"
+    velocity_mms: float = Field(..., gt=0, le=100)
+    machine_group: int = Field(2, ge=1, le=2)
+
+
 class DiagnoseRequest(_Base):
     """Either a full `event`, or `component_id` + `timestamp` of an event stored in PostgreSQL."""
     event: Optional[AnomalyEventIn] = None

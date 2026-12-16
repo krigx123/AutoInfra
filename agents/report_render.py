@@ -1,6 +1,6 @@
 """
 AutoInfra: Incident report serialisation (Markdown + JSON-safe dict).
-Used by the dashboard (Page 7), the FastAPI service and scripts/run_demo.py.
+Used by the FastAPI service (POST /diagnose, /reports/render), the web app and scripts/run_demo.py.
 """
 
 from __future__ import annotations

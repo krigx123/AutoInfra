@@ -28,7 +28,7 @@ from pyspark.sql import SparkSession
 
 # Paths
 HDFS_PATH = "hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2"
-OUTPUT_DIR = Path("/home/ashis/AutoInfra/outputs/eda")
+OUTPUT_DIR = Path(__file__).resolve().parent.parent / "outputs" / "eda"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 NUMERIC_FEATURES = [

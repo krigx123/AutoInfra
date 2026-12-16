@@ -63,6 +63,71 @@ def _compute_clipping_flag(row: Dict[str, Any]) -> bool:
     return bool(has_max or has_min)
 
 
+def upsert_hierarchy(session) -> None:
+    """Factory, machine, bearings, sensors and channel mappings (idempotent)."""
+    # 1. Factory
+    session.execute(
+        insert(Factory)
+        .values(
+            factory_id=FACTORY_ID,
+            factory_name="NASA Ames Prognostics Center (IMS)",
+            location="Moffett Field, CA (IMS Dataset 2)",
+        )
+        .on_conflict_do_nothing(index_elements=["factory_id"])
+    )
+
+    # 2. Machine
+    session.execute(
+        insert(Machine)
+        .values(
+            machine_id=MACHINE_ID,
+            factory_id=FACTORY_ID,
+            machine_name="IMS Test Rig 01",
+            machine_type="Bearing Test Rig",
+        )
+        .on_conflict_do_nothing(index_elements=["machine_id"])
+    )
+
+    # 3. Components, Sensors, and Mappings
+    for sensor_id, bearing_id in EXPECTED_MAPPING.items():
+        session.execute(
+            insert(Component)
+            .values(
+                component_id=bearing_id,
+                machine_id=MACHINE_ID,
+                component_name=f"Bearing {bearing_id}",
+                component_type="Rexnord ZA-2115 Double Row Spherical Roller Bearing",
+            )
+            .on_conflict_do_nothing(index_elements=["component_id"])
+        )
+
+        session.execute(
+            insert(Sensor)
+            .values(
+                sensor_id=sensor_id,
+                sensor_name=f"Accelerometer {sensor_id}",
+                sensor_type="Vibration (PCB Piezoelectric)",
+                unit="g",
+            )
+            .on_conflict_do_nothing(index_elements=["sensor_id"])
+        )
+
+        mapping_id = uuid.uuid5(
+            uuid.NAMESPACE_DNS,
+            f"autoinfra.mapping.{sensor_id}.{bearing_id}",
+        )
+        session.execute(
+            insert(SensorMapping)
+            .values(
+                mapping_id=mapping_id,
+                sensor_id=sensor_id,
+                component_id=bearing_id,
+            )
+            .on_conflict_do_nothing(index_elements=["sensor_id", "component_id"])
+        )
+
+
+
 def ingest_data(csv_path: Optional[Path] = None, skip_invalid_rows: bool = False) -> Dict[str, Any]:
     """
     Validate and idempotently ingest autoencoder anomaly predictions into PostgreSQL.
@@ -119,66 +184,7 @@ def ingest_data(csv_path: Optional[Path] = None, skip_invalid_rows: bool = False
     df["timestamp"] = pd.to_datetime(df["timestamp"], utc=True, errors="raise")
 
     with get_session() as session:
-        # 1. Factory
-        session.execute(
-            insert(Factory)
-            .values(
-                factory_id=FACTORY_ID,
-                factory_name="NASA Ames Prognostics Center (IMS)",
-                location="Moffett Field, CA (IMS Dataset 2)",
-            )
-            .on_conflict_do_nothing(index_elements=["factory_id"])
-        )
-
-        # 2. Machine
-        session.execute(
-            insert(Machine)
-            .values(
-                machine_id=MACHINE_ID,
-                factory_id=FACTORY_ID,
-                machine_name="IMS Test Rig 01",
-                machine_type="Bearing Test Rig",
-            )
-            .on_conflict_do_nothing(index_elements=["machine_id"])
-        )
-
-        # 3. Components, Sensors, and Mappings
-        for sensor_id, bearing_id in EXPECTED_MAPPING.items():
-            session.execute(
-                insert(Component)
-                .values(
-                    component_id=bearing_id,
-                    machine_id=MACHINE_ID,
-                    component_name=f"Bearing {bearing_id}",
-                    component_type="Rexnord ZA-2115 Double Row Spherical Roller Bearing",
-                )
-                .on_conflict_do_nothing(index_elements=["component_id"])
-            )
-
-            session.execute(
-                insert(Sensor)
-                .values(
-                    sensor_id=sensor_id,
-                    sensor_name=f"Accelerometer {sensor_id}",
-                    sensor_type="Vibration (PCB Piezoelectric)",
-                    unit="g",
-                )
-                .on_conflict_do_nothing(index_elements=["sensor_id"])
-            )
-
-            mapping_id = uuid.uuid5(
-                uuid.NAMESPACE_DNS,
-                f"autoinfra.mapping.{sensor_id}.{bearing_id}",
-            )
-            session.execute(
-                insert(SensorMapping)
-                .values(
-                    mapping_id=mapping_id,
-                    sensor_id=sensor_id,
-                    component_id=bearing_id,
-                )
-                .on_conflict_do_nothing(index_elements=["sensor_id", "component_id"])
-            )
+        upsert_hierarchy(session)
 
         # 4. Prediction Anomaly Events
         records = []

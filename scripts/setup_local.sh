@@ -84,7 +84,11 @@ log "Applying Alembic migrations"
 "$VENV/bin/alembic" upgrade head
 log "Ingesting anomaly predictions (idempotent)"
 "$VENV/bin/python" -m services.db_ingest
+log "Model checkpoint (retrained from seed only if missing, then verified)"
+"$VENV/bin/python" -m ml.reproduce_checkpoint
+log "Rebuilding priority notifications from the recorded run (idempotent)"
+"$VENV/bin/python" -m services.notification_service
 log "Rebuilding FAISS index and PostgreSQL document tables"
 "$VENV/bin/python" -m rag.ingest_docs
 
-log "Done. Next: '.venv/bin/python -m pytest -q'  |  '.venv/bin/streamlit run dashboard/app.py'"
+log "Done. Next: '.venv/bin/python -m pytest -q'  |  '.venv/bin/python scripts/run_app.py'"

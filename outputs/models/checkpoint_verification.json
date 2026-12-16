@@ -1,0 +1,17 @@
+{
+  "checkpoint": "outputs/models/autoencoder_SHARED.pt",
+  "rows_compared": 3936,
+  "threshold_q99_rescored": 0.5896565604495444,
+  "threshold_q99_stored": 0.5896557643391341,
+  "flag_agreement": 1.0,
+  "flags_rescored": 538,
+  "flags_stored": 538,
+  "max_relative_error_difference": 0.00034982606274885583,
+  "median_relative_error_difference": 5.996666792739562e-07,
+  "sha256": {
+    "outputs/models/autoencoder_SHARED.pt": "503a1bc295a205971e60f5fc40c2185cc830835d20cf30d7f5558767fb329285",
+    "data/processed/bearing_scalers.joblib": "7519c02472f033bf9221755f35775205b9c2cbeb178297f26d7886028e723648",
+    "outputs/predictions/anomaly_predictions_shared.csv": "9dd5049c89d4e205c8bf517161407f37238d0b3d64706c0e4c0053713e65b3de",
+    "outputs/predictions/threshold_definitions.json": "3b7070057700227c5b74a2393d2fc90b0da6a5b451eb976299a735d7dc5dc229"
+  }
+}

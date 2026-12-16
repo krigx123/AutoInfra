@@ -98,12 +98,44 @@ def get_feature_row(bearing_id: str, timestamp) -> Optional[Dict[str, float]]:
     return db_row
 
 
-def get_bearing_features(bearing_id: str) -> pd.DataFrame:
-    """Chronological physical feature series for one bearing (timestamp column, UTC)."""
-    table = load_feature_table()
-    if bearing_id not in table.index.get_level_values(0):
+def live_features(bearing_id: str) -> pd.DataFrame:
+    """Snapshots added after the recorded run (uploads, replay), read from PostgreSQL."""
+    try:
+        from sqlalchemy import select
+
+        from database.connection import get_session
+        from database.models.models import AnomalyEvent
+
+        with get_session() as session:
+            rows = session.execute(
+                select(AnomalyEvent.event_timestamp, AnomalyEvent.feature_errors)
+                .where(AnomalyEvent.component_id == bearing_id,
+                       AnomalyEvent.feature_errors["telemetry"]["split"].astext == "live")
+                .order_by(AnomalyEvent.event_timestamp)
+            ).all()
+    except Exception as exc:
+        logger.debug("Live feature lookup unavailable: %s", exc)
         return pd.DataFrame()
-    return table.loc[bearing_id].reset_index().sort_values("timestamp")
+    recs = []
+    for ts, fe in rows:
+        tel = (fe or {}).get("telemetry", {})
+        recs.append({"timestamp": pd.Timestamp(ts).tz_convert("UTC"), "split": "live",
+                     **{c: float(tel[c]) for c in FEATURE_COLUMNS if c in tel}})
+    return pd.DataFrame(recs)
+
+
+def get_bearing_features(bearing_id: str) -> pd.DataFrame:
+    """Chronological physical feature series for one bearing (timestamp column, UTC), recorded plus live."""
+    table = load_feature_table()
+    base = table.loc[bearing_id].reset_index() if bearing_id in table.index.get_level_values(0) else pd.DataFrame()
+    live = live_features(bearing_id)
+    if not live.empty:
+        if not base.empty:
+            live = live[~live["timestamp"].isin(set(base["timestamp"]))]
+        base = pd.concat([base, live], ignore_index=True) if not base.empty else live
+    if base.empty:
+        return base
+    return base.sort_values("timestamp").reset_index(drop=True)
 
 
 @lru_cache(maxsize=8)

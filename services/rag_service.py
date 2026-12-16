@@ -5,6 +5,7 @@ Hydrates dense vectors from FAISS index and returns typed RAGChunkPayload contra
 """
 
 import logging
+import threading
 from pathlib import Path
 from typing import List, Optional
 
@@ -13,6 +14,7 @@ from rag.embedder import DenseEmbedder
 from rag.index_builder import VectorIndexBuilder
 
 logger = logging.getLogger("AutoInfra.RAGService")
+_INIT_LOCK = threading.RLock()
 
 
 class RAGEngine:
@@ -39,7 +41,32 @@ class RAGEngine:
     def _ensure_initialized(self) -> bool:
         if self._initialized:
             return True
+        with _INIT_LOCK:
+            if self._initialized:
+                return True
+            return self._initialize()
 
+    def index_status(self) -> dict:
+        """Cheap status for health checks: never loads the embedding model."""
+        import json
+
+        has_index = self.index_path.exists() or self.index_path.with_name(self.index_path.name + ".npy").exists() \
+            or self.index_path.with_suffix(".npy").exists()
+        manifest = self.metadata_path.with_name("index_manifest.json")
+        engine = None
+        if manifest.exists():
+            try:
+                engine = json.loads(manifest.read_text()).get("embedding_engine")
+            except Exception:
+                engine = None
+        return {
+            "index_present": bool(has_index and self.metadata_path.exists()),
+            "index_embedding_engine": engine,
+            "model_loaded": self._initialized,
+            "embedding_engine": self._embedder.engine_name if self._initialized and self._embedder else None,
+        }
+
+    def _initialize(self) -> bool:
         # Check for index file with or without .npy
         has_index = (
             self.index_path.exists()
@@ -172,10 +199,13 @@ def retrieve_evidence(query: str, top_k: int = 4, min_similarity: Optional[float
 
 # Global singleton instance for easy re-use
 _global_rag_engine: Optional[RAGEngine] = None
+_SINGLETON_LOCK = threading.Lock()
 
 
 def get_rag_engine() -> RAGEngine:
     global _global_rag_engine
     if _global_rag_engine is None:
-        _global_rag_engine = RAGEngine()
+        with _SINGLETON_LOCK:
+            if _global_rag_engine is None:
+                _global_rag_engine = RAGEngine()
     return _global_rag_engine

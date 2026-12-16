@@ -1,8 +1,8 @@
 """
-Tests for Dashboard Mock Database Service.
+Tests for the demo data service (CSV fallback used when PostgreSQL is down).
 """
 
-from dashboard.utils.mock_db_service import (
+from services.demo_data_service import (
     get_fleet_summary,
     get_machine_hierarchy,
     get_bearing_ids,

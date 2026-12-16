@@ -3,6 +3,7 @@ AutoInfra: Model Configuration for PyTorch Autoencoder
 Project: AI-Driven Predictive Maintenance and Compliance Assistant
 """
 
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List
@@ -45,7 +46,8 @@ class AutoencoderConfig:
     iqr_multiplier: float = 1.5
 
     # Directory paths
-    base_dir: Path = Path("/home/ashis/AutoInfra")
+    # Repository root (override with AUTOINFRA_HOME); was a hard-coded /home/ashis path.
+    base_dir: Path = Path(os.environ.get("AUTOINFRA_HOME", Path(__file__).resolve().parent.parent))
     data_dir: Path = base_dir / "data" / "processed"
     models_dir: Path = base_dir / "outputs" / "models"
     predictions_dir: Path = base_dir / "outputs" / "predictions"

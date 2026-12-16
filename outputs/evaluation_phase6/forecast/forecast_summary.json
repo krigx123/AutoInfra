@@ -1,0 +1,61 @@
+{
+  "result": {
+    "truth_zone_c_at": "2004-02-19T04:22:39+00:00",
+    "onset": "2004-02-16T21:42:39+00:00",
+    "target_rms_g": 0.4241,
+    "default_window_h": 24.0,
+    "by_window": [
+      {
+        "window_h": 6.0,
+        "issue_points": 328,
+        "forecasts_made": 173,
+        "coverage_share": 0.527,
+        "median_abs_error_h": 21.7,
+        "optimistic_share": 0.751,
+        "fast_bound_median_abs_error_h": 8.9,
+        "fast_bound_optimistic_share": 0.439,
+        "truth_inside_range_share": 0.491,
+        "control_hourly_forecasts": 17,
+        "control_zone_c_within_72h": 15
+      },
+      {
+        "window_h": 12.0,
+        "issue_points": 328,
+        "forecasts_made": 199,
+        "coverage_share": 0.607,
+        "median_abs_error_h": 31.5,
+        "optimistic_share": 0.794,
+        "fast_bound_median_abs_error_h": 16.2,
+        "fast_bound_optimistic_share": 0.553,
+        "truth_inside_range_share": 0.447,
+        "control_hourly_forecasts": 11,
+        "control_zone_c_within_72h": 11
+      },
+      {
+        "window_h": 24.0,
+        "issue_points": 328,
+        "forecasts_made": 188,
+        "coverage_share": 0.573,
+        "median_abs_error_h": 46.8,
+        "optimistic_share": 1.0,
+        "fast_bound_median_abs_error_h": 11.9,
+        "fast_bound_optimistic_share": 0.739,
+        "truth_inside_range_share": 0.261,
+        "control_hourly_forecasts": 0,
+        "control_zone_c_within_72h": 0
+      }
+    ]
+  },
+  "run": {
+    "generated_utc": "2026-12-16T10:27:08+00:00",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "embedding_engine": "hashed-projection-fallback",
+    "llm_keys_present": {
+      "OPENAI_API_KEY": false,
+      "GEMINI_API_KEY": false,
+      "GOOGLE_API_KEY": false
+    }
+  }
+}

@@ -13,9 +13,24 @@ Routes
   POST /diagnose                   full incident report (LangGraph workflow)
   GET  /risk/{bearing_id}          deterministic risk assessment (optional ?timestamp=)
   POST /signoff                    technician sign-off -> maintenance_records
+
+Read models for the web frontend (add ?demo=1 to serve the predictions CSV when PostgreSQL is down;
+every payload carries `source` so demo data is always labelled):
+  GET  /fleet                      per-bearing status, KPIs, latest alarms
+  GET  /machine                    facility, rig, bearings, acquisition spec
+  GET  /bearings/{id}/series       error, threshold, anomaly/clipping/signal-lost flags, RMS, p2p, kurtosis
+  GET  /bearings/{id}/snapshots/{ts}  per-feature error and physical reading for one snapshot
+  GET  /risk/{id}/trend            risk score per snapshot (every `step`-th) with factor points
+  GET  /iso/estimate               indicative ISO zone estimated from acceleration for one snapshot
+  POST /iso/check                  ISO zone for a measured velocity
+  GET  /iso/{id}/timeline          estimated velocity per snapshot
+  POST /reports/render             Markdown for an incident report JSON
+  GET  /evaluation/lead-time       detection lead time from the Phase 6 evaluation output
 """
 
 from __future__ import annotations
+
+import json
 
 import os
 import sys
@@ -29,7 +44,9 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 os.chdir(REPO_ROOT)  # RAG index paths are repo-relative
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from agents.report_render import render_report_markdown, to_jsonable
 from api import schemas
@@ -40,6 +57,13 @@ app = FastAPI(
     version="1.0.0",
     description="Predictive maintenance & compliance assistant for the NASA IMS bearing rig. "
                 "Diagnosis and risk are deterministic; every report claim is cited.",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
 )
 
 _orchestrator = None
@@ -67,21 +91,44 @@ def _require_db():
 
 @app.get("/health", response_model=schemas.Health)
 def health():
+    """Cheap by design: every web page calls it, so it never loads the embedding model or the agents."""
     from services.db_service import check_database_health
     from services.rag_service import get_rag_engine
 
     db = check_database_health()
-    eng = get_rag_engine()
-    emb = eng.embedding_engine
-    wf = orchestrator().workflow
+    rag = get_rag_engine().index_status()
+    import importlib.util
+
+    if _orchestrator is not None:
+        wf_engine = _orchestrator.workflow.engine
+    else:  # what the workflow will use, without building it
+        wf_engine = "langgraph" if importlib.util.find_spec("langgraph") else "sequential-fallback"
+    provider = getattr(_orchestrator.provider, "name", "deterministic") if _orchestrator is not None else "not loaded yet"
     return schemas.Health(
-        status="ok" if db["ok"] and emb else "degraded",
+        status="ok" if db["ok"] and rag["index_present"] else "degraded",
         database={"ok": db["ok"], "version": (db["version"] or "").split(",")[0] or None, "error": db["error"]},
-        rag={"index_loaded": emb is not None, "embedding_engine": emb,
-             "index_embedding_engine": getattr(eng, "index_embedding_engine", None)},
-        workflow_engine=wf.engine,
-        agent_provider=getattr(orchestrator().provider, "name", "deterministic"),
+        rag={"index_loaded": rag["index_present"], "model_loaded": rag["model_loaded"],
+             "embedding_engine": rag["embedding_engine"] or rag["index_embedding_engine"],
+             "index_embedding_engine": rag["index_embedding_engine"]},
+        workflow_engine=wf_engine,
+        agent_provider=provider,
     )
+
+
+@app.on_event("startup")
+def _warm_up() -> None:
+    """Load the embedding model and FAISS index once, in the background, so the first search is fast."""
+    import threading
+
+    def run():
+        try:
+            from services.rag_service import get_rag_engine
+
+            get_rag_engine()._ensure_initialized()
+        except Exception as exc:  # warm-up is best effort
+            print(f"[api] RAG warm-up skipped: {exc}")
+
+    threading.Thread(target=run, name="rag-warmup", daemon=True).start()
 
 
 @app.get("/assets", response_model=List[schemas.Asset])
@@ -184,14 +231,37 @@ def diagnose(req: schemas.DiagnoseRequest):
 
 
 @app.get("/risk/{bearing_id}", response_model=schemas.RiskAssessment)
-def risk(bearing_id: str, timestamp: Optional[str] = None):
+def risk(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
     from risk.risk_engine import assess_bearing_risk
+    from services.fleet_service import get_backend
+
+    get_backend(demo)  # 503 when PostgreSQL is down, unless demo data was asked for
 
     try:
         r = assess_bearing_risk(bearing_id, timestamp)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     return schemas.RiskAssessment.model_validate(to_jsonable(r))
+
+
+@app.get("/forecast/{bearing_id}")
+def forecast_route(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
+    """Time until the indicative ISO Zone C level if the recent trend holds, plus fleet context (is this bearing
+    following an earlier fault elsewhere?). Backtest: outputs/evaluation_phase6/forecast/."""
+    from services import fleet_context, forecast
+    from services.fleet_service import get_backend
+
+    get_backend(demo)
+    if bearing_id not in fleet_context.BEARINGS:
+        raise HTTPException(status_code=404, detail=f"Unknown bearing {bearing_id}.")
+    f = forecast.forecast_for(bearing_id, timestamp)
+    lead = fleet_context.leader_for(bearing_id, f["timestamp"])
+    backtest = None
+    summary = REPO_ROOT / "outputs" / "evaluation_phase6" / "forecast" / "forecast_summary.json"
+    if summary.exists():
+        res = json.loads(summary.read_text())["result"]
+        backtest = next((w for w in res["by_window"] if w["window_h"] == forecast.CONFIG["window_hours"]), None)
+    return {**f, "follows": lead, "backtest": backtest, "window_hours": forecast.CONFIG["window_hours"]}
 
 
 @app.post("/signoff", response_model=schemas.SignoffResponse, status_code=201)
@@ -209,3 +279,238 @@ def signoff(req: schemas.SignoffRequest):
     except Exception as exc:
         raise HTTPException(status_code=400, detail=f"Sign-off rejected: {exc}")
     return schemas.SignoffResponse(maintenance_id=str(rec_id))
+
+
+# --------------------------------------------------------------------------- web read models
+from services import fleet_service  # noqa: E402
+from services.fleet_service import BackendUnavailable  # noqa: E402
+
+EVAL_ML_SUMMARY = REPO_ROOT / "outputs" / "evaluation_phase6" / "ml" / "ml_summary.json"
+PREDICTIONS_SHARED_CSV = REPO_ROOT / "outputs" / "predictions" / "anomaly_predictions_shared.csv"
+
+
+@app.exception_handler(BackendUnavailable)
+def _backend_unavailable(_: Request, exc: BackendUnavailable):
+    return JSONResponse(status_code=503, content={"detail": str(exc), "code": "db_unavailable"})
+
+
+from sqlalchemy.exc import ProgrammingError  # noqa: E402
+
+
+@app.exception_handler(ProgrammingError)
+def _schema_out_of_date(_: Request, exc: ProgrammingError):
+    """A table the code expects is missing: the database is behind the code's migrations."""
+    if "UndefinedTable" in type(getattr(exc, "orig", None)).__name__ or "does not exist" in str(exc.orig):
+        return JSONResponse(status_code=503, content={
+            "code": "schema_out_of_date",
+            "detail": "The database is missing tables added in a newer version. Run: alembic upgrade head, "
+                      "then python -m services.notification_service (or re-run the setup script with -SkipPip).",
+        })
+    raise exc
+
+
+@app.get("/fleet")
+def fleet(demo: bool = False, alerts: int = Query(15, ge=0, le=200)):
+    return fleet_service.fleet_overview(demo=demo, alerts=alerts)
+
+
+@app.get("/machine")
+def machine_info(demo: bool = False):
+    return fleet_service.machine(demo=demo)
+
+
+@app.get("/bearings/{bearing_id}/series")
+def bearing_series(bearing_id: str, demo: bool = False, start: Optional[str] = None, end: Optional[str] = None,
+                   step: int = Query(1, ge=1, le=100)):
+    out = fleet_service.telemetry_series(bearing_id, demo=demo, start=start, end=end, step=step)
+    if not out["points"] and not (start or end):
+        raise HTTPException(status_code=404, detail=f"No telemetry for '{bearing_id}'")
+    return out
+
+
+@app.get("/bearings/{bearing_id}/snapshots/{timestamp}")
+def bearing_snapshot(bearing_id: str, timestamp: str, demo: bool = False):
+    out = fleet_service.snapshot(bearing_id, timestamp, demo=demo)
+    if out is None:
+        raise HTTPException(status_code=404, detail=f"No snapshot for {bearing_id} at {timestamp}")
+    return out
+
+
+@app.get("/risk/{bearing_id}/trend")
+def risk_trend_route(bearing_id: str, demo: bool = False, step: int = Query(6, ge=1, le=100)):
+    out = fleet_service.risk_trend_points(bearing_id, demo=demo, step=step)
+    if not out["points"]:
+        raise HTTPException(status_code=404, detail=f"No telemetry for '{bearing_id}'")
+    return out
+
+
+@app.get("/iso/estimate")
+def iso_estimate(bearing_id: str = "BRG-01", timestamp: Optional[str] = None,
+                 machine_group: int = Query(2, ge=1, le=2), basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"),
+                 demo: bool = False):
+    fleet_service.get_backend(demo)
+    res = orchestrator().run_iso_assessment(component_id=bearing_id, timestamp=timestamp,
+                                            machine_group=machine_group, basis=basis)
+    out = to_jsonable(res)
+    from services.iso_estimator import ISO_BOUNDARIES_MMS, bearing_defect_frequencies
+
+    out["label"] = "Indicative ISO zone, estimated from acceleration, not measured velocity"
+    out["running"] = _running_verdict(res["zone"])
+    out["defect_frequencies_hz"] = bearing_defect_frequencies()
+    out["boundaries_mms"] = list(ISO_BOUNDARIES_MMS.get(machine_group, ISO_BOUNDARIES_MMS[2]))
+    return out
+
+
+@app.post("/iso/check")
+def iso_check(req: schemas.IsoCheckRequest):
+    res = orchestrator().run_compliance_check(req.bearing_id, rms_velocity=req.velocity_mms,
+                                              machine_group=req.machine_group)
+    out = to_jsonable(res)
+    from services.iso_estimator import ISO_BOUNDARIES_MMS
+
+    out["label"] = "ISO zone for the velocity you entered"
+    out["running"] = _running_verdict(res["zone"])
+    out["boundaries_mms"] = list(ISO_BOUNDARIES_MMS.get(req.machine_group, ISO_BOUNDARIES_MMS[2]))
+    return out
+
+
+def _running_verdict(zone: str) -> str:
+    return {"Zone A": "Permitted", "Zone B": "Permitted",
+            "Zone C": "Limited period only; plan corrective action",
+            "Zone D": "Not permitted; stop and inspect"}.get(zone, "Cannot be judged from this signal")
+
+
+@app.get("/iso/{bearing_id}/timeline")
+def iso_timeline(bearing_id: str, machine_group: int = Query(2, ge=1, le=2),
+                 basis: str = Query("bpfo", pattern="^(bpfo|shaft)$"), demo: bool = False):
+    fleet_service.get_backend(demo)
+    out = fleet_service.iso_timeline(bearing_id, machine_group=machine_group, basis=basis)
+    if not out["points"]:
+        raise HTTPException(status_code=404, detail=f"No feature data for '{bearing_id}'")
+    return out
+
+
+@app.post("/reports/render")
+def reports_render(report: schemas.IncidentReport):
+    from agents.report_render import report_from_dict
+
+    return {"markdown": render_report_markdown(report_from_dict(report.model_dump(exclude={"markdown"})))}
+
+
+@app.get("/evaluation/lead-time")
+def evaluation_lead_time(bearing_id: str = "BRG-01", approach: str = "shared", persistence: int = 3):
+    """The detection lead time exactly as the Phase 6 evaluation wrote it (no recomputation here)."""
+    import json
+
+    import pandas as pd
+
+    if not EVAL_ML_SUMMARY.exists():
+        raise HTTPException(status_code=404, detail="Run `python -m evaluation.eval_ml` to produce the lead-time result.")
+    data = json.loads(EVAL_ML_SUMMARY.read_text(encoding="utf-8").replace("NaN", "null"))
+    row = next((r for r in data.get("lead_time", []) if r["bearing_id"] == bearing_id
+                and r["approach"] == approach and r["persistence_windows"] == persistence), None)
+    if row is None:
+        raise HTTPException(status_code=404, detail="No lead-time row for that bearing, approach and persistence.")
+    threshold = None
+    if PREDICTIONS_SHARED_CSV.exists() and approach == "shared":
+        df = pd.read_csv(PREDICTIONS_SHARED_CSV, usecols=["bearing_id", "selected_threshold"])
+        threshold = float(df.loc[df["bearing_id"] == bearing_id, "selected_threshold"].iloc[0])
+    return {
+        **row,
+        "threshold": threshold,
+        "threshold_rule": "99th percentile of reconstruction error on the validation split (shared model)",
+        "persistent_alarm_rule": f"{persistence} consecutive test-split snapshots above the threshold",
+        "source_file": "outputs/evaluation_phase6/ml/ml_summary.json",
+        "method_doc": "docs/EVALUATION.md#1-anomaly-detection-ml",
+    }
+
+
+# --------------------------------------------------------------------------- live data and notifications
+
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+
+
+async def _read_upload(file: UploadFile) -> bytes:
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="The file is over 8 MB. Upload one snapshot (about 1 MB) or a smaller CSV at a time.")
+    if not content:
+        raise HTTPException(status_code=400, detail="The file is empty.")
+    return content
+
+
+def _ingest_call(fn, *args, dry_run: bool):
+    from services.ingest_service import IngestError
+
+    if not dry_run:
+        _require_db()
+    try:
+        return fn(*args, dry_run=dry_run).to_dict()
+    except IngestError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/ingest/raw")
+async def ingest_raw(file: UploadFile = File(...), timestamp: Optional[str] = Form(None), dry_run: bool = Form(False)):
+    """Upload one raw IMS snapshot file (4 or 8 columns of samples). Scored, stored, notified."""
+    from services.ingest_service import ingest_raw as run
+
+    content = await _read_upload(file)
+    return _ingest_call(run, content, file.filename or "", timestamp, dry_run=dry_run)
+
+
+@app.post("/ingest/features")
+async def ingest_features(file: UploadFile = File(...), dry_run: bool = Form(False)):
+    """Upload a CSV of features: timestamp, bearing_id, rms, kurtosis, peak_to_peak (+ min/max)."""
+    from services.ingest_service import ingest_feature_csv as run
+
+    content = await _read_upload(file)
+    return _ingest_call(run, content, file.filename or "", dry_run=dry_run)
+
+
+@app.get("/ingest/batches")
+def ingest_batches(limit: int = Query(20, ge=1, le=200)):
+    _require_db()
+    from services.ingest_service import list_batches
+
+    return {"items": list_batches(limit)}
+
+
+@app.get("/notifications")
+def notifications(status: str = Query("active"), priority: Optional[str] = None, bearing_id: Optional[str] = None, limit: int = Query(100, ge=1, le=500)):
+    """Prioritised notifications. status: active (default), all, OPEN, ACKNOWLEDGED, SNOOZED, RESOLVED, SUPERSEDED."""
+    _require_db()
+    from services.notification_service import list_notifications
+
+    return list_notifications(status=status, priority=priority, bearing_id=bearing_id, limit=limit)
+
+
+class NotificationAction(schemas._Base):
+    action: str
+    user: Optional[str] = None
+    snooze_hours: Optional[float] = None
+    note: Optional[str] = None
+
+
+@app.post("/notifications/{notification_id}/action")
+def notification_action(notification_id: str, body: NotificationAction):
+    _require_db()
+    from services.notification_service import act
+
+    if body.action == "acknowledge" and not (body.user or "").strip():
+        raise HTTPException(status_code=422, detail="Say who is acknowledging: user is required.")
+    try:
+        return act(notification_id, body.action, body.user, body.snooze_hours, body.note)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="No such notification")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/notifications/rebuild")
+def notifications_rebuild():
+    """Run every stored reading through the notification rules (idempotent, never delivers)."""
+    _require_db()
+    from services.notification_service import backfill
+
+    return {"notifications_by_bearing": backfill()}
