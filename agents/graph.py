@@ -133,10 +133,12 @@ class IncidentWorkflow:
 
     def _node_maintenance(self, state: IncidentState) -> Dict[str, Any]:
         ctx = dict(state["context"])
+        ctx["diagnosis"] = state.get("diagnosis")  # the retrieval query is built from the hypothesis
         return {"maintenance": self.maintenance.execute(ctx)}
 
     def _node_compliance(self, state: IncidentState) -> Dict[str, Any]:
         ctx = dict(state["context"])
+        ctx["maintenance_records"] = (state.get("history") or {}).get("maintenance_records", [])
         return {"compliance": self.compliance.execute(ctx)}
 
     def _node_risk(self, state: IncidentState) -> Dict[str, Any]:

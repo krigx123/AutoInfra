@@ -6,8 +6,51 @@ classifies machine severity zones (Zone A/B/C/D), and generates safety audit che
 
 from typing import Dict, Any, List
 from agents.base_agent import BaseAgent
-from services.iso_estimator import classify_velocity, estimate_for_snapshot
+from services.iso_estimator import ISO_BOUNDARIES_MMS, classify_velocity, estimate_for_snapshot
 from services.rag_service import get_rag_engine
+
+
+def limits_found_in_source(chunks, machine_group: int) -> bool:
+    """True when every zone boundary used for the classification is written in a retrieved
+    passage of the indexed standard, so the limits are evidence-backed rather than only in code."""
+    text = " ".join(c.content for c in chunks if c is not None)
+    return bool(text) and all(f"{v} mm/s" in text or f"{v} -" in text or f"> {v}" in text or f"< {v}" in text
+                              for v in ISO_BOUNDARIES_MMS[machine_group])
+
+
+def asset_sensor_types(component_id: str):
+    """Sensor types installed on this asset, from the asset register; None if unavailable."""
+    try:
+        from sqlalchemy import select
+        from database.connection import get_session
+        from database.models.models import Sensor, SensorMapping
+
+        with get_session() as s:
+            rows = s.execute(select(Sensor.sensor_type).join(SensorMapping, SensorMapping.sensor_id == Sensor.sensor_id)
+                             .where(SensorMapping.component_id == component_id)).scalars().all()
+            return [r or "" for r in rows]
+    except Exception:
+        return None
+
+
+def missing_evidence_for(sensor_types, maintenance_records) -> list:
+    """What a certified assessment would need that this asset does not provide.
+    Computed from the installed sensor types and the maintenance history, not a fixed list."""
+    types = " ".join(sensor_types or []).lower()
+    notes = " ".join(str(r) for r in (maintenance_records or [])).lower()
+    out = []
+    if "velocity" not in types:
+        out.append("Housing-mounted broadband RMS velocity (10-1000 Hz) for a certified ISO 10816-3 assessment "
+                   "(the zone above is estimated from acceleration).")
+    if not any(k in types for k in ("tacho", "keyphasor", "speed")):
+        out.append("Tachometer / phase reference (1x and 2x running speed not verified; shaft speed taken from the rig specification).")
+    if not any(k in types for k in ("temp", "thermo", "rtd")):
+        out.append("Bearing housing temperature reading.")
+    if not any(k in notes for k in ("ferrograph", "oil analysis", "lubricant analysis", "wear metal")):
+        out.append("Lubricant analysis (ferrography / wear-metal count): no record in the maintenance history.")
+    if sensor_types is None:
+        out.append("Asset register unavailable: installed sensors could not be checked.")
+    return out
 
 
 class ComplianceDocumentationAgent(BaseAgent):
@@ -143,14 +186,15 @@ class ComplianceDocumentationAgent(BaseAgent):
                 **daq_cite,
             })
 
-        # Missing evidence items
-        missing_evidence.append(
-            "Housing-mounted broadband RMS velocity (10-1000 Hz) for a certified ISO 10816-3 assessment "
-            "(zone above is estimated from acceleration)."
-        )
-        missing_evidence.append("Phase angle / tachometer pulse signal (1x/2x rotational frequency unverified).")
-        missing_evidence.append("Direct temperature sensor reading on pillow block housing.")
-        missing_evidence.append("Recent lubricant ferrography / wear metal particulate count.")
+        # Missing evidence: computed from the sensors installed on this asset and its maintenance history.
+        limit_chunks = [c for c in rag_engine.query_knowledge_base(
+            f"ISO 10816-3 severity zone definitions group {machine_group} RMS velocity mm/s Zone A Zone B Zone C Zone D",
+            top_k=6, min_similarity=0.15) if "ISO" in c.document_code.upper()]
+        limits_ok = limits_found_in_source(limit_chunks, machine_group)
+        missing_evidence.extend(missing_evidence_for(asset_sensor_types(component_id), context.get("maintenance_records")))
+        if not limits_ok:
+            missing_evidence.append("The zone limits used were not found in the indexed ISO 10816-3 text; "
+                                    "check the standard before relying on the zone.")
 
         return {
             "iso_zone": zone_info["zone"],
@@ -160,4 +204,5 @@ class ComplianceDocumentationAgent(BaseAgent):
             "iso_chunks": iso_chunks,
             "compliance_checklist": checklist,
             "missing_evidence": missing_evidence,
+            "iso_limits_in_source": limits_ok,
         }

@@ -20,7 +20,10 @@ from sklearn.preprocessing import RobustScaler, StandardScaler
 from pyspark.sql import SparkSession
 
 # Paths
-HDFS_PATH = "hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2"
+import os
+
+# Output of spark/feature_engineering.py (its features/ sub-folder; older runs wrote the folder itself)
+HDFS_PATH = os.getenv("AUTOINFRA_FEATURES_PATH", "hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2")
 PROCESSED_DIR = Path(__file__).resolve().parent.parent / "data" / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -45,13 +48,16 @@ def load_features_from_hdfs() -> pd.DataFrame:
     spark = (
         SparkSession.builder
         .appName("AutoInfra-DataPreparation")
-        .master("local[*]")
+        .master(os.getenv("SPARK_MASTER", "local[*]"))
         .getOrCreate()
     )
     spark.sparkContext.setLogLevel("ERROR")
 
     try:
-        spark_df = spark.read.parquet(HDFS_PATH)
+        try:
+            spark_df = spark.read.parquet(HDFS_PATH.rstrip("/") + "/features")
+        except Exception:  # layout written before the job split features/aggregates/quality
+            spark_df = spark.read.parquet(HDFS_PATH)
         df = spark_df.toPandas()
     finally:
         spark.stop()
@@ -90,7 +96,7 @@ def prepare_and_split_data(df: pd.DataFrame):
         )
     }
 
-    for bearing in BEARINGS:
+    for bearing in sorted(df["bearing_id"].unique()):  # every bearing present in the data
         b_df = df[df["bearing_id"] == bearing].sort_values("timestamp").reset_index(drop=True)
         n = len(b_df)
         train_idx = int(n * TRAIN_RATIO)
