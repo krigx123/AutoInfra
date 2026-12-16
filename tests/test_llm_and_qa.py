@@ -161,6 +161,7 @@ def test_report_narrative_goes_through_the_llm_and_its_guard(llm):
     assert rep2.telemetry_evidence["agent_provider"] == "deterministic"
     assert "ungrounded" in rep2.telemetry_evidence["provider_fallback_reason"]
     assert "99/100" not in rep2.incident_summary
+    assert rep2.telemetry_evidence["rejected_llm_text"] == llm.reply  # kept for audit, not shown as the summary
 
 
 def test_extractive_answer_keeps_the_section_heading():
@@ -175,3 +176,23 @@ def test_extractive_answer_keeps_the_section_heading():
     ans = extractive_answer("Zone D velocity for group 1 machines", [chunk], max_sentences=2)
     assert "Group 1 Machines or Flexible Foundations: Zone D: greater than 7.1" in ans
     assert "Group 2 Machines on Rigid Supports: Zone D (Dangerous)" in ans
+
+
+def test_insufficient_with_trailing_citations_counts_as_declined():
+    from services.qa_service import is_insufficient
+
+    assert is_insufficient("Insufficient evidence [STD-ISO-10816-3-2009 p.2].")
+    assert is_insufficient("insufficient evidence")
+    assert not is_insufficient("Zone D means insufficient evidence of safety [X p.1]")
+
+
+def test_narrative_may_quote_risk_factor_points():
+    """Found by the real-LLM run: a narrative quoting 'trend (4.54 pts)' was wrongly rejected."""
+    from agents.graph import IncidentWorkflow
+    from agents.provider import build_grounding_text, ungrounded_numbers
+
+    from tests.test_graph_workflow import LATE_EVENT
+
+    rep = IncidentWorkflow(provider_name="deterministic").run(LATE_EVENT)
+    text = " ".join(f"{f.name} {f.contribution} pts" for f in rep.risk_assessment.factors)
+    assert ungrounded_numbers(text, [build_grounding_text(rep)]) == []

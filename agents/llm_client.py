@@ -30,7 +30,7 @@ logger = logging.getLogger("AutoInfra.LLM")
 
 PROVIDERS = {
     "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY", "OPENAI_MODEL", "gpt-4o-mini"),
-    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-2.5-flash"),
+    "gemini": ("https://generativelanguage.googleapis.com/v1beta/openai", "GEMINI_API_KEY", "GEMINI_MODEL", "gemini-3.5-flash-lite"),
     "groq": ("https://api.groq.com/openai/v1", "GROQ_API_KEY", "GROQ_MODEL", "llama-3.1-8b-instant"),
     "ollama": ("http://localhost:11434/v1", None, "OLLAMA_MODEL", "llama3.2"),
     "custom": (None, "AUTOINFRA_LLM_API_KEY", "AUTOINFRA_LLM_MODEL", None),
@@ -102,27 +102,53 @@ class LLMReply:
     latency_ms: float
 
 
-def chat(prompt: str, system: Optional[str] = None, provider: Optional[str] = None, max_tokens: int = 400,
-         temperature: float = 0.0, timeout_s: float = 60.0) -> Optional[LLMReply]:
+RETRY_STATUS = {429, 500, 502, 503, 504}  # rate limit or a busy model: worth retrying
+
+
+def _retry_after(r) -> Optional[float]:
+    try:
+        return min(float(r.headers.get("retry-after", "")), 60.0)
+    except ValueError:
+        return None
+
+
+def chat(prompt: str, system: Optional[str] = None, provider: Optional[str] = None, max_tokens: int = 1024,
+         temperature: float = 0.0, timeout_s: float = 60.0, retries: Optional[int] = None) -> Optional[LLMReply]:
     cfg = resolve_config(provider)
     if cfg is None:
         return None
     import httpx
+
+    if retries is None:
+        retries = int(os.getenv("AUTOINFRA_LLM_RETRIES", "3"))
 
     messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
     headers = {"Content-Type": "application/json"}
     if cfg.api_key:
         headers["Authorization"] = f"Bearer {cfg.api_key}"
     t0 = time.perf_counter()
-    try:
-        r = httpx.post(f"{cfg.base_url}/chat/completions", headers=headers, timeout=timeout_s,
-                       json={"model": cfg.model, "messages": messages, "max_tokens": max_tokens,
-                             "temperature": temperature})
-        r.raise_for_status()
-        text = (r.json()["choices"][0]["message"]["content"] or "").strip()
-    except Exception as exc:
-        logger.warning("LLM call failed (%s %s): %s", cfg.provider, cfg.model, exc)
-        return None
+    payload = {"model": cfg.model, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+    text = None
+    for attempt in range(retries + 1):
+        try:
+            r = httpx.post(f"{cfg.base_url}/chat/completions", headers=headers, timeout=timeout_s, json=payload)
+            if r.status_code in RETRY_STATUS and attempt < retries:
+                wait = _retry_after(r) or min(2 ** attempt * 2.0, 30.0)
+                logger.info("LLM %s returned %s; retrying in %.0f s", cfg.provider, r.status_code, wait)
+                time.sleep(wait)
+                continue
+            r.raise_for_status()
+            text = (r.json()["choices"][0]["message"].get("content") or "").strip()
+            break
+        except httpx.TransportError as exc:
+            if attempt < retries:
+                time.sleep(min(2 ** attempt * 2.0, 30.0))
+                continue
+            logger.warning("LLM call failed (%s %s): %s", cfg.provider, cfg.model, exc)
+            return None
+        except Exception as exc:
+            logger.warning("LLM call failed (%s %s): %s", cfg.provider, cfg.model, exc)
+            return None
     if not text:
         return None
     return LLMReply(text, cfg.model, cfg.provider, round((time.perf_counter() - t0) * 1000, 1))

@@ -17,7 +17,7 @@ are the video demonstration and a raw-data rerun of the HDFS → Spark step.
 | 7 | Agent pipeline (4 agents, grounded, human sign-off) | Done, extended | 100 | LangGraph workflow `agents/graph.py` (interpretation → history → maintenance → compliance → risk → report), sign-off form and `POST /signoff`. 54/55 report items cite an existing chunk; the other is an explicit "Insufficient evidence" directive. |
 | 8 | Streamlit app, 7 pages | Replaced | 100 | Next.js app in `web/` with the same features on 8 pages plus Notifications and Upload. Streamlit removed at the user's request. |
 | 9 | Full integration | Done | 100 | `python scripts/run_app.py` starts API and web; every page reads PostgreSQL through FastAPI. |
-| 10 | End-to-end testing and validation | Done | 100 | `pytest -q`: 166 passed, 0 failed (includes Playwright browser tests). Clipping and signal-loss cases covered. |
+| 10 | End-to-end testing and validation | Done | 100 | `pytest -q`: 168 passed, 0 failed (includes Playwright browser tests). Clipping and signal-loss cases covered. |
 | 11 | Documentation and video demonstration | Partial | 60 | README, `docs/EVALUATION.md`, `docs/LIMITATIONS.md`, this file. No video recorded; no ER diagram image in the repo (the plan's ER diagram is in the plan document). |
 
 ## Definition of done

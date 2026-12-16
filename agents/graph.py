@@ -209,6 +209,8 @@ class IncidentWorkflow:
         evidence["agent_provider"] = res.provider_used
         if res.fallback_reason:
             evidence["provider_fallback_reason"] = res.fallback_reason
+            if res.rejected_text:
+                evidence["rejected_llm_text"] = res.rejected_text
         report = AgentReportPayload(**{**draft.__dict__, "incident_summary": res.summary_text,
                                        "telemetry_evidence": evidence})
         return {"report": report}

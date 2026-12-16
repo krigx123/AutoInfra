@@ -54,6 +54,7 @@ class Answer:
     citations: List[Citation] = field(default_factory=list)
     model: Optional[str] = None
     rejected_reason: Optional[str] = None
+    llm_text: Optional[str] = None   # the LLM's own answer, kept even when the check rejected it
     retrieval_ms: float = 0.0
     generation_ms: float = 0.0
 
@@ -124,9 +125,14 @@ def extractive_answer(question: str, chunks, max_sentences: int = 3) -> str:
 _CITE_RE = re.compile(r"\[([A-Z][A-Z0-9-]+)\s+p\.?\s*(\d+)\]")
 
 
+def is_insufficient(text: str) -> bool:
+    """The model declined: 'Insufficient evidence', possibly followed by the passages it looked at."""
+    return (text or "").strip().lower().startswith(INSUFFICIENT.lower())
+
+
 def check_llm_answer(text: str, chunks) -> Optional[str]:
     """Reason to reject an LLM answer, or None if it is grounded in the passages."""
-    if text.strip().rstrip(".").lower() == INSUFFICIENT.lower():
+    if is_insufficient(text):
         return None
     bad = ungrounded_numbers(_CITE_RE.sub(" ", text), [c.content for c in chunks])  # citations are checked below
     if bad:
@@ -167,12 +173,13 @@ def answer_question(question: str, top_k: int = 4, min_similarity: Optional[floa
     if reply is not None:
         rejected = check_llm_answer(reply.text, chunks)
         if rejected is None:
-            if reply.text.strip().rstrip(".").lower() == INSUFFICIENT.lower():
+            if is_insufficient(reply.text):
                 return Answer(question, INSUFFICIENT, "insufficient", cites, model=f"{reply.provider}:{reply.model}",
                               retrieval_ms=retrieval_ms, generation_ms=gen_ms)
             return Answer(question, reply.text, "llm", cites, model=f"{reply.provider}:{reply.model}",
-                          retrieval_ms=retrieval_ms, generation_ms=gen_ms)
+                          llm_text=reply.text, retrieval_ms=retrieval_ms, generation_ms=gen_ms)
     text = extractive_answer(question, chunks)
     return Answer(question, text, "insufficient" if text == INSUFFICIENT else "extractive", cites,
                   model=(f"{reply.provider}:{reply.model}" if reply else None), rejected_reason=rejected,
+                  llm_text=reply.text if reply else None,
                   retrieval_ms=retrieval_ms, generation_ms=gen_ms if reply else 0.0)

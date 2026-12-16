@@ -25,12 +25,12 @@ not built.
 | Document corpus (§5.4, step 8) | Done | 3 project-written reference PDFs, labelled as such. Metadata is parsed from each PDF. |
 | RAG retrieval (§10.1–10.2, step 9) | Done | FAISS + Sentence Transformers; queries built from the diagnosis. |
 | Grounded generation + "Insufficient evidence" (§10.3) | Done | Added in this audit: `/ask`, and maintenance directives that say "Insufficient evidence". |
-| LLM (§6.1, step 10) | Done in code; **not run against a real model** | The HTTP client is tested against a local OpenAI-compatible server. No API key was available. |
+| LLM (§6.1, step 10) | Done | Run against Google Gemini (`gemini-3.5-flash-lite`) on 16 Dec 2026, and tested against a local OpenAI-compatible server. |
 | Agents (§11) | Done | Diagnostic, history tool, maintenance, compliance, risk and report nodes in LangGraph. |
 | Deterministic risk (§12) | Done | Six-factor engine; the LLM cannot change it. High risk sets a human-review flag. |
 | API (§13) | Done | All plan routes now exist: `/detect-anomaly`, `/assets`, `/assets/{id}/history`, `/diagnose`, `/compliance-check`, `/generate-report`, `/reports/{id}`. |
 | Dashboard (§13) | Done, different stack | Next.js web app instead of Streamlit (replaced at the team's request). All six plan pages are covered. |
-| Evaluation (§14) | Done, deterministic | ML, RAG, agents, latency, Spark scaling and the A/B/C comparison. The LLM-only and LLM+RAG baselines need an API key. |
+| Evaluation (§14) | Done | ML, RAG, agents, latency, Spark scaling, the deterministic A/B/C comparison, and the real-LLM comparison of LLM only, LLM + RAG and full AutoInfra (`evaluation/eval_llm.py`). |
 | Optional extensions | Not done | MLflow, Kafka, LSTM, cloud deployment: listed as optional in the plan. |
 
 ## 2. Item by item
@@ -102,9 +102,9 @@ environment variables, and the row check is computed from what was read.
 
 | Plan item | Status | Notes |
 |---|---|---|
-| API-based LLM (§6.1, §21) | Done in code, not run live | `agents/llm_client.py` speaks the OpenAI-compatible chat API over HTTP, with no vendor SDK. Providers: OpenAI, Gemini, Groq, local Ollama, or any compatible URL |
+| API-based LLM (§6.1, §21) | Done, run live | `agents/llm_client.py` speaks the OpenAI-compatible chat API over HTTP, with no vendor SDK. Providers: OpenAI, Gemini, Groq, local Ollama, or any compatible URL |
 | LLM explains, never decides (§11.3, §12) | Done | The narrative and `/ask` answers pass a guard: any number not in the retrieved passages or the computed telemetry, a missing citation, or a citation to a passage that was not retrieved, rejects the answer and the deterministic text is used. Risk, zone and diagnosis are computed before the LLM is called |
-| Tested | Partly | `test_llm_and_qa.py` runs a local server that speaks the same protocol: it checks the request (path, auth header, system prompt, temperature 0), that the passages are in the prompt, that a grounded answer is accepted, and that an invented "11.7", an un-retrieved citation and an uncited answer are rejected. **What this cannot show** is the quality of a real model's answers, because no API key was available. To run it: set `AUTOINFRA_AGENT_PROVIDER=gemini` and `GEMINI_API_KEY`, or install Ollama and set `AUTOINFRA_AGENT_PROVIDER=ollama` |
+| Tested | Yes | `test_llm_and_qa.py` runs a local server that speaks the same protocol: it checks the request (path, auth header, system prompt, temperature 0), that the passages are in the prompt, that a grounded answer is accepted, and that an invented "11.7", an un-retrieved citation and an uncited answer are rejected. `evaluation/eval_llm.py` then ran the real model (`docs/EVALUATION.md` § 5b): on 20 questions the LLM alone gave 19 numbers not on the page that holds the answer and cited nothing; with retrieval it cited the right page in 19 answers and gave 0 such numbers. The run also found a bug in the narrative check (it rejected a narrative that quoted a risk factor's points), now fixed and tested |
 
 ### 2.6 Agents
 
@@ -138,6 +138,8 @@ grounded answer above the passages.
   (1.4 / 2.8 / 4.5 mm/s). Quoted sentences now carry their section heading.
 * The report renderer rejected a report that carried its new `report_id`. Fixed in
   `agents/report_render.py`.
+* The real-LLM run found the narrative check rejecting a correct narrative that quoted a risk
+  factor's points ("trend (4.54 pts)"). Fixed in `agents/provider.py`.
 * After the LLM client rewrite, the "LLM not configured" message no longer said which variable
   was missing. It now names it (for example "OPENAI_API_KEY not set").
 
@@ -169,7 +171,7 @@ labels themselves (ADVANCED_SPALLING, etc.) are a fixed vocabulary, as any class
 * **The ISO zone is an estimate** from acceleration, not a measured velocity.
 * **The manuals were written for the project.** A real deployment needs the plant's own OEM
   manuals and SOPs; the pipeline ingests them without code changes (tested above).
-* **No live LLM test** (no key). The deterministic path is complete without one.
+* **One LLM tested.** Gemini `gemini-3.5-flash-lite` on 20 questions and 14 incidents; other models are untested, and answers vary between runs. The deterministic path is complete without any LLM.
 * **Retrieval numbers** in `docs/EVALUATION.md` use the offline fallback embedder; MiniLM should
   do better and should be re-measured.
 * **No login or roles.** Anyone who can reach the API can sign off a report.
@@ -184,7 +186,7 @@ LLM key, with the API and web app running for the browser tests:
 E2E_BASE_URL=http://127.0.0.1:3000 .venv/bin/python -m pytest -q
 ```
 
-Result: **166 passed, 0 failed** (65 s).
+Result: **166 passed, 0 failed** (65 s). After the real-LLM run added two tests: **168 passed, 0 failed**.
 
 Evaluations re-run for this audit (outputs in `outputs/evaluation_phase6/`):
 

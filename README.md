@@ -291,14 +291,14 @@ and [`docs/screenshots/before/`](docs/screenshots/before/).
 
 ## 16. Testing Results
 
-Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **166 passed, 0
+Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **168 passed, 0
 failed**.
 
 | Test suite | Scope | Tests |
 | :--- | :--- | ---: |
 | [`test_agent_service.py`](tests/test_agent_service.py) | ISO zone classification, report generation, clipping alert | 3 |
 | [`test_audit_no_hardcoding.py`](tests/test_audit_no_hardcoding.py) | Each layer recomputes from new input: model re-scores stored events, unseen telemetry, ISO formula, retrieval per question, a new PDF indexed and retrieved, diagnosis/risk per event, stored-report round trip | 12 |
-| [`test_llm_and_qa.py`](tests/test_llm_and_qa.py) | LLM client against a local OpenAI-compatible server: grounded answers accepted, invented numbers and citations rejected, "Insufficient evidence", report narrative guard, section headings kept in quoted answers | 13 |
+| [`test_llm_and_qa.py`](tests/test_llm_and_qa.py) | LLM client against a local OpenAI-compatible server: grounded answers accepted, invented numbers and citations rejected, "Insufficient evidence", report narrative guard and its audit copy, section headings kept in quoted answers, "Insufficient evidence" with citations, risk-factor points allowed in narratives | 15 |
 | [`test_spark_features.py`](tests/test_spark_features.py) | Spark features match numpy, invalid samples counted, data-quality report, rolling features | 4 |
 | [`test_api.py`](tests/test_api.py) | Core FastAPI routes via `TestClient` | 7 |
 | [`test_api_web.py`](tests/test_api_web.py) | Web-app read routes, ISO routes, lead time, database-down 503 and demo fallback | 13 |
@@ -337,6 +337,12 @@ The key results from the overnight run:
 * **Agents.** In 14 reports, 54 of 55 directives and checklist items cite chunks that exist; the
   other one says "Insufficient evidence" rather than inventing a step. None of the 58 numbers with
   units is ungrounded. A warm report takes about 125 ms.
+* **Real LLM (Gemini), LLM only vs LLM + RAG vs AutoInfra.** On 20 manual questions the LLM
+  alone included 0.48 of the expected facts, cited no source and gave 19 numbers not on the page
+  that holds the answer (e.g. Zone C as 1.8 to 4.5 mm/s instead of 2.8 to 4.5); with retrieval,
+  0.97 of the facts, the right page cited in 19 answers and 0 such numbers. On 14 incidents the
+  LLM alone escalated 4 of 9 healthy-bearing events, and both LLM variants called a dead sensor
+  healthy; AutoInfra flagged it as signal loss. Section 5b of `docs/EVALUATION.md`.
 * **Spark.** On synthetic IMS-format data in local mode, the feature job took 8.9 s for 984
   files (524 MB).
 
@@ -452,6 +458,7 @@ cd web && npx playwright test && cd ..
 .venv/bin/python -m evaluation.eval_comparison
 .venv/bin/python -m evaluation.bench_spark    # synthetic data unless --raw-dir is given
 .venv/bin/python -m evaluation.eval_forecast  # fleet-context before/after and the forecast backtest
+AUTOINFRA_AGENT_PROVIDER=gemini .venv/bin/python -m evaluation.eval_llm  # real LLM: LLM only vs LLM + RAG vs AutoInfra (needs GEMINI_API_KEY in .env)
 
 # 9. Live data: replay the run into its own database, then point the app at it
 .venv/bin/python scripts/replay_stream.py --create --speed 5
@@ -507,8 +514,8 @@ Progress against the master plan: [`docs/PROGRESS.md`](docs/PROGRESS.md).
     after BRG-01; its settings were chosen on the only failure in the data.
   - The time-to-Zone-C forecast was too optimistic in its backtest; the UI leads with the
     "as soon as" bound and shows the backtest next to it.
-  - Live LLM calls were not verified because no API key was available. The fallback and the
-    number guard are tested.
+  - The LLM path was run against one model (Gemini `gemini-3.5-flash-lite`) on 20 questions and
+    14 incidents; see `docs/EVALUATION.md` section 5b. Other models are untested.
   - The Spark job needs HDFS and the raw IMS files. The benchmark in this repo ran on synthetic
     files in local mode.
 - **Future improvements:**

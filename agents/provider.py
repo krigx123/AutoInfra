@@ -21,6 +21,7 @@ class ProviderResult:
     provider_used: str
     summary_text: str
     fallback_reason: Optional[str] = None
+    rejected_text: Optional[str] = None  # the LLM text the guard refused, kept for audit
 
 
 _NUM_RE = re.compile(r"(?<![A-Za-z])[-+]?\d+(?:[.,]\d+)?")
@@ -61,6 +62,8 @@ def build_grounding_text(report: AgentReportPayload) -> str:
         parts += [report.diagnosis.rationale, report.diagnosis.fault_hypothesis]
     if report.risk_assessment is not None:
         parts += [report.risk_assessment.summary] + [f.explanation for f in report.risk_assessment.factors]
+        # The prompt shows each factor's points; the narrative may quote them.
+        parts += [f"{f.name} {f.raw_value} {f.normalized} {f.weight} {f.contribution}" for f in report.risk_assessment.factors]
         parts.append(str(report.risk_assessment.score))
     for c in getattr(report, "citations", []) or []:
         parts += [c.claim, c.excerpt or "", c.document_code or "", str(c.page_number or "")]
@@ -94,6 +97,7 @@ def guard_llm_text(text: str, report: AgentReportPayload, model_label: str) -> "
             provider_used="deterministic",
             summary_text=report.incident_summary,
             fallback_reason=f"{model_label} narrative rejected: ungrounded numbers {bad[:5]}",
+            rejected_text=text,
         )
     return ProviderResult(provider_used=model_label, summary_text=f"[LLM Summary — {model_label}] {text}")
 

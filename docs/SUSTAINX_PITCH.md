@@ -370,6 +370,12 @@ FastAPI, Next.js 15, TypeScript, Tailwind CSS, pytest, Playwright, LaTeX (paper)
   median search time 0.28 ms. **Caveat:** measured with the offline fallback embedder in our test
   environment. If you re-run `python -m evaluation.eval_rag` on your laptop (which has MiniLM) before
   the event, quote those numbers instead.
+* **Real LLM test (Gemini, `docs/EVALUATION.md` § 5b):** asked 20 questions about the manuals,
+  the LLM alone cited nothing and gave 19 numbers not in the manual (Zone C as 1.8 to 4.5 mm/s
+  instead of 2.8 to 4.5; the ZA-2115 load rating as 34,100 lbs instead of 64,500 lbf). With our
+  retrieval it cited the right page in 19 of 20 answers with 0 such numbers. On 14 incidents, the
+  LLM alone escalated 4 of 9 healthy-bearing events, and both LLM variants called a dead sensor
+  "healthy"; AutoInfra flagged it as signal loss.
 * **Agent evaluation:** 14 events; 54/55 items cite a real passage, 1 says "Insufficient evidence"; 0 of 58 numbers with units
   ungrounded; a planted fake limit ("11.7 mm/s"), fake "37 hours" and fake passage id were all caught by
   the checker's test. Median report time about 0.1 s warm.
@@ -397,7 +403,7 @@ FastAPI, Next.js 15, TypeScript, Tailwind CSS, pytest, Playwright, LaTeX (paper)
 | Only 3 time-domain features | Can't tell outer-race from inner-race or ball faults | Envelope spectrum at BPFO 236.4 Hz, BPFI, BSF |
 | Forecast is optimistic | Central estimate too late | Model accelerating growth; more failures |
 | Small, project-written manuals | Retrieval is easy; won't carry over directly | Real OEM manuals |
-| No LLM tested | Reports are templates (by design) | Run the LLM path with an API key |
+| One LLM tested (Gemini), small set | 20 questions, 14 incidents; answers vary between runs | More models, more events |
 | Spark timed on synthetic data, local mode | Not cluster numbers | Run on a cluster with the raw files |
 | No login | Anyone on the network can sign off | Authentication and roles before deployment |
 
