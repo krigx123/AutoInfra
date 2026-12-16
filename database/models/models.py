@@ -108,6 +108,16 @@ class TechnicalDocument(Base):
     document_code: Mapped[str | None] = mapped_column(String(100), unique=True)
     file_path: Mapped[str | None] = mapped_column(Text)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Source and provenance (migration e2b8d4a61c35); filled from data/manuals/source_registry.json
+    source_type: Mapped[str | None] = mapped_column(String(40))
+    source_name: Mapped[str | None] = mapped_column(String(255))
+    document_type: Mapped[str | None] = mapped_column(String(80))
+    document_url: Mapped[str | None] = mapped_column(Text)
+    publication_date: Mapped[str | None] = mapped_column(String(32))
+    verification_status: Mapped[str | None] = mapped_column(Text)
+    equipment_type: Mapped[str | None] = mapped_column(String(120))
+    bearing_type: Mapped[str | None] = mapped_column(String(160))
+    provenance: Mapped[dict | None] = mapped_column(JSONB)
 
 
 class DocumentChunk(Base):
@@ -119,6 +129,9 @@ class DocumentChunk(Base):
     page_number: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # migration e2b8d4a61c35: last page of the chunk, and its retrieval metadata (topic, faults, status)
+    page_end: Mapped[int | None] = mapped_column(Integer)
+    chunk_metadata: Mapped[dict | None] = mapped_column(JSONB)
 
 
 class IngestBatch(Base):

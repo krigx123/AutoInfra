@@ -8,7 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-from rag.chunker import chunk_all_documents
+from rag.chunker import DEFAULT_CHUNK_SIZE, chunk_all_documents, corpus_files
 from rag.embedder import DenseEmbedder
 from rag.index_builder import VectorIndexBuilder
 
@@ -16,7 +16,7 @@ from rag.index_builder import VectorIndexBuilder
 def run_ingestion(
     manuals_dir: str = "data/manuals",
     output_dir: str = "outputs/faiss_index",
-    chunk_size: int = 500,
+    chunk_size: int = DEFAULT_CHUNK_SIZE,
     overlap: int = 100,
     sync_db: bool = True,
 ) -> None:
@@ -32,17 +32,19 @@ def run_ingestion(
         print(f"[ERROR] Source manuals directory '{manuals_dir}' not found.")
         sys.exit(1)
 
-    pdf_files = list(manuals_path.glob("*.pdf"))
-    print(f"[*] Found {len(pdf_files)} PDF manuals in '{manuals_dir}':")
-    for f in pdf_files:
-        print(f"    - {f.name} ({f.stat().st_size / 1024:.1f} KB)")
+    files = corpus_files(manuals_path)
+    pdf_files = [p for p, _ in files]
+    print(f"[*] Found {len(pdf_files)} documents in '{manuals_dir}' (source_registry.json + other PDFs):")
+    for f, entry in files:
+        kind = entry.get("source_type", "?") if entry else "unregistered"
+        print(f"    - {f.relative_to(manuals_path)} ({f.stat().st_size / 1024:.1f} KB, {kind})")
 
     if not pdf_files:
         print("[WARNING] No PDF files found to ingest.")
         return
 
     # Step 1: Chunking
-    print("\n[Step 1/4] Extracting text and structure-aware chunking...")
+    print("\n[Step 1/4] Parsing PDFs and section-aware chunking...")
     chunks = chunk_all_documents(manuals_path, chunk_size=chunk_size, overlap=overlap)
     print(f"    -> Generated {len(chunks)} text chunks across all documents.")
 
@@ -83,9 +85,10 @@ def run_ingestion(
         try:
             from rag.db_sync import sync_chunks_to_postgres
 
-            db_summary = sync_chunks_to_postgres(chunks, manuals_dir=manuals_path)
+            db_summary = sync_chunks_to_postgres(chunks, manuals_dir=manuals_path, prune=True)
             print(f"    -> PostgreSQL now holds {db_summary['documents']} documents / {db_summary['chunks']} chunks "
-                  f"({db_summary['stale_chunks_removed']} stale chunks removed).")
+                  f"({db_summary['stale_chunks_removed']} stale chunks removed, "
+                  f"{db_summary['documents_retired']} documents no longer in the corpus removed).")
         except Exception as exc:
             print(f"    [WARNING] PostgreSQL sync skipped: {exc}")
 
@@ -104,8 +107,10 @@ def main():
     parser = argparse.ArgumentParser(description="AutoInfra RAG Ingestion Pipeline")
     parser.add_argument("--manuals-dir", default="data/manuals", help="Directory with source PDFs")
     parser.add_argument("--output-dir", default="outputs/faiss_index", help="Output directory for index")
-    parser.add_argument("--chunk-size", type=int, default=500, help="Chunk size in characters")
-    parser.add_argument("--overlap", type=int, default=100, help="Overlap size in characters")
+    parser.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE,
+                        help="Maximum chunk size in characters (chunks never cross a section heading)")
+    parser.add_argument("--overlap", type=int, default=100,
+                        help="Overlap in characters, used only for PDFs without detectable headings")
     parser.add_argument("--no-db", action="store_true", help="Skip the PostgreSQL technical_documents/document_chunks sync")
     args = parser.parse_args()
 

@@ -14,7 +14,7 @@ IMPORTANT: the embedding engine is whatever outputs/faiss_index/index_manifest.j
 overnight run huggingface.co was unreachable, so the offline hashed-projection fallback was used,
 not all-MiniLM-L6-v2. Re-run after `python -m rag.ingest_docs` with the model available to compare.
 
-Outputs: outputs/evaluation_phase6/rag/*.csv|json|png
+Outputs: outputs/evaluation_phase6/rag/*.csv|json|png (or --sub <folder>)
 Run:     python -m evaluation.eval_rag
 """
 
@@ -36,10 +36,10 @@ KS = (1, 3, 5)
 MAX_K = 10
 
 
-def main() -> None:
+def main(sub: str = "rag") -> None:
     from services.rag_service import MIN_SIMILARITY_FALLBACK, MIN_SIMILARITY_MINILM, get_rag_engine
 
-    od = out_dir("rag")
+    od = out_dir(sub)
     qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text(encoding="utf-8"))["questions"]
     meta = json.loads((REPO_ROOT / "outputs" / "faiss_index" / "chunk_metadata.json").read_text(encoding="utf-8"))
     pages = {}
@@ -99,4 +99,8 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    import argparse
+
+    ap = argparse.ArgumentParser(description="RAG retrieval evaluation on evaluation/rag_questions.json")
+    ap.add_argument("--sub", default="rag", help="sub-folder of outputs/evaluation_phase6/ for the results")
+    main(ap.parse_args().sub)

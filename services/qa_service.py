@@ -33,8 +33,19 @@ SYSTEM_PROMPT = (
     "passages. Rules: every sentence must end with the citation of the passage it uses, written exactly as "
     "[CODE p.PAGE]; copy numbers and units exactly as written; never add limits, procedures or numbers that "
     f"are not in the passages; if the passages do not answer the question, reply exactly '{INSUFFICIENT}'. "
-    "Keep the answer under 120 words."
+    "Keep the answer under 120 words. Each passage is labelled with its source type: a NASA research "
+    "passage reports what one experiment found, so never present it as a maintenance limit or a "
+    "manufacturer instruction; a value its passage marks Unverified or Illustrative must be called "
+    "unverified or illustrative in your answer."
 )
+
+SOURCE_LABELS = {
+    "manufacturer_documentation": "manufacturer documentation",
+    "standards_reference": "standards reference",
+    "engineering_reference": "engineering reference",
+    "nasa_research": "NASA research (experimental finding)",
+    "autoinfra_illustrative": "AutoInfra illustrative example",
+}
 
 
 @dataclass
@@ -44,6 +55,9 @@ class Citation:
     section_title: str
     chunk_id: str
     similarity_score: float
+    source_type: Optional[str] = None
+    verification_status: Optional[str] = None
+    document_url: Optional[str] = None
 
 
 @dataclass
@@ -67,6 +81,8 @@ def _words(text: str) -> set:
 
 
 _HEADING_RE = re.compile(r"^\d+(?:\.\d+)+\s+\S.*:$")  # "2.2 Severity Zone Definitions for Group 1 Machines:"
+# Section headings of the reference manuals: "9.1 Causes of bearing overheating", "13 Signal clipping and saturation"
+_SECTION_RE = re.compile(r"^\d+(?:\.\d+)*\s+[A-Z][^.;:!?]{0,90}$")
 
 
 def _sentences(text: str) -> List[tuple]:
@@ -78,7 +94,7 @@ def _sentences(text: str) -> List[tuple]:
     out, heading = [], None
     for line in re.split(r"\n|\s-\s(?=[A-Z])", text):
         s = re.sub(r"\s+", " ", line).strip().lstrip("- ").strip()
-        if _HEADING_RE.match(s):
+        if _HEADING_RE.match(s) or _SECTION_RE.match(s):
             heading = s.rstrip(":").strip()
             continue
         if len(s) < 25 or s.isupper() or re.match(r"^(SECTION \d|DOCUMENT CODE|.*\(PAGE \d+\).*$)", s):
@@ -147,8 +163,18 @@ def check_llm_answer(text: str, chunks) -> Optional[str]:
     return None
 
 
+def _provenance(chunk_id: str) -> dict:
+    try:
+        from services.rag_service import get_rag_engine
+
+        return get_rag_engine().chunk_metadata(chunk_id)
+    except Exception:  # noqa: BLE001 - provenance is optional decoration
+        return {}
+
+
 def answer_question(question: str, top_k: int = 4, min_similarity: Optional[float] = None,
-                    retriever: Optional[Callable] = None, provider: Optional[str] = None) -> Answer:
+                    retriever: Optional[Callable] = None, provider: Optional[str] = None,
+                    include_research: bool = False) -> Answer:
     from agents.llm_client import chat
 
     question = (question or "").strip()
@@ -156,16 +182,27 @@ def answer_question(question: str, top_k: int = 4, min_similarity: Optional[floa
     if retriever is None:
         from services.rag_service import retrieve_evidence
 
-        chunks = retrieve_evidence(question, top_k=top_k, min_similarity=min_similarity) if question else []
+        chunks = (retrieve_evidence(question, top_k=top_k, min_similarity=min_similarity,
+                                    include_research=include_research) if question else [])
     else:
         chunks = retriever(question, top_k)
     retrieval_ms = round((time.perf_counter() - t0) * 1000, 2)
-    cites = [Citation(c.document_code, int(c.page_number), c.section_title, c.chunk_id, c.similarity_score) for c in chunks]
+    prov = [_provenance(c.chunk_id) for c in chunks]
+    cites = [Citation(c.document_code, int(c.page_number), c.section_title, c.chunk_id, c.similarity_score,
+                      p.get("source_type"), p.get("verification_status"), p.get("document_url"))
+             for c, p in zip(chunks, prov)]
     if not chunks:
         return Answer(question, INSUFFICIENT, "insufficient", [], retrieval_ms=retrieval_ms)
 
-    context = "\n\n".join("[%s p.%d] %s" % (c.document_code, int(c.page_number), re.sub(r"\s+", " ", c.content))
-                            for c in chunks)
+    def _label(p: dict) -> str:
+        bits = [SOURCE_LABELS.get(p.get("source_type") or "", "")]
+        if p.get("verification_status"):
+            bits.append(f"values: {p['verification_status']}")
+        bits = [b for b in bits if b]
+        return f" ({'; '.join(bits)})" if bits else ""
+
+    context = "\n\n".join("[%s p.%d]%s %s" % (c.document_code, int(c.page_number), _label(p), re.sub(r"\s+", " ", c.content))
+                            for c, p in zip(chunks, prov))
     t1 = time.perf_counter()
     reply = chat(f"Context passages:\n{context}\n\nQuestion: {question}", system=SYSTEM_PROMPT, provider=provider)
     gen_ms = round((time.perf_counter() - t1) * 1000, 1)

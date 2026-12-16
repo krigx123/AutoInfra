@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from database.connection import get_session
 from database.models.models import DocumentChunk, TechnicalDocument
 from integration.contracts.interfaces import RAGChunkPayload
-from rag.chunker import chunk_all_documents
+from rag.chunker import chunk_all_documents, corpus_files
 from rag.db_sync import chunk_exists_in_postgres, document_uuid, sync_chunks_to_postgres
 from services.rag_service import retrieve_evidence
 
@@ -29,12 +29,16 @@ def test_sync_is_idempotent_and_matches_faiss_chunk_ids():
     before = _counts()
     second = sync_chunks_to_postgres(chunks)
     assert _counts() == before
-    assert first["documents"] == second["documents"] == 3
+    # One technical_documents row per indexed PDF: the three references plus any NASA reports fetched
+    # into data/manuals/research/ (python -m rag.fetch_research).
+    n_docs = len({c["document_code"] for c in chunks})
+    assert n_docs == len(corpus_files(Path("data/manuals"))) >= 3
+    assert first["documents"] == second["documents"] == n_docs
     assert second["chunks"] == len(chunks)
     assert second["stale_chunks_removed"] == 0
     assert all(chunk_exists_in_postgres(c["chunk_id"]) for c in chunks)
     with get_session() as s:
-        doc = s.get(TechnicalDocument, document_uuid("STD-ISO-10816-3-2009"))
+        doc = s.get(TechnicalDocument, document_uuid("REF-VIB-ISO10816-R2"))
         assert doc is not None and doc.file_path.endswith(".pdf")
 
 

@@ -76,6 +76,22 @@ class RAGChunk(_Base):
     page_number: int
     similarity_score: float
     content: str
+    # Source and provenance (added with the RAG knowledge-base upgrade; all optional, so older
+    # clients that read only the fields above are unaffected).
+    source_type: Optional[str] = None             # manufacturer_documentation | standards_reference | engineering_reference | nasa_research | autoinfra_illustrative
+    source_name: Optional[str] = None
+    document_url: Optional[str] = None
+    publication_date: Optional[str] = None
+    authority_rank: Optional[int] = None          # 1 = most authoritative
+    verification_status: Optional[str] = None     # of this passage: Published / Unverified / Illustrative ...
+    document_verification_status: Optional[str] = None
+    value_status_labels: Optional[List[str]] = None
+    section_path: Optional[str] = None
+    page_end: Optional[int] = None
+    technical_topic: Optional[str] = None
+    fault_category: Optional[List[str]] = None
+    equipment_type: Optional[str] = None
+    bearing_type: Optional[str] = None
 
 
 class EvidenceResponse(_Base):

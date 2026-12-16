@@ -179,25 +179,31 @@ def anomalies(
 
 
 @app.get("/evidence", response_model=schemas.EvidenceResponse)
-def evidence(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=20), min_similarity: Optional[float] = None):
+def evidence(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=20), min_similarity: Optional[float] = None,
+             include_research: bool = True):
+    """Cited passages. Each result keeps the original fields and adds its source type, verification
+    status and provenance. NASA research papers are ranked after manufacturer, standards and
+    engineering references; include_research=false leaves them out."""
     from services.rag_service import get_rag_engine, retrieve_evidence
 
+    engine = get_rag_engine()
     t0 = time.perf_counter()
-    res = retrieve_evidence(q, top_k=top_k, min_similarity=min_similarity)
+    res = retrieve_evidence(q, top_k=top_k, min_similarity=min_similarity, include_research=include_research)
     ms = (time.perf_counter() - t0) * 1000
     return schemas.EvidenceResponse(
-        query=q, top_k=top_k, embedding_engine=get_rag_engine().embedding_engine, latency_ms=round(ms, 2),
-        results=[schemas.RAGChunk.model_validate(to_jsonable(c)) for c in res],
+        query=q, top_k=top_k, embedding_engine=engine.embedding_engine, latency_ms=round(ms, 2),
+        results=[schemas.RAGChunk.model_validate({**to_jsonable(c), **engine.chunk_metadata(c.chunk_id)}) for c in res],
     )
 
 
 @app.get("/ask")
-def ask(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=10), min_similarity: Optional[float] = None):
+def ask(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=10), min_similarity: Optional[float] = None,
+        include_research: bool = True):
     """Grounded answer from the manuals: LLM if configured (checked against the passages), otherwise
     the best-matching sentences; "Insufficient evidence" when the manuals do not cover the question."""
     from services.qa_service import answer_question
 
-    return answer_question(q, top_k=top_k, min_similarity=min_similarity).to_dict()
+    return answer_question(q, top_k=top_k, min_similarity=min_similarity, include_research=include_research).to_dict()
 
 
 def _event_from_db(component_id: str, timestamp: str) -> AnomalyEventPayload:

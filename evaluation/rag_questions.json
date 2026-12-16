@@ -1,13 +1,16 @@
 {
- "description": "Labelled retrieval set for the three project-generated reference manuals in data/manuals/. Each question lists the document code and page(s) that contain the answer; a retrieved chunk counts as relevant when its (document_code, page_number) is in `expected`. Written by reading outputs/faiss_index/chunk_metadata.json, before running the retriever. `answer_keywords` are the facts a correct answer must contain (case-insensitive substring match), used by the LLM-only vs LLM+RAG comparison.",
+ "description": "Labelled retrieval set for the AutoInfra reference manuals in data/manuals/ (REF-REX-ZA2115-R3, REF-NSK-INSPECT-R5, REF-VIB-ISO10816-R2; rebuilt in December 2026 when the manuals were rewritten). Each question names the section(s) that answer it (`expected_sections`); `expected` lists the (document_code, page) pairs those sections occupy, and a retrieved chunk counts as relevant when its (document_code, page_number) is in `expected`. Sections were chosen by reading the manuals; questions Q06 and Q09-Q15 are the eight representative queries of the knowledge-base upgrade. `answer_keywords` are facts a correct answer must contain (case-insensitive substring), each checked to occur in the expected sections. NASA research papers are not labelled here: retrieval of them is not scored. The previous set (git history) targeted the withdrawn OEM-REX-ZA2115-REV2, OEM-NSK-GUIDE-REV4 and STD-ISO-10816-3-2009 documents, whose untraceable values were removed.",
  "questions": [
   {
    "id": "Q01",
    "question": "What RMS velocity range defines Zone C for a Group 2 machine on a rigid support?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 9.1 Zone boundaries"
+   ],
    "expected": [
     [
-     "STD-ISO-10816-3-2009",
-     2
+     "REF-VIB-ISO10816-R2",
+     6
     ]
    ],
    "answer_keywords": [
@@ -17,11 +20,14 @@
   },
   {
    "id": "Q02",
-   "question": "Which zone boundaries apply to Group 1 machines or flexible foundations?",
+   "question": "Which zone boundaries apply to Group 1 machines on rigid supports?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 9.1 Zone boundaries"
+   ],
    "expected": [
     [
-     "STD-ISO-10816-3-2009",
-     2
+     "REF-VIB-ISO10816-R2",
+     6
     ]
    ],
    "answer_keywords": [
@@ -32,67 +38,51 @@
   },
   {
    "id": "Q03",
-   "question": "What frequency range is vibration severity measured in for ISO 10816-3?",
-   "expected": [
-    [
-     "STD-ISO-10816-3-2009",
-     2
-    ]
+   "question": "What power rating and speed range does ISO 10816-3 cover, and what replaced it?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 3 Applicable ISO standards and their scope"
    ],
-   "answer_keywords": [
-    "10",
-    "1,000"
-   ]
-  },
-  {
-   "id": "Q04",
-   "question": "What power rating and speed range does ISO 10816-3 cover, and how are machine groups classified?",
    "expected": [
     [
-     "STD-ISO-10816-3-2009",
-     1
+     "REF-VIB-ISO10816-R2",
+     3
+    ],
+    [
+     "REF-VIB-ISO10816-R2",
+     4
     ]
    ],
    "answer_keywords": [
     "15 kW",
-    "15,000"
+    "20816-3"
+   ]
+  },
+  {
+   "id": "Q04",
+   "question": "What does AutoInfra require when the indicative zone is Zone D?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 10.2 Site practice used by AutoInfra"
+   ],
+   "expected": [
+    [
+     "REF-VIB-ISO10816-R2",
+     6
+    ]
+   ],
+   "answer_keywords": [
+    "LOTO"
    ]
   },
   {
    "id": "Q05",
-   "question": "What mandatory actions are required when vibration is in Zone D?",
-   "expected": [
-    [
-     "STD-ISO-10816-3-2009",
-     3
-    ]
+   "question": "Within how many days must a Zone C finding be physically verified?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 10.2 Site practice used by AutoInfra"
    ],
-   "answer_keywords": [
-    "LOTO",
-    "lockout"
-   ]
-  },
-  {
-   "id": "Q06",
-   "question": "What must be done if the accelerometer signal shows DAQ voltage clipping or saturation?",
    "expected": [
     [
-     "STD-ISO-10816-3-2009",
-     3
-    ]
-   ],
-   "answer_keywords": [
-    "clipping",
-    "physical inspection"
-   ]
-  },
-  {
-   "id": "Q07",
-   "question": "Within how many days must remedial action be scheduled for Zone C?",
-   "expected": [
-    [
-     "STD-ISO-10816-3-2009",
-     3
+     "REF-VIB-ISO10816-R2",
+     6
     ]
    ],
    "answer_keywords": [
@@ -100,187 +90,297 @@
    ]
   },
   {
-   "id": "Q08",
-   "question": "What does high kurtosis indicate about a rolling element bearing?",
+   "id": "Q06",
+   "question": "What does sensor saturation mean?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 13 Signal clipping and saturation"
+   ],
    "expected": [
     [
-     "OEM-NSK-GUIDE-REV4",
-     1
-    ],
-    [
-     "OEM-NSK-GUIDE-REV4",
-     3
+     "REF-VIB-ISO10816-R2",
+     7
     ]
    ],
    "answer_keywords": [
-    "spalling",
-    "flaking"
+    "limit"
+   ]
+  },
+  {
+   "id": "Q07",
+   "question": "How does AutoInfra estimate a velocity zone from acceleration?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 8.2 Acceleration and displacement",
+    "REF-VIB-ISO10816-R2 2 Mechanical vibration fundamentals"
+   ],
+   "expected": [
+    [
+     "REF-VIB-ISO10816-R2",
+     3
+    ],
+    [
+     "REF-VIB-ISO10816-R2",
+     5
+    ]
+   ],
+   "answer_keywords": [
+    "2πf"
+   ]
+  },
+  {
+   "id": "Q08",
+   "question": "How should ALARM and TRIP levels be set relative to the zone boundaries?",
+   "expected_sections": [
+    "REF-VIB-ISO10816-R2 10.1 ALARM and TRIP guidance"
+   ],
+   "expected": [
+    [
+     "REF-VIB-ISO10816-R2",
+     6
+    ]
+   ],
+   "answer_keywords": [
+    "1.25"
    ]
   },
   {
    "id": "Q09",
-   "question": "What is ball pass frequency outer race (BPFO)?",
+   "question": "What causes outer race spalling?",
+   "expected_sections": [
+    "REF-REX-ZA2115-R3 8.1 Outer race spalling"
+   ],
    "expected": [
     [
-     "OEM-NSK-GUIDE-REV4",
-     1
+     "REF-REX-ZA2115-R3",
+     7
     ]
    ],
    "answer_keywords": [
-    "outer"
+    "fatigue"
    ]
   },
   {
    "id": "Q10",
-   "question": "Which grease should be used when the operating temperature is between 80 and 120 deg C?",
+   "question": "What is the difference between BPFO and BPFI?",
+   "expected_sections": [
+    "REF-NSK-INSPECT-R5 6.1 BPFO, BPFI, BSF and FTF"
+   ],
    "expected": [
     [
-     "OEM-NSK-GUIDE-REV4",
-     2
+     "REF-NSK-INSPECT-R5",
+     5
     ]
    ],
    "answer_keywords": [
-    "polyurea",
-    "lithium-complex"
+    "outer race",
+    "inner race"
    ]
   },
   {
    "id": "Q11",
-   "question": "What does a sudden temperature rise in a steady-state machine signify?",
+   "question": "What does elevated kurtosis with normal RMS indicate?",
+   "expected_sections": [
+    "REF-NSK-INSPECT-R5 4.3 Kurtosis and crest factor",
+    "REF-NSK-INSPECT-R5 7 Bearing fault identification"
+   ],
    "expected": [
     [
-     "OEM-NSK-GUIDE-REV4",
-     2
+     "REF-NSK-INSPECT-R5",
+     4
+    ],
+    [
+     "REF-NSK-INSPECT-R5",
+     5
+    ],
+    [
+     "REF-NSK-INSPECT-R5",
+     6
     ]
    ],
    "answer_keywords": [
-    "lubrication starvation",
-    "cage"
+    "kurtosis"
    ]
   },
   {
    "id": "Q12",
-   "question": "High kurtosis with elevated RMS: what is the diagnosis and the recommended action?",
+   "question": "What causes bearing overheating?",
+   "expected_sections": [
+    "REF-NSK-INSPECT-R5 9.1 Causes of bearing overheating"
+   ],
    "expected": [
     [
-     "OEM-NSK-GUIDE-REV4",
-     3
+     "REF-NSK-INSPECT-R5",
+     7
     ]
    ],
    "answer_keywords": [
-    "advanced spalling",
-    "replacement"
+    "over-greasing",
+    "misalignment"
    ]
   },
   {
    "id": "Q13",
-   "question": "When must a bearing be locked out and replaced, and within how many operating hours?",
+   "question": "What are the possible symptoms of lubrication starvation?",
+   "expected_sections": [
+    "REF-NSK-INSPECT-R5 8.1 Symptoms of lubrication starvation",
+    "REF-REX-ZA2115-R3 8.5 Lubrication failure"
+   ],
    "expected": [
     [
-     "OEM-NSK-GUIDE-REV4",
-     3
+     "REF-NSK-INSPECT-R5",
+     6
+    ],
+    [
+     "REF-NSK-INSPECT-R5",
+     7
+    ],
+    [
+     "REF-REX-ZA2115-R3",
+     8
     ]
    ],
    "answer_keywords": [
-    "48"
+    "temperature",
+    "noise"
    ]
   },
   {
    "id": "Q14",
-   "question": "What is the dynamic load rating and maximum operating speed of the Rexnord ZA-2115?",
+   "question": "How should bearing contamination be investigated?",
+   "expected_sections": [
+    "REF-NSK-INSPECT-R5 11.1 How to investigate bearing contamination",
+    "REF-REX-ZA2115-R3 8.6 Contamination-related damage"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     1
+     "REF-NSK-INSPECT-R5",
+     7
+    ],
+    [
+     "REF-REX-ZA2115-R3",
+     8
     ]
    ],
    "answer_keywords": [
-    "64,500",
-    "2,000"
+    "lubricant sample",
+    "seals"
    ]
   },
   {
    "id": "Q15",
-   "question": "How often should the ZA-2115 be relubricated and how much grease per pillow block housing?",
+   "question": "Which technical reference supports a maintenance recommendation?",
+   "expected_sections": [
+    "REF-REX-ZA2115-R3 1 About this reference",
+    "REF-REX-ZA2115-R3 1.1 How values are labelled",
+    "REF-NSK-INSPECT-R5 1 About this reference",
+    "REF-NSK-INSPECT-R5 1.1 How values are labelled",
+    "REF-VIB-ISO10816-R2 1 About this reference",
+    "REF-VIB-ISO10816-R2 1.1 How values are labelled"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     2
+     "REF-NSK-INSPECT-R5",
+     3
+    ],
+    [
+     "REF-REX-ZA2115-R3",
+     3
+    ],
+    [
+     "REF-VIB-ISO10816-R2",
+     3
     ]
    ],
    "answer_keywords": [
-    "500",
-    "45"
+    "Published"
    ]
   },
   {
    "id": "Q16",
-   "question": "What is the root cause of outer ring fatigue flaking (spalling) and the corrective action?",
+   "question": "What is the outer race defect frequency of the IMS bearings at 2000 r/min?",
+   "expected_sections": [
+    "REF-REX-ZA2115-R3 3.3 Defect frequencies at 2000 r/min",
+    "REF-NSK-INSPECT-R5 6.2 Bearing defect frequency calculations"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     3
+     "REF-NSK-INSPECT-R5",
+     5
+    ],
+    [
+     "REF-NSK-INSPECT-R5",
+     6
+    ],
+    [
+     "REF-REX-ZA2115-R3",
+     5
     ]
    ],
    "answer_keywords": [
-    "shear stress",
-    "replace"
+    "236.4"
    ]
   },
   {
    "id": "Q17",
-   "question": "What causes roller skidding and inner ring cracking?",
+   "question": "What is radial internal clearance and how is it measured on a spherical roller bearing?",
+   "expected_sections": [
+    "REF-REX-ZA2115-R3 4.1 Radial internal clearance"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     3
+     "REF-REX-ZA2115-R3",
+     5
     ]
    ],
    "answer_keywords": [
-    "inadequate radial load",
-    "excessive clearance"
+    "feeler"
    ]
   },
   {
    "id": "Q18",
-   "question": "What housing temperature triggers an alarm or an emergency trip for the ZA-2115?",
+   "question": "What are the symptoms of cage damage?",
+   "expected_sections": [
+    "REF-REX-ZA2115-R3 8.4 Cage damage"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     4
+     "REF-REX-ZA2115-R3",
+     8
     ]
    ],
    "answer_keywords": [
-    "95",
-    "105"
+    "FTF"
    ]
   },
   {
    "id": "Q19",
-   "question": "What peak-to-peak vibration level indicates incipient subsurface race defects?",
+   "question": "What causes roller skidding?",
+   "expected_sections": [
+    "REF-REX-ZA2115-R3 8.3 Roller skidding"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     4
+     "REF-REX-ZA2115-R3",
+     8
     ]
    ],
    "answer_keywords": [
-    "3.0"
+    "minimum load"
    ]
   },
   {
    "id": "Q20",
-   "question": "What must the field technician verify during human sign-off?",
+   "question": "When should a rolling bearing be replaced?",
+   "expected_sections": [
+    "REF-NSK-INSPECT-R5 15 Replacement criteria"
+   ],
    "expected": [
     [
-     "OEM-REX-ZA2115-REV2",
-     4
+     "REF-NSK-INSPECT-R5",
+     8
     ]
    ],
    "answer_keywords": [
-    "lubrication",
-    "radial clearance",
-    "drain plugs"
+    "spalling"
    ]
   }
  ]

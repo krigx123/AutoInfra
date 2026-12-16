@@ -53,3 +53,6 @@ outputs/spool/
 temp/
 tmp/
 .pytest_cache/
+
+# NASA research PDFs downloaded by python -m rag.fetch_research (public-domain, re-downloadable; not committed)
+data/manuals/research/
