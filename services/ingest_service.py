@@ -183,7 +183,7 @@ def _model_bundle():
     if not SHARED.exists():
         raise IngestError("The model checkpoint is missing. Run: python -m ml.reproduce_checkpoint")
     scalers = joblib.load(SCALERS)
-    thr = json.loads(THRESHOLDS.read_text())["shared_pooled"]["quantile_99.0"]
+    thr = json.loads(THRESHOLDS.read_text(encoding="utf-8"))["shared_pooled"]["quantile_99.0"]
     return load_shared(SHARED), scalers, float(thr)
 
 

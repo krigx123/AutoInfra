@@ -112,7 +112,7 @@ def part1(provider: str) -> pd.DataFrame:
     from agents.llm_client import chat
     from services.qa_service import answer_question, is_insufficient
 
-    qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text())["questions"]
+    qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text(encoding="utf-8"))["questions"]
     pages = page_texts()
     valid_pages = set(pages)
     rows = []

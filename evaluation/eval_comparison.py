@@ -136,7 +136,7 @@ def part3_questions() -> pd.DataFrame:
     from agents.provider import llm_complete
     from services.rag_service import get_rag_engine
 
-    qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text())["questions"]
+    qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text(encoding="utf-8"))["questions"]
     eng = get_rag_engine()
     probe = llm_complete("Reply with OK.", max_tokens=5)
     rows = []

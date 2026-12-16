@@ -40,8 +40,8 @@ def main() -> None:
     from services.rag_service import MIN_SIMILARITY_FALLBACK, MIN_SIMILARITY_MINILM, get_rag_engine
 
     od = out_dir("rag")
-    qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text())["questions"]
-    meta = json.loads((REPO_ROOT / "outputs" / "faiss_index" / "chunk_metadata.json").read_text())
+    qs = json.loads((REPO_ROOT / "evaluation" / "rag_questions.json").read_text(encoding="utf-8"))["questions"]
+    meta = json.loads((REPO_ROOT / "outputs" / "faiss_index" / "chunk_metadata.json").read_text(encoding="utf-8"))
     pages = {}
     for c in meta.values():
         pages.setdefault((c["document_code"], int(c["page_number"])), set()).add(c["chunk_id"])

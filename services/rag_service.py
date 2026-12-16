@@ -4,6 +4,7 @@ Provides sub-100ms semantic search across OEM equipment manuals and ISO complian
 Hydrates dense vectors from FAISS index and returns typed RAGChunkPayload contracts.
 """
 
+import os
 import logging
 import threading
 from pathlib import Path
@@ -56,7 +57,7 @@ class RAGEngine:
         engine = None
         if manifest.exists():
             try:
-                engine = json.loads(manifest.read_text()).get("embedding_engine")
+                engine = json.loads(manifest.read_text(encoding="utf-8")).get("embedding_engine")
             except Exception:
                 engine = None
         return {
@@ -101,7 +102,7 @@ class RAGEngine:
         self.index_embedding_engine = None
         if manifest_path.exists():
             try:
-                self.index_embedding_engine = json.loads(manifest_path.read_text())["embedding_engine"]
+                self.index_embedding_engine = json.loads(manifest_path.read_text(encoding="utf-8"))["embedding_engine"]
             except Exception:  # pragma: no cover - corrupt manifest
                 return
             if self.index_embedding_engine != self._embedder.engine_name:
@@ -178,10 +179,12 @@ class RAGEngine:
         return results
 
 
-# Similarity cut-offs: the master plan's 0.45 was specified for all-MiniLM-L6-v2. The offline
-# hashed-projection fallback produces systematically lower cosine scores (relevant chunks typically
-# 0.3-0.6), so a lower cut-off is used when it is active.
-MIN_SIMILARITY_MINILM = 0.45
+# Similarity cut-offs. The master plan specified 0.45 for all-MiniLM-L6-v2, but on a Windows machine
+# with MiniLM that rejected every passage for "outer ring spalling kurtosis", a topic the NSK guide
+# covers. 0.30 is used until it is calibrated on the labelled questions with
+# `python -m evaluation.calibrate_similarity`; override with AUTOINFRA_MIN_SIMILARITY.
+# The offline hashed-projection fallback scores lower overall, so it has its own cut-off.
+MIN_SIMILARITY_MINILM = float(os.getenv("AUTOINFRA_MIN_SIMILARITY", "0.30"))
 MIN_SIMILARITY_FALLBACK = 0.25
 
 

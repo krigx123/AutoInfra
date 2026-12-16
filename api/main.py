@@ -330,7 +330,7 @@ def forecast_route(bearing_id: str, timestamp: Optional[str] = None, demo: bool 
     backtest = None
     summary = REPO_ROOT / "outputs" / "evaluation_phase6" / "forecast" / "forecast_summary.json"
     if summary.exists():
-        res = json.loads(summary.read_text())["result"]
+        res = json.loads(summary.read_text(encoding="utf-8"))["result"]
         backtest = next((w for w in res["by_window"] if w["window_h"] == forecast.CONFIG["window_hours"]), None)
     return {**f, "follows": lead, "backtest": backtest, "window_hours": forecast.CONFIG["window_hours"]}
 

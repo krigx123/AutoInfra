@@ -48,13 +48,13 @@ def run_metadata() -> Dict[str, Any]:
     }
     manifest = REPO_ROOT / "outputs" / "faiss_index" / "index_manifest.json"
     if manifest.exists():
-        meta["embedding_engine"] = json.loads(manifest.read_text()).get("embedding_engine")
+        meta["embedding_engine"] = json.loads(manifest.read_text(encoding="utf-8")).get("embedding_engine")
     meta["llm_keys_present"] = {k: bool(os.getenv(k)) for k in ("OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY")}
     return meta
 
 
 def write_json(path: Path, obj: Any) -> None:
-    path.write_text(json.dumps(obj, indent=2, default=str))
+    path.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
 
 
 def event_from_row(row: pd.Series):

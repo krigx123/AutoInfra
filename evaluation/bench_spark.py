@@ -90,7 +90,7 @@ def python_baseline(files: list[Path]) -> tuple[float, int]:
     from spark.feature_engineering import extract_features
 
     t0 = time.perf_counter()
-    rows = [r for f in files for r in extract_features((str(f), f.read_text()))]
+    rows = [r for f in files for r in extract_features((str(f), f.read_text(encoding="utf-8")))]
     return time.perf_counter() - t0, len(rows)
 
 

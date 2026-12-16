@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     frozen = [SHARED, ROOT / "data" / "processed" / "bearing_scalers.joblib", PREDICTIONS,
               ROOT / "outputs" / "predictions" / "threshold_definitions.json"]
     report["sha256"] = {str(f.relative_to(ROOT)): hashlib.sha256(f.read_bytes()).hexdigest() for f in frozen if f.exists()}
-    (MODELS / "checkpoint_verification.json").write_text(json.dumps(report, indent=2))
+    (MODELS / "checkpoint_verification.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
     return 0 if report["flag_agreement"] == 1.0 else 1
 

@@ -31,7 +31,7 @@ def _write_snapshots(folder: Path, n_files: int, n_rows: int, n_ch: int, seed: i
             parts[0] = "nan"
             text[b] = " ".join(parts)
         name = ts.strftime("%Y.%m.%d.%H.%M.%S")
-        (folder / name).write_text("\n".join(text) + "\n")
+        (folder / name).write_text("\n".join(text) + "\n", encoding="utf-8")
         data[ts] = sig
     return data
 
@@ -40,7 +40,7 @@ def test_features_match_numpy_and_pandas(tmp_path):
     data = _write_snapshots(tmp_path, n_files=2, n_rows=2048, n_ch=3, seed=7)
     cmap = parse_channel_map("A1:M1,A2:M2,A3:M3")
     for f in sorted(tmp_path.iterdir()):
-        rows = extract_features((str(f), f.read_text()), cmap, "TEST-MACHINE")
+        rows = extract_features((str(f), f.read_text(encoding="utf-8")), cmap, "TEST-MACHINE")
         sig = data[datetime.strptime(f.name, "%Y.%m.%d.%H.%M.%S")]
         sig = np.round(sig, 6)  # values as written to the file
         assert len(rows) == 3
@@ -60,19 +60,21 @@ def test_features_match_numpy_and_pandas(tmp_path):
 def test_non_finite_values_are_dropped_and_counted(tmp_path):
     _write_snapshots(tmp_path, n_files=1, n_rows=100, n_ch=2, bad_cells=3)
     f = next(tmp_path.iterdir())
-    rows = extract_features((str(f), f.read_text()), parse_channel_map("S1:B1,S2:B2"), "M")
+    rows = extract_features((str(f), f.read_text(encoding="utf-8")), parse_channel_map("S1:B1,S2:B2"), "M")
     assert rows[0][5] == 97 and rows[0][13] == 3
     assert rows[1][5] == 100 and rows[1][13] == 0
 
 
 def test_wrong_column_count_raises(tmp_path):
     f = tmp_path / "2026.01.05.08.00.00"
-    f.write_text("0.1 0.2\n0.1 0.2 0.3\n")
+    f.write_text("0.1 0.2\n0.1 0.2 0.3\n", encoding="utf-8")
     with pytest.raises(ValueError, match="expected 2 columns"):
-        extract_features((str(f), f.read_text()), parse_channel_map("S1:B1,S2:B2"), "M")
+        extract_features((str(f), f.read_text(encoding="utf-8")), parse_channel_map("S1:B1,S2:B2"), "M")
 
 
 @pytest.mark.skipif(shutil.which("java") is None, reason="Spark needs Java")
+@pytest.mark.skipif(os.name == "nt" and not os.environ.get("HADOOP_HOME"),
+                    reason="Spark on Windows needs winutils.exe and HADOOP_HOME to write Parquet")
 def test_spark_job_validates_and_adds_rolling_features(tmp_path):
     pytest.importorskip("pyspark")
     raw, out = tmp_path / "raw", tmp_path / "out"
@@ -86,10 +88,10 @@ def test_spark_job_validates_and_adds_rolling_features(tmp_path):
     spark = (SparkSession.builder.master("local[2]").appName("test-features")
              .config("spark.ui.enabled", "false").getOrCreate())
     try:
-        report = run_job(spark, f"file://{raw}", f"file://{out}", parse_channel_map("S1:B1,S2:B2"), "M-TEST",
+        report = run_job(spark, raw.as_uri(), out.as_uri(), parse_channel_map("S1:B1,S2:B2"), "M-TEST",
                          window_snapshots=3)
-        agg = spark.read.parquet(f"file://{out}/aggregates").toPandas()
-        quality = json.loads((next((out / "quality").glob("part-*"))).read_text())
+        agg = spark.read.parquet((out / "aggregates").as_uri()).toPandas()
+        quality = json.loads((next((out / "quality").glob("part-*"))).read_text(encoding="utf-8"))
     finally:
         spark.stop()
 

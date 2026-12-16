@@ -33,7 +33,7 @@ UNIT_NUM_RE = re.compile(
 
 @lru_cache(maxsize=1)
 def chunk_index() -> Dict[str, Dict[str, Any]]:
-    meta = json.loads((REPO_ROOT / "outputs" / "faiss_index" / "chunk_metadata.json").read_text())
+    meta = json.loads((REPO_ROOT / "outputs" / "faiss_index" / "chunk_metadata.json").read_text(encoding="utf-8"))
     return {c["chunk_id"]: c for c in meta.values()}
 
 

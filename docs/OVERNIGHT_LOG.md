@@ -194,3 +194,10 @@ Scripts in `evaluation/`, results in `outputs/evaluation_phase6/`, write-up in `
 - Replaced the old "06:22 → Zone D" showcase: that snapshot is signal loss; the README now says so.
 - Re-captured the after-screenshots once more so the report screenshot shows the corrected
   Zone C directive wording from Task 9.
+
+## 2026-12-16: Windows test fixes and the MiniLM similarity cut-off
+
+- **What:** the first Windows run of the suite (8 failed, 160 passed) exposed four environment issues, all fixed: text files are now read and written as UTF-8 (Windows defaults to cp1252); the Spark job takes the snapshot file name from both `/` and `\` paths; the Spark test builds `file:` URIs with `Path.as_uri()` and is skipped on Windows without `HADOOP_HOME`/winutils; `tests/conftest.py` forces the deterministic provider so a developer's `.env` (e.g. Gemini) does not change test results (opt in with `AUTOINFRA_TEST_LLM=1`).
+- **Decision:** the MiniLM retrieval cut-off moves from 0.45 to 0.30 and is configurable with `AUTOINFRA_MIN_SIMILARITY`. The 0.45 in the master plan was never calibrated on MiniLM (this sandbox cannot download it), and on the team's laptop it rejected a plain on-topic query ("outer ring spalling kurtosis"). 0.30 is a conventional starting value, not a measured one.
+- **How to settle it:** `python -m evaluation.calibrate_similarity` prints the best expected-page score for each of the 20 labelled questions and the best score of 8 off-topic questions, and suggests a cut-off between them. On the fallback engine here it suggests 0.23 (fallback keeps its 0.25). Run it on MiniLM and set the value it prints.
+- **Alternatives:** keep 0.45 and loosen the test (rejected: that weakens a test); drop the cut-off (rejected: off-topic questions would then return unrelated passages instead of "Insufficient evidence").

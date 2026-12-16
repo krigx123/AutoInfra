@@ -13,8 +13,8 @@ def test_demo_writes_cited_report(tmp_path, monkeypatch):
     import run_demo
 
     out = run_demo.main(["--out", str(tmp_path)])
-    md = Path(out["markdown"]).read_text()
-    data = json.loads(Path(out["json"]).read_text())
+    md = Path(out["markdown"]).read_text(encoding="utf-8")
+    data = json.loads(Path(out["json"]).read_text(encoding="utf-8"))
     assert out["fault_code"] == "ADVANCED_SPALLING"
     assert out["level"] in ("HIGH", "CRITICAL")
     assert "Root cause" in md or "root cause" in md.lower()
