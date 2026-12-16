@@ -40,20 +40,23 @@ other three bearings did not fail.
 
 **Results.** Primary protocol, signal loss excluded, 1,470 control snapshots:
 
-| Model | K | Precision | Recall | F1 | False-positive rate on controls |
-|---|---:|---:|---:|---:|---:|
-| Shared autoencoder (deployed) | 50 | 0.238 | 1.000 | 0.385 | 0.109 |
-| Shared autoencoder (deployed) | 100 | 0.385 | 1.000 | 0.556 | 0.109 |
-| Shared autoencoder (deployed) | 200 | 0.556 | 1.000 | 0.714 | 0.109 |
-| Shared autoencoder (deployed) | 300 | 0.652 | 1.000 | 0.789 | 0.109 |
-| Bearing-wise autoencoders | 50 | 0.095 | 1.000 | 0.174 | 0.324 |
-| Bearing-wise autoencoders | 100 | 0.174 | 1.000 | 0.296 | 0.324 |
-| Bearing-wise autoencoders | 200 | 0.296 | 1.000 | 0.457 | 0.324 |
-| Bearing-wise autoencoders | 300 | 0.387 | 1.000 | 0.558 | 0.324 |
+| Model | K | Precision | Recall | F1 | False-negative rate | ROC-AUC | False-positive rate on controls |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shared autoencoder (deployed) | 50 | 0.238 | 1.000 | 0.385 | 0.000 | 0.992 | 0.109 |
+| Shared autoencoder (deployed) | 100 | 0.385 | 1.000 | 0.556 | 0.000 | 0.987 | 0.109 |
+| Shared autoencoder (deployed) | 200 | 0.556 | 1.000 | 0.714 | 0.000 | 0.981 | 0.109 |
+| Shared autoencoder (deployed) | 300 | 0.652 | 1.000 | 0.789 | 0.000 | 0.981 | 0.109 |
+| Bearing-wise autoencoders | 50 | 0.095 | 1.000 | 0.174 | 0.000 | 1.000 | 0.324 |
+| Bearing-wise autoencoders | 100 | 0.174 | 1.000 | 0.296 | 0.000 | 0.999 | 0.324 |
+| Bearing-wise autoencoders | 200 | 0.296 | 1.000 | 0.457 | 0.000 | 0.991 | 0.324 |
+| Bearing-wise autoencoders | 300 | 0.387 | 1.000 | 0.558 | 0.000 | 0.989 | 0.324 |
 
 How to read this:
 
-* Recall is 1.0 at every K up to 300. Every one of BRG-01's last 300 usable snapshots is above
+* ROC-AUC ranks the raw reconstruction error with no threshold: how often a faulty snapshot
+  scores above a healthy one. It is 0.98 to 0.99 for the shared model. Added 16 Dec; the other
+  columns are unchanged by that rerun.
+* Recall is 1.0 at every K up to 300 (false-negative rate 0). Every one of BRG-01's last 300 usable snapshots is above
   the threshold.
 * The false positives are the same at every K (160 control snapshots for the shared model), so
   precision and F1 rise with K only because the number of positives grows. The informative
@@ -141,13 +144,13 @@ is what was checked.
 
 | Check | Result |
 |---|---|
-| Maintenance directives and compliance items that cite an existing chunk | **64 / 64 (100 %)**. All 64 chunk ids are also present in PostgreSQL `document_chunks`. |
+| Maintenance directives and compliance items that cite an existing chunk | **54 / 55 (98 %)**. All 54 chunk ids are also present in PostgreSQL `document_chunks`. The one other item is an explicit "Insufficient evidence" directive (BRG-01, 02-18 01:02, incipient raceway defect): with the offline fallback embedder no maintenance passage passed the similarity cut-off, so the agent says so instead of issuing a fixed instruction. Rerun on 16 Dec after the maintenance agent began building its query from the diagnosis; the previous run, with three fixed queries, measured 64 / 64. |
 | Document citations that point to the right document and page | 100 % |
 | Document citation excerpts that occur verbatim in the cited chunk | 100 % |
-| Numbers with units (mm/s, Hz, g, deg C, days, hours, RPM, kW, V, %) checked | 72 |
+| Numbers with units (mm/s, Hz, g, deg C, days, hours, RPM, kW, V, %) checked | 58 |
 | Numbers with units found in neither retrieved text nor the system's own measurements or calculations | **0** |
-| End-to-end latency per report | 117.8 ms median warm; 5.7 s for the first, cold report (index and model loading). Rerun after the fleet-context rule was added; the previous run measured 79.2 ms and 3.9 s |
-| Median latency by node | history 48.7 ms, diagnostic 45.3 ms, compliance 15.4 ms, report 5.0 ms, maintenance 2.7 ms, risk 1.4 ms |
+| End-to-end latency per report | 124.6 ms median warm; 4.7 s for the first, cold report (index and model loading) |
+| Median latency by node | history 48.0 ms, diagnostic 44.3 ms, compliance 21.7 ms, report 6.1 ms, maintenance 5.5 ms, risk 1.6 ms |
 
 The checker is tested in `tests/test_evaluation_grounding.py`. That test adds a forged directive
 with an invented "11.7 mm/s" limit, an invented "37 hours" and a fake chunk id; the checker flags
@@ -189,10 +192,12 @@ that contain it.
 | Variant | Latency, median (ms) | Actionable items | Items citing a valid chunk | Document citations per report | Numbers with units not grounded | Diagnosis with confidence | ISO zone from acceleration | Risk score | Asset history | RCA | Source list |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | A. template (no RAG) | 0.02 | 1.0 | 0 % | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| B. RAG | 1.7 | 4.6 | 100 % | 0* | 0 | 0 | 1.0 | 0 | 0 | 0 | 0 |
-| C. full AutoInfra | 91.7 | 4.6 | 100 % | 6.4 | 0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| B. RAG | 24.6 | 3.8 | 89 %† | 0* | 0 | 0 | 1.0 | 0 | 0 | 0 | 0 |
+| C. full AutoInfra | 150.3 | 3.9 | 96 %† | 5.6 | 0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
 
 \* B cites chunks inside its directives but produces no separate source list.
+
+† The items that do not cite a chunk are explicit "Insufficient evidence" directives, issued when retrieval finds no passage above the cut-off (rerun 16 Dec; with the earlier fixed queries both B and C scored 100 %).
 
 A cited ISO action requirement is present in 2 of the 14 reports (14 %) for both B and C. Those
 are the only events that are in Zone C, are in Zone D or have clipping; the other events need no

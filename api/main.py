@@ -191,6 +191,15 @@ def evidence(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=2
     )
 
 
+@app.get("/ask")
+def ask(q: str = Query(..., min_length=2), top_k: int = Query(4, ge=1, le=10), min_similarity: Optional[float] = None):
+    """Grounded answer from the manuals: LLM if configured (checked against the passages), otherwise
+    the best-matching sentences; "Insufficient evidence" when the manuals do not cover the question."""
+    from services.qa_service import answer_question
+
+    return answer_question(q, top_k=top_k, min_similarity=min_similarity).to_dict()
+
+
 def _event_from_db(component_id: str, timestamp: str) -> AnomalyEventPayload:
     import pandas as pd
 
@@ -227,7 +236,69 @@ def diagnose(req: schemas.DiagnoseRequest):
     payload = to_jsonable(report)
     if req.include_markdown:
         payload["markdown"] = render_report_markdown(report)
+    if req.save:
+        _require_db()
+        from services.report_store import save_report
+
+        payload["report_id"] = save_report(report, event.timestamp, event.machine_id, event.component_id)
     return schemas.IncidentReport.model_validate(payload)
+
+
+@app.post("/generate-report", response_model=schemas.IncidentReport)
+def generate_report(req: schemas.DiagnoseRequest):
+    """Implementation-plan name for POST /diagnose with save=true: generate and store the report."""
+    return diagnose(req.model_copy(update={"save": True}))
+
+
+@app.get("/reports")
+def reports(component_id: Optional[str] = None, limit: int = Query(50, ge=1, le=500)):
+    _require_db()
+    from services.report_store import list_reports
+
+    return list_reports(component_id, limit)
+
+
+@app.get("/reports/{report_id}")
+def report_by_id(report_id: str):
+    _require_db()
+    from services.report_store import get_report
+
+    out = get_report(report_id)
+    if out is None:
+        raise HTTPException(status_code=404, detail=f"No stored report {report_id}")
+    return out
+
+
+@app.post("/detect-anomaly")
+def detect_anomaly(rows: List[schemas.FeatureRow]):
+    """Score feature rows with the frozen model and scaler; nothing is stored (use /ingest/* to store)."""
+    from services.ingest_service import IngestError, score_rows
+
+    if not rows:
+        raise HTTPException(status_code=422, detail="Send at least one feature row.")
+    try:
+        scored = score_rows([r.model_dump() for r in rows])
+    except KeyError as exc:
+        raise HTTPException(status_code=422, detail=f"No scaler for bearing {exc}; the model knows only its trained bearings.")
+    except IngestError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    return [to_jsonable(s) for s in scored]
+
+
+@app.post("/compliance-check")
+def compliance_check(req: schemas.ComplianceRequest):
+    """Compliance agent on its own: indicative ISO zone, cited checklist, missing evidence."""
+    from agents.compliance_agent import ComplianceDocumentationAgent
+
+    telemetry = {k: v for k, v in (("rms", req.rms), ("kurtosis", req.kurtosis), ("peak_to_peak", req.peak_to_peak)) if v is not None}
+    if not telemetry and not req.timestamp:
+        raise HTTPException(status_code=422, detail="Provide timestamp (stored event) or rms.")
+    out = ComplianceDocumentationAgent().execute({
+        "component_id": req.component_id, "timestamp": req.timestamp or "", "telemetry": telemetry,
+        "clipping_flag": req.clipping_flag, "machine_group": req.machine_group,
+    })
+    out.pop("iso_chunks", None)
+    return to_jsonable(out)
 
 
 @app.get("/risk/{bearing_id}", response_model=schemas.RiskAssessment)

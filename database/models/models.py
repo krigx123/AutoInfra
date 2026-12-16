@@ -168,3 +168,23 @@ class Notification(Base):
     dedupe_key: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class IncidentReport(Base):
+    """A generated incident report, stored as generated (added in migration c7e3b5a90f12)."""
+    __tablename__ = "incident_reports"
+
+    report_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    machine_id: Mapped[str] = mapped_column(String(100), ForeignKey("machines.machine_id"), nullable=False)
+    component_id: Mapped[str] = mapped_column(String(100), ForeignKey("components.component_id"), nullable=False)
+    event_timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    fault_code: Mapped[str | None] = mapped_column(String(60))
+    fault_hypothesis: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[float | None] = mapped_column(Float)
+    risk_score: Mapped[float | None] = mapped_column(Float)
+    risk_level: Mapped[str | None] = mapped_column(String(20))
+    iso_zone: Mapped[str | None] = mapped_column(String(30))
+    human_review_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    provider: Mapped[str | None] = mapped_column(String(120))
+    report: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

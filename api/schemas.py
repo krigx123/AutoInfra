@@ -43,6 +43,29 @@ class DiagnoseRequest(_Base):
     component_id: Optional[str] = None
     timestamp: Optional[str] = None
     include_markdown: bool = False
+    save: bool = False  # store the report in PostgreSQL (incident_reports) and return its report_id
+
+
+class FeatureRow(_Base):
+    """One snapshot's features, as computed by the Spark job or services.ingest_service."""
+    bearing_id: str
+    timestamp: str
+    rms: float
+    kurtosis: float
+    peak_to_peak: float
+    min_value: Optional[float] = None
+    max_value: Optional[float] = None
+
+
+class ComplianceRequest(_Base):
+    """A stored event (component_id + timestamp) or a bearing with measured features."""
+    component_id: str
+    timestamp: Optional[str] = None
+    rms: Optional[float] = None
+    kurtosis: Optional[float] = None
+    peak_to_peak: Optional[float] = None
+    clipping_flag: bool = False
+    machine_group: int = 2
 
 
 class RAGChunk(_Base):
@@ -123,6 +146,7 @@ class IncidentReport(_Base):
     asset_history: Dict[str, Any] = {}
     workflow_trace: List[Dict[str, Any]] = []
     markdown: Optional[str] = None
+    report_id: Optional[str] = None
 
 
 class FaultEpisode(_Base):

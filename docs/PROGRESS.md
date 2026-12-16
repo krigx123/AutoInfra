@@ -1,6 +1,7 @@
 # Progress against the integration master plan
 
 Source: `docs/autoinfra_system_integration_master_plan.html` (11 milestones and a definition of done).
+The audit against the original 11-page implementation plan, item by item, is in [`IMPLEMENTATION_AUDIT.md`](IMPLEMENTATION_AUDIT.md).
 Each percentage is a judgement of how much of that milestone's stated scope is in the repository and working,
 with the evidence next to it. Overall: **about 95%** (the mean of the milestone figures below). The real gaps
 are the video demonstration and a raw-data rerun of the HDFS → Spark step.
@@ -13,7 +14,7 @@ are the video demonstration and a raw-data rerun of the HDFS → Spark step.
 | 4 | Prediction ingestion | Done, extended | 100 | `python -m services.db_ingest` (3,936 rows, idempotent) and now live upload and replay (`services/ingest_service.py`). |
 | 5 | Document ingestion and FAISS | Done | 100 | `python -m rag.ingest_docs`: 23 chunks, 384-d, FAISS index plus `technical_documents` / `document_chunks` rows. |
 | 6 | RAG retrieval service (cutoff 0.45, citations) | Done | 95 | `services/rag_service.py` with `retrieve_evidence`. Median retrieval 0.28 ms with the offline fallback embedder; the < 100 ms target with MiniLM was not measured in this sandbox. |
-| 7 | Agent pipeline (4 agents, grounded, human sign-off) | Done, extended | 100 | LangGraph workflow `agents/graph.py` (interpretation → history → maintenance → compliance → risk → report), sign-off form and `POST /signoff`. 64/64 report directives cite an existing chunk. |
+| 7 | Agent pipeline (4 agents, grounded, human sign-off) | Done, extended | 100 | LangGraph workflow `agents/graph.py` (interpretation → history → maintenance → compliance → risk → report), sign-off form and `POST /signoff`. 54/55 report items cite an existing chunk; the other is an explicit "Insufficient evidence" directive. |
 | 8 | Streamlit app, 7 pages | Replaced | 100 | Next.js app in `web/` with the same features on 8 pages plus Notifications and Upload. Streamlit removed at the user's request. |
 | 9 | Full integration | Done | 100 | `python scripts/run_app.py` starts API and web; every page reads PostgreSQL through FastAPI. |
 | 10 | End-to-end testing and validation | Done | 100 | `pytest -q`: 133 passed, 0 failed (includes Playwright browser tests). Clipping and signal-loss cases covered. |

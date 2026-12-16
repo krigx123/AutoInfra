@@ -105,8 +105,9 @@ from, and nothing happens until a technician signs off.
    run, when the machine is healthy. No failure labels are needed.
 2. **Grounded reports with an automatic hallucination check.** Every maintenance step must cite a
    retrieved manual passage, and a checker scans each report for numbers with units (mm/s, Hz, hours…)
-   that do not appear in the retrieved text or in the system's own measurements. Result: 64 of 64
-   report items cite a real passage, and 0 of 72 numbers with units were ungrounded
+   that do not appear in the retrieved text or in the system's own measurements. Result: 54 of 55
+   report items cite a real passage (the other one says "Insufficient evidence" instead of
+   inventing a step), and 0 of 58 numbers with units were ungrounded
    (`outputs/evaluation_phase6/agents/`).
 3. **The AI may explain the risk, but never set it.** Risk is a deterministic formula with six
    documented factors and weights, so every score can be audited and reproduced. An LLM can write a
@@ -369,7 +370,7 @@ FastAPI, Next.js 15, TypeScript, Tailwind CSS, pytest, Playwright, LaTeX (paper)
   median search time 0.28 ms. **Caveat:** measured with the offline fallback embedder in our test
   environment. If you re-run `python -m evaluation.eval_rag` on your laptop (which has MiniLM) before
   the event, quote those numbers instead.
-* **Agent evaluation:** 14 events; 64/64 items cite a real passage; 0 of 72 numbers with units
+* **Agent evaluation:** 14 events; 54/55 items cite a real passage, 1 says "Insufficient evidence"; 0 of 58 numbers with units
   ungrounded; a planted fake limit ("11.7 mm/s"), fake "37 hours" and fake passage id were all caught by
   the checker's test. Median report time about 0.1 s warm.
 * **Layer comparison:** template without RAG vs RAG vs full AutoInfra on the same 14 events: only the
@@ -543,7 +544,7 @@ data was acquired (20 kHz, 10-minute snapshots)."
   checklist** → **What this report could not see** (missing evidence, e.g. no temperature sensor) →
   **Sources**.
 * "Every sentence with a number points to a measurement or a manual page. We automatically check for
-  invented numbers: 0 out of 72 in our evaluation."
+  invented numbers: 0 out of 58 in our evaluation."
 * Fill in the **technician sign-off** (name, finding, action) and save. "Nothing is closed until a
   human signs off; it is stored in the database as a maintenance record."
 

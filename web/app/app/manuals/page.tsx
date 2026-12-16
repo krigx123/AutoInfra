@@ -25,13 +25,16 @@ export default async function Manuals({ searchParams }: { searchParams: Promise<
   const q = (one(sp.q) ?? "").trim();
   const topK = Math.round(clamp(one(sp.top_k), 1, 8, 4));
   const minSim = clamp(one(sp.min), 0, 0.9, 0.25);
-  const res = q.length >= 2
-    ? await api<import("@/lib/api").Evidence>(`/evidence?q=${encodeURIComponent(q)}&top_k=${topK}&min_similarity=${minSim}`)
-    : null;
+  const [res, ans] = q.length >= 2
+    ? await Promise.all([
+        api<import("@/lib/api").Evidence>(`/evidence?q=${encodeURIComponent(q)}&top_k=${topK}&min_similarity=${minSim}`),
+        api<import("@/lib/api").QAAnswer>(`/ask?q=${encodeURIComponent(q)}&top_k=${topK}&min_similarity=${minSim}`),
+      ])
+    : [null, null];
 
   return (
     <>
-      <PageHeader title="Manual search">Ask a question in plain words. Answers are passages from the bearing and ISO manuals, with page numbers.</PageHeader>
+      <PageHeader title="Manual search">Ask a question in plain words. The answer comes only from the bearing and ISO manuals, with page numbers.</PageHeader>
 
       <form method="get" action="/app/manuals" role="search" className="mt-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-end">
         <label className="block">
@@ -74,6 +77,17 @@ export default async function Manuals({ searchParams }: { searchParams: Promise<
           </div>
         ) : (
           <>
+            {ans?.ok && (
+              <div className="panel mb-8 p-6">
+                <h2 className="text-lg">Answer</h2>
+                <p className="mt-3 max-w-prose leading-relaxed text-ink">{ans.data.answer}</p>
+                <p className="mt-3 text-xs text-muted">
+                  {ans.data.mode === "llm" && <>Written by {ans.data.model} from the passages below only. Every number and citation was checked against them.</>}
+                  {ans.data.mode === "extractive" && <>The sentences below that best match your question, quoted from the passages. {ans.data.rejected_reason ? <>The language model&apos;s answer was rejected: {ans.data.rejected_reason}.</> : <>Set an LLM provider to get a written answer.</>}</>}
+                  {ans.data.mode === "insufficient" && <>The passages do not answer this question, so no answer is given.</>}
+                </p>
+              </div>
+            )}
             <p className="mb-3 text-sm text-muted">
               {res.data.results.length} {res.data.results.length === 1 ? "passage" : "passages"}, best match first
               {res.data.latency_ms !== undefined && <> in <span className="measured">{num(res.data.latency_ms, 0)} ms</span></>}

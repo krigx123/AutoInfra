@@ -1,43 +1,43 @@
 case,variant,latency_ms,n_actionable_items,groundedness_items,n_document_citations,n_ungrounded,unit_numbers_checked,diagnosis_with_confidence,iso_zone_from_acceleration,cited_safety_requirement,risk_score,asset_history,root_cause_analysis,source_list
-BRG-01 02-16 11:52,A template (no RAG),0.03,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-01 02-16 11:52,B RAG,3414.197,5,1.0,0,0,4,False,True,False,False,False,False,False
-BRG-01 02-16 11:52,C full AutoInfra,599.559,5,1.0,7,0,4,True,True,False,True,True,True,True
-BRG-01 02-18 01:02,A template (no RAG),0.018,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-01 02-18 01:02,B RAG,1.484,4,1.0,0,0,5,False,True,False,False,False,False,False
-BRG-01 02-18 01:02,C full AutoInfra,95.213,4,1.0,5,0,5,True,True,False,True,True,True,True
-BRG-01 02-19 06:02,A template (no RAG),0.016,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-01 02-19 06:02,B RAG,1.332,5,1.0,0,0,7,False,True,True,False,False,False,False
-BRG-01 02-19 06:02,C full AutoInfra,93.054,5,1.0,7,0,7,True,True,True,True,True,True,True
-BRG-02 02-17 08:22,A template (no RAG),0.021,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-02 02-17 08:22,B RAG,2.172,5,1.0,0,0,4,False,True,False,False,False,False,False
-BRG-02 02-17 08:22,C full AutoInfra,95.496,5,1.0,7,0,4,True,True,False,True,True,True,True
-BRG-02 02-19 00:02,A template (no RAG),0.017,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-02 02-19 00:02,B RAG,1.749,4,1.0,0,0,6,False,True,False,False,False,False,False
-BRG-02 02-19 00:02,C full AutoInfra,90.304,4,1.0,6,0,6,True,True,False,True,True,True,True
-BRG-02 02-19 06:02,A template (no RAG),0.018,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-02 02-19 06:02,B RAG,1.692,4,1.0,0,0,5,False,True,False,False,False,False,False
-BRG-02 02-19 06:02,C full AutoInfra,86.019,4,1.0,6,0,5,True,True,False,True,True,True,True
-BRG-03 02-18 18:32,A template (no RAG),0.014,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-03 02-18 18:32,B RAG,1.554,5,1.0,0,0,4,False,True,False,False,False,False,False
-BRG-03 02-18 18:32,C full AutoInfra,86.727,5,1.0,7,0,4,True,True,False,True,True,True,True
+BRG-01 02-16 11:52,A template (no RAG),0.032,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-01 02-16 11:52,B RAG,4988.145,4,1.0,0,0,4,False,True,False,False,False,False,False
+BRG-01 02-16 11:52,C full AutoInfra,443.686,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-01 02-18 01:02,A template (no RAG),0.02,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-01 02-18 01:02,B RAG,25.065,2,0.5,0,0,4,False,True,False,False,False,False,False
+BRG-01 02-18 01:02,C full AutoInfra,132.959,2,0.5,2,0,4,True,True,False,True,True,True,True
+BRG-01 02-19 06:02,A template (no RAG),0.019,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-01 02-19 06:02,B RAG,25.045,5,1.0,0,0,8,False,True,True,False,False,False,False
+BRG-01 02-19 06:02,C full AutoInfra,143.123,5,1.0,7,0,5,True,True,True,True,True,True,True
+BRG-02 02-17 08:22,A template (no RAG),0.029,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-02 02-17 08:22,B RAG,5.17,4,1.0,0,0,4,False,True,False,False,False,False,False
+BRG-02 02-17 08:22,C full AutoInfra,126.537,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-02 02-19 00:02,A template (no RAG),0.025,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-02 02-19 00:02,B RAG,5.55,4,1.0,0,0,7,False,True,False,False,False,False,False
+BRG-02 02-19 00:02,C full AutoInfra,291.07,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-02 02-19 06:02,A template (no RAG),0.021,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-02 02-19 06:02,B RAG,60.203,2,0.5,0,0,4,False,True,False,False,False,False,False
+BRG-02 02-19 06:02,C full AutoInfra,133.922,3,1.0,5,0,4,True,True,False,True,True,True,True
+BRG-03 02-18 18:32,A template (no RAG),0.018,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-03 02-18 18:32,B RAG,24.193,4,1.0,0,0,4,False,True,False,False,False,False,False
+BRG-03 02-18 18:32,C full AutoInfra,118.175,4,1.0,6,0,4,True,True,False,True,True,True,True
 BRG-03 02-19 02:32,A template (no RAG),0.016,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-03 02-19 02:32,B RAG,2.084,5,1.0,0,0,4,False,True,False,False,False,False,False
-BRG-03 02-19 02:32,C full AutoInfra,84.751,5,1.0,7,0,4,True,True,False,True,True,True,True
-BRG-03 02-19 06:02,A template (no RAG),0.014,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-03 02-19 06:02,B RAG,1.349,4,1.0,0,0,6,False,True,False,False,False,False,False
-BRG-03 02-19 06:02,C full AutoInfra,77.485,4,1.0,6,0,6,True,True,False,True,True,True,True
-BRG-04 02-16 21:52,A template (no RAG),0.014,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-04 02-16 21:52,B RAG,1.499,5,1.0,0,0,4,False,True,False,False,False,False,False
-BRG-04 02-16 21:52,C full AutoInfra,83.429,5,1.0,7,0,4,True,True,False,True,True,True,True
-BRG-04 02-18 23:32,A template (no RAG),0.018,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-04 02-18 23:32,B RAG,1.634,4,1.0,0,0,6,False,True,False,False,False,False,False
-BRG-04 02-18 23:32,C full AutoInfra,83.421,4,1.0,6,0,6,True,True,False,True,True,True,True
-BRG-04 02-19 06:02,A template (no RAG),0.018,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-04 02-19 06:02,B RAG,1.651,4,1.0,0,0,5,False,True,False,False,False,False,False
-BRG-04 02-19 06:02,C full AutoInfra,98.657,4,1.0,6,0,5,True,True,False,True,True,True,True
-BRG-01 02-19 05:02 (clipping),A template (no RAG),0.019,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-01 02-19 05:02 (clipping),B RAG,1.652,6,1.0,0,0,8,False,True,True,False,False,False,False
-BRG-01 02-19 05:02 (clipping),C full AutoInfra,443.774,6,1.0,8,0,8,True,True,True,True,True,True,True
-BRG-01 02-19 06:22 (signal loss),A template (no RAG),0.018,1,0.0,0,0,0,False,False,False,False,False,False,False
-BRG-01 02-19 06:22 (signal loss),B RAG,2.689,4,1.0,0,0,2,False,True,False,False,False,False,False
-BRG-01 02-19 06:22 (signal loss),C full AutoInfra,101.021,4,1.0,4,0,4,True,True,False,True,True,True,True
+BRG-03 02-19 02:32,B RAG,19.962,4,1.0,0,0,4,False,True,False,False,False,False,False
+BRG-03 02-19 02:32,C full AutoInfra,116.034,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-03 02-19 06:02,A template (no RAG),0.025,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-03 02-19 06:02,B RAG,5.466,4,1.0,0,0,7,False,True,False,False,False,False,False
+BRG-03 02-19 06:02,C full AutoInfra,164.411,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-04 02-16 21:52,A template (no RAG),0.035,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-04 02-16 21:52,B RAG,57.208,4,1.0,0,0,4,False,True,False,False,False,False,False
+BRG-04 02-16 21:52,C full AutoInfra,221.89,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-04 02-18 23:32,A template (no RAG),0.024,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-04 02-18 23:32,B RAG,28.202,4,1.0,0,0,7,False,True,False,False,False,False,False
+BRG-04 02-18 23:32,C full AutoInfra,208.378,4,1.0,6,0,4,True,True,False,True,True,True,True
+BRG-04 02-19 06:02,A template (no RAG),0.03,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-04 02-19 06:02,B RAG,32.551,2,0.5,0,0,4,False,True,False,False,False,False,False
+BRG-04 02-19 06:02,C full AutoInfra,177.703,3,1.0,5,0,4,True,True,False,True,True,True,True
+BRG-01 02-19 05:02 (clipping),A template (no RAG),0.034,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-01 02-19 05:02 (clipping),B RAG,4.988,6,1.0,0,0,8,False,True,True,False,False,False,False
+BRG-01 02-19 05:02 (clipping),C full AutoInfra,157.541,6,1.0,8,0,7,True,True,True,True,True,True,True
+BRG-01 02-19 06:22 (signal loss),A template (no RAG),0.025,1,0.0,0,0,0,False,False,False,False,False,False,False
+BRG-01 02-19 06:22 (signal loss),B RAG,15.014,4,1.0,0,0,3,False,True,False,False,False,False,False
+BRG-01 02-19 06:22 (signal loss),C full AutoInfra,131.401,4,1.0,4,0,2,True,True,False,True,True,True,True

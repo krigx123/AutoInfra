@@ -1,85 +1,85 @@
 case,node,ms
-BRG-01 02-16 11:52,diagnostic,5656.4
-BRG-01 02-16 11:52,history,50.0
-BRG-01 02-16 11:52,maintenance,8.1
-BRG-01 02-16 11:52,compliance,15.3
-BRG-01 02-16 11:52,risk,4.0
-BRG-01 02-16 11:52,report,5.0
-BRG-01 02-18 01:02,diagnostic,61.8
-BRG-01 02-18 01:02,history,65.5
-BRG-01 02-18 01:02,maintenance,4.5
-BRG-01 02-18 01:02,compliance,15.5
-BRG-01 02-18 01:02,risk,1.6
-BRG-01 02-18 01:02,report,6.1
-BRG-01 02-19 06:02,diagnostic,39.9
-BRG-01 02-19 06:02,history,67.3
-BRG-01 02-19 06:02,maintenance,3.2
-BRG-01 02-19 06:02,compliance,15.4
-BRG-01 02-19 06:02,risk,1.4
-BRG-01 02-19 06:02,report,6.1
-BRG-02 02-17 08:22,diagnostic,46.1
-BRG-02 02-17 08:22,history,58.8
-BRG-02 02-17 08:22,maintenance,0.7
-BRG-02 02-17 08:22,compliance,1.0
-BRG-02 02-17 08:22,risk,2.0
-BRG-02 02-17 08:22,report,4.2
-BRG-02 02-19 00:02,diagnostic,48.2
-BRG-02 02-19 00:02,history,40.2
-BRG-02 02-19 00:02,maintenance,0.5
-BRG-02 02-19 00:02,compliance,1.3
-BRG-02 02-19 00:02,risk,1.0
-BRG-02 02-19 00:02,report,3.2
-BRG-02 02-19 06:02,diagnostic,41.6
-BRG-02 02-19 06:02,history,96.0
-BRG-02 02-19 06:02,maintenance,3.1
-BRG-02 02-19 06:02,compliance,15.4
-BRG-02 02-19 06:02,risk,3.5
-BRG-02 02-19 06:02,report,9.4
-BRG-03 02-18 18:32,diagnostic,52.1
-BRG-03 02-18 18:32,history,45.7
-BRG-03 02-18 18:32,maintenance,8.4
-BRG-03 02-18 18:32,compliance,15.5
-BRG-03 02-18 18:32,risk,1.3
-BRG-03 02-18 18:32,report,3.3
-BRG-03 02-19 02:32,diagnostic,44.4
-BRG-03 02-19 02:32,history,55.9
-BRG-03 02-19 02:32,maintenance,6.2
-BRG-03 02-19 02:32,compliance,15.4
-BRG-03 02-19 02:32,risk,1.4
-BRG-03 02-19 02:32,report,5.3
-BRG-03 02-19 06:02,diagnostic,44.5
-BRG-03 02-19 06:02,history,41.8
-BRG-03 02-19 06:02,maintenance,4.4
-BRG-03 02-19 06:02,compliance,15.5
-BRG-03 02-19 06:02,risk,1.2
-BRG-03 02-19 06:02,report,5.0
-BRG-04 02-16 21:52,diagnostic,42.9
-BRG-04 02-16 21:52,history,47.4
-BRG-04 02-16 21:52,maintenance,0.8
-BRG-04 02-16 21:52,compliance,1.4
-BRG-04 02-16 21:52,risk,1.4
-BRG-04 02-16 21:52,report,3.2
-BRG-04 02-18 23:32,diagnostic,43.9
-BRG-04 02-18 23:32,history,43.5
-BRG-04 02-18 23:32,maintenance,0.5
-BRG-04 02-18 23:32,compliance,1.3
+BRG-01 02-16 11:52,diagnostic,4603.6
+BRG-01 02-16 11:52,history,43.0
+BRG-01 02-16 11:52,maintenance,7.8
+BRG-01 02-16 11:52,compliance,25.9
+BRG-01 02-16 11:52,risk,3.0
+BRG-01 02-16 11:52,report,3.5
+BRG-01 02-18 01:02,diagnostic,46.9
+BRG-01 02-18 01:02,history,48.8
+BRG-01 02-18 01:02,maintenance,5.6
+BRG-01 02-18 01:02,compliance,21.7
+BRG-01 02-18 01:02,risk,1.4
+BRG-01 02-18 01:02,report,7.3
+BRG-01 02-19 06:02,diagnostic,32.8
+BRG-01 02-19 06:02,history,57.2
+BRG-01 02-19 06:02,maintenance,5.4
+BRG-01 02-19 06:02,compliance,22.5
+BRG-01 02-19 06:02,risk,2.0
+BRG-01 02-19 06:02,report,6.4
+BRG-02 02-17 08:22,diagnostic,58.6
+BRG-02 02-17 08:22,history,57.2
+BRG-02 02-17 08:22,maintenance,3.6
+BRG-02 02-17 08:22,compliance,5.5
+BRG-02 02-17 08:22,risk,2.6
+BRG-02 02-17 08:22,report,6.9
+BRG-02 02-19 00:02,diagnostic,50.1
+BRG-02 02-19 00:02,history,51.6
+BRG-02 02-19 00:02,maintenance,2.3
+BRG-02 02-19 00:02,compliance,3.6
+BRG-02 02-19 00:02,risk,1.3
+BRG-02 02-19 00:02,report,3.8
+BRG-02 02-19 06:02,diagnostic,41.3
+BRG-02 02-19 06:02,history,90.2
+BRG-02 02-19 06:02,maintenance,18.5
+BRG-02 02-19 06:02,compliance,44.4
+BRG-02 02-19 06:02,risk,1.8
+BRG-02 02-19 06:02,report,21.2
+BRG-03 02-18 18:32,diagnostic,40.0
+BRG-03 02-18 18:32,history,40.6
+BRG-03 02-18 18:32,maintenance,5.9
+BRG-03 02-18 18:32,compliance,21.7
+BRG-03 02-18 18:32,risk,1.6
+BRG-03 02-18 18:32,report,3.4
+BRG-03 02-19 02:32,diagnostic,38.1
+BRG-03 02-19 02:32,history,44.5
+BRG-03 02-19 02:32,maintenance,6.0
+BRG-03 02-19 02:32,compliance,21.8
+BRG-03 02-19 02:32,risk,1.6
+BRG-03 02-19 02:32,report,6.5
+BRG-03 02-19 06:02,diagnostic,42.7
+BRG-03 02-19 06:02,history,47.2
+BRG-03 02-19 06:02,maintenance,3.0
+BRG-03 02-19 06:02,compliance,22.1
+BRG-03 02-19 06:02,risk,1.8
+BRG-03 02-19 06:02,report,6.2
+BRG-04 02-16 21:52,diagnostic,38.3
+BRG-04 02-16 21:52,history,47.0
+BRG-04 02-16 21:52,maintenance,2.2
+BRG-04 02-16 21:52,compliance,3.6
+BRG-04 02-16 21:52,risk,1.5
+BRG-04 02-16 21:52,report,3.4
+BRG-04 02-18 23:32,diagnostic,37.7
+BRG-04 02-18 23:32,history,52.3
+BRG-04 02-18 23:32,maintenance,2.3
+BRG-04 02-18 23:32,compliance,3.4
 BRG-04 02-18 23:32,risk,1.3
-BRG-04 02-18 23:32,report,11.4
-BRG-04 02-19 06:02,diagnostic,42.6
-BRG-04 02-19 06:02,history,46.0
-BRG-04 02-19 06:02,maintenance,0.5
-BRG-04 02-19 06:02,compliance,1.4
-BRG-04 02-19 06:02,risk,1.2
-BRG-04 02-19 06:02,report,4.5
-BRG-01 02-19 05:02 (clipping),diagnostic,71.4
-BRG-01 02-19 05:02 (clipping),history,92.1
-BRG-01 02-19 05:02 (clipping),maintenance,2.3
-BRG-01 02-19 05:02 (clipping),compliance,15.4
+BRG-04 02-18 23:32,report,3.9
+BRG-04 02-19 06:02,diagnostic,47.4
+BRG-04 02-19 06:02,history,47.2
+BRG-04 02-19 06:02,maintenance,3.6
+BRG-04 02-19 06:02,compliance,3.7
+BRG-04 02-19 06:02,risk,1.4
+BRG-04 02-19 06:02,report,17.8
+BRG-01 02-19 05:02 (clipping),diagnostic,46.3
+BRG-01 02-19 05:02 (clipping),history,44.8
+BRG-01 02-19 05:02 (clipping),maintenance,6.1
+BRG-01 02-19 05:02 (clipping),compliance,5.1
 BRG-01 02-19 05:02 (clipping),risk,1.4
-BRG-01 02-19 05:02 (clipping),report,6.1
-BRG-01 02-19 06:22 (signal loss),diagnostic,46.5
-BRG-01 02-19 06:22 (signal loss),history,45.6
-BRG-01 02-19 06:22 (signal loss),maintenance,1.3
-BRG-01 02-19 06:22 (signal loss),compliance,15.2
-BRG-01 02-19 06:22 (signal loss),risk,1.5
-BRG-01 02-19 06:22 (signal loss),report,4.2
+BRG-01 02-19 05:02 (clipping),report,6.0
+BRG-01 02-19 06:22 (signal loss),diagnostic,45.9
+BRG-01 02-19 06:22 (signal loss),history,49.0
+BRG-01 02-19 06:22 (signal loss),maintenance,5.7
+BRG-01 02-19 06:22 (signal loss),compliance,22.1
+BRG-01 02-19 06:22 (signal loss),risk,1.7
+BRG-01 02-19 06:22 (signal loss),report,3.9

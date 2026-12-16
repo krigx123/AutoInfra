@@ -51,8 +51,8 @@ risk and report nodes retrieves passages from reference manuals and cites one fo
 indicative ISO~10816-3 zone is estimated from acceleration with $v = a/(2\pi f)$. On the IMS second test, the
 first persistent alarm on the failed bearing came 56.7~h before the end of the run; escalating at a HIGH risk
 level reduced the false-positive rate on the three healthy bearings from 10.9\% to 3.1\%, at a recall of
-71\%; and all 64 recommendations in 14 generated reports cited an existing manual passage, with no
-unsupported number. We report the system's limits as measured, including an optimistic time-to-Zone-C
+71\%; and 54 of 55 recommendations in 14 generated reports cited an existing manual passage (the other
+stated that evidence was insufficient), with no unsupported number. We report the system's limits as measured, including an optimistic time-to-Zone-C
 forecast and the fact that every result comes from a single run-to-failure.
 \end{abstract}
 
@@ -355,11 +355,12 @@ retrieval latency of 0.28~ms over 23 chunks. The corpus is small and project-wri
 these numbers should not be read as performance on real manuals.
 
 \subsection{Grounding and Latency of Reports}
-For 14 events covering early, late, clipped and signal-loss snapshots, every one of the 64 maintenance and
-compliance directives cited a chunk that exists in the index with a matching page and excerpt. A number
-check found that all 72 numbers with units in the reports appear in the retrieved text or the computed
+For 14 events covering early, late, clipped and signal-loss snapshots, 54 of the 55 maintenance and
+compliance directives cited a chunk that exists in the index with a matching page and excerpt; the remaining
+one was an explicit ``insufficient evidence'' directive, issued because no passage passed the similarity
+cut-off. A number check found that all 58 numbers with units in the reports appear in the retrieved text or the computed
 telemetry; the check tolerates rounding, so it gives a lower bound on hallucinations rather than a proof
-of their absence. The median end-to-end report latency was 117.8~ms warm and 5.7~s for the first, cold
+of their absence. The median end-to-end report latency was 124.6~ms warm and 4.7~s for the first, cold
 report.
 
 \subsection{Contribution of Each Layer}

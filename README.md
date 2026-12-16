@@ -122,7 +122,9 @@ flowchart TD
 ## 7. Big Data Pipeline
 
 - Implemented in [`spark/feature_engineering.py`](spark/feature_engineering.py).
-- Reads raw 4-channel files from `hdfs://localhost:9000/autoinfra/raw/sensors/2nd_test` and writes typed Parquet rows to `hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2`.
+- Reads raw 4-channel files from `hdfs://localhost:9000/autoinfra/raw/sensors/2nd_test` and writes typed Parquet rows to `hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2` (`features/`, plus `aggregates/` and a `quality/` report). Paths, Spark master, machine id and channel map come from `--input`, `--output`, `--master`, `--machine-id`, `--channel-map` or the `AUTOINFRA_RAW_PATH`, `AUTOINFRA_FEATURES_PATH`, `SPARK_MASTER`, `AUTOINFRA_CHANNEL_MAP` variables.
+- Validates the data: expected rows (files × channels), duplicates, short snapshots, non-finite samples, DAQ saturation and dead channels; `--no-strict` writes the report instead of stopping.
+- Adds rolling features over the last N snapshots (`rms_roll_mean/std`, `kurtosis_roll_mean/std`, `rms_rate_per_hour`).
 - Assigns canonical identifiers (`IMS-RIG-01`, `BRG-01`..`BRG-04`, `S-001`..`S-004`).
 
 ## 8. Feature Engineering
@@ -231,6 +233,10 @@ mirror the contracts:
 | `GET /risk/{id}/trend` | Risk score over the run |
 | `GET /iso/estimate`, `POST /iso/check`, `GET /iso/{id}/timeline` | Indicative ISO zone from acceleration, zone for a measured velocity, velocity estimate over the run |
 | `POST /reports/render` | Markdown for a report payload |
+| `POST /generate-report`, `GET /reports`, `GET /reports/{id}` | Generate an incident report and store it in PostgreSQL (`incident_reports`); list and read stored reports. `POST /diagnose` with `"save": true` does the same |
+| `POST /detect-anomaly` | Score feature rows (`rms`, `kurtosis`, `peak_to_peak` per bearing) with the trained model; nothing is stored |
+| `POST /compliance-check` | Compliance agent on its own: indicative ISO zone, cited checklist and the evidence still missing |
+| `GET /ask?q=` | Answer a question from the manuals with citations, or `"Insufficient evidence"` when they do not cover it |
 | `GET /evaluation/lead-time` | Detection lead time from `outputs/evaluation_phase6/ml/ml_summary.json` |
 | `POST /ingest/raw`, `POST /ingest/features`, `GET /ingest/batches` | Upload an IMS snapshot file or a feature CSV; it is scored with the same model and threshold and stored (`dry_run=true` only scores) |
 | `GET /notifications`, `POST /notifications/{id}/action`, `POST /notifications/rebuild` | Priority alerts (P1 to P4), acknowledge / snooze / resolve / reopen, rebuild from history |
@@ -285,12 +291,15 @@ and [`docs/screenshots/before/`](docs/screenshots/before/).
 
 ## 16. Testing Results
 
-Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **133 passed, 0
+Run with `.venv/bin/python -m pytest -q` against a live local PostgreSQL 16: **166 passed, 0
 failed**.
 
 | Test suite | Scope | Tests |
 | :--- | :--- | ---: |
 | [`test_agent_service.py`](tests/test_agent_service.py) | ISO zone classification, report generation, clipping alert | 3 |
+| [`test_audit_no_hardcoding.py`](tests/test_audit_no_hardcoding.py) | Each layer recomputes from new input: model re-scores stored events, unseen telemetry, ISO formula, retrieval per question, a new PDF indexed and retrieved, diagnosis/risk per event, stored-report round trip | 12 |
+| [`test_llm_and_qa.py`](tests/test_llm_and_qa.py) | LLM client against a local OpenAI-compatible server: grounded answers accepted, invented numbers and citations rejected, "Insufficient evidence", report narrative guard, section headings kept in quoted answers | 13 |
+| [`test_spark_features.py`](tests/test_spark_features.py) | Spark features match numpy, invalid samples counted, data-quality report, rolling features | 4 |
 | [`test_api.py`](tests/test_api.py) | Core FastAPI routes via `TestClient` | 7 |
 | [`test_api_web.py`](tests/test_api_web.py) | Web-app read routes, ISO routes, lead time, database-down 503 and demo fallback | 13 |
 | [`test_chunker.py`](tests/test_chunker.py) | Chunking, PDF metadata, deterministic chunk ids | 3 |
@@ -298,7 +307,7 @@ failed**.
 | [`test_e2e_and_failures.py`](tests/test_e2e_and_failures.py) | End to end PostgreSQL to RAG to report, failure modes | 7 |
 | [`test_embedder.py`](tests/test_embedder.py) | Normalised embeddings and index search | 3 |
 | [`test_evaluation_grounding.py`](tests/test_evaluation_grounding.py) | Grounding checker passes real reports and catches forged ones | 3 |
-| [`test_evaluation_ml.py`](tests/test_evaluation_ml.py) | Proxy-label protocol, persistent-alarm rule | 3 |
+| [`test_evaluation_ml.py`](tests/test_evaluation_ml.py) | Proxy-label protocol, persistent-alarm rule, ROC-AUC and false-negative rate | 4 |
 | [`test_graph_workflow.py`](tests/test_graph_workflow.py) | LangGraph workflow end to end on BRG-01 with no LLM key, citations, RCA, LLM guard | 11 |
 | [`test_fleet_context_and_forecast.py`](tests/test_fleet_context_and_forecast.py) | Alarm onsets, follower detection on the recorded run, P2 cap, confidence factor, forecast maths, no-forecast cases, `/forecast` | 14 |
 | [`test_history_service.py`](tests/test_history_service.py) | Fault episode derivation and asset history | 4 |
@@ -325,8 +334,9 @@ The key results from the overnight run:
 * **Risk engine.** Escalating at risk HIGH or above lowers control false alarms to 3.1 %,
   against 7.0 % for the "error ≥ 3× threshold" rule. Recall drops from 1.00 to 0.71.
 * **RAG.** On 20 labelled questions, Hit@3 = 1.00 and MRR = 0.875 with the fallback embedder.
-* **Agents.** In 14 reports, all 64 directives and checklist items cite chunks that exist, and
-  none of the 72 numbers with units is ungrounded. A warm report takes 79 ms.
+* **Agents.** In 14 reports, 54 of 55 directives and checklist items cite chunks that exist; the
+  other one says "Insufficient evidence" rather than inventing a step. None of the 58 numbers with
+  units is ungrounded. A warm report takes about 125 ms.
 * **Spark.** On synthetic IMS-format data in local mode, the feature job took 8.9 s for 984
   files (524 MB).
 
@@ -396,7 +406,12 @@ cp .env.example .env
 Required keys are `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` and
 `AUTOINFRA_AGENT_PROVIDER=deterministic`. Optional keys:
 
-* `OPENAI_API_KEY` or `GEMINI_API_KEY`, for the LLM narrative.
+* An LLM, for the report narrative and the `/ask` answers (optional; without one both use the
+  deterministic path). Set `AUTOINFRA_AGENT_PROVIDER` to `openai`, `gemini`, `groq`, `ollama` or
+  `custom`, plus that provider's key (`OPENAI_API_KEY`, `GEMINI_API_KEY`, `GROQ_API_KEY`). Ollama
+  runs locally with no key: install it, run `ollama pull llama3.2`, set
+  `AUTOINFRA_AGENT_PROVIDER=ollama`. Every LLM answer is checked against the retrieved passages; one
+  that adds a number or a citation that is not there is rejected and the deterministic text is used.
 * `AUTOINFRA_API_URL`, where the web app finds the API (default `http://127.0.0.1:8000`).
 
 ## 20. Commands to Run the Project

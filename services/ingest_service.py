@@ -202,7 +202,7 @@ def score_rows(rows: Iterable[Dict[str, Any]]) -> List[ScoredSnapshot]:
         err = float(sq.mean())
         mx, mn = r.get("max_value"), r.get("min_value")
         clipping = bool((mx is not None and mx >= CLIP_V) or (mn is not None and mn <= -CLIP_V))
-        telemetry = {k: float(r[k]) for k in ("rms", "kurtosis", "peak_to_peak", "mean", "std_dev", "min_value", "max_value") if k in r}
+        telemetry = {k: float(r[k]) for k in ("rms", "kurtosis", "peak_to_peak", "mean", "std_dev", "min_value", "max_value") if r.get(k) is not None}
         telemetry["split"] = "live"
         out.append(ScoredSnapshot(
             bearing_id=r["bearing_id"],

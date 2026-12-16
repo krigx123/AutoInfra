@@ -76,6 +76,17 @@ export type Report = {
 export type ApiError = { kind: "api_down" | "db_down" | "schema_old" | "not_found" | "error"; message: string };
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
+export type QAAnswer = {
+  question: string;
+  answer: string;
+  mode: "llm" | "extractive" | "insufficient";
+  citations: { document_code: string; page_number: number; section_title: string; chunk_id: string; similarity_score: number }[];
+  model: string | null;
+  rejected_reason: string | null;
+  retrieval_ms: number;
+  generation_ms: number;
+};
+
 export async function demoRequested(): Promise<boolean> {
   return (await cookies()).get(DEMO_COOKIE)?.value === "1";
 }
@@ -140,6 +151,7 @@ export type Citation = {
 };
 export type FullReport = {
   incident_summary: string;
+  report_id?: string | null;
   telemetry_evidence: Record<string, unknown>;
   maintenance_directives: { action: string; instruction: string; citation: string; chunk_id?: string }[];
   compliance_checklist: { item: string; status: string; directive: string; citation?: string }[];

@@ -118,7 +118,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
   const demoData = s.data.source === "demo_csv";
   const body = demoData
     ? { event: { component_id: bearing, timestamp: ts, reconstruction_error: point.error, anomaly_threshold: s.data.threshold, anomaly_status: point.anomaly ? "POTENTIAL_ANOMALY" : "NORMAL", clipping_flag: point.clipping, telemetry: { rms: point.rms ?? 0, peak_to_peak: point.peak_to_peak ?? 0, kurtosis: point.kurtosis ?? 0 } }, include_markdown: true }
-    : { component_id: bearing, timestamp: ts, include_markdown: true };
+    : { component_id: bearing, timestamp: ts, include_markdown: true, save: true };
   const r = await api<FullReport>("/diagnose", { method: "POST", body, demo });
 
   if (!r.ok) return <>{header}{picker}<div className="mt-8"><ErrorState error={r.error} what="incident report" /></div></>;
@@ -295,6 +295,7 @@ export default async function ReportPage({ searchParams }: { searchParams: Promi
         </Section>
 
         <Section title="Technician sign-off">
+          {rep.report_id && <p className="mb-4 text-sm text-muted">This report is stored in the database as <span className="measured">{rep.report_id}</span>, exactly as shown here.</p>}
           <SignoffForm bearing={bearing} timestamp={ts} disabledReason={demoData ? "Sign-off is off while demo data is in use: it writes to the maintenance log in PostgreSQL." : undefined} />
         </Section>
       </article>
