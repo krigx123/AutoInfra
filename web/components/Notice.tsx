@@ -6,13 +6,14 @@ export function ErrorState({ error, what, nested = false }: { error: ApiError; w
   const fix = {
     api_down: { title: "The API is not running", body: "Start the API and the web app together:", cmd: "python scripts/run_app.py" },
     db_down: { title: "The database is unreachable", body: "Start PostgreSQL, then reload. Or switch to demo data from the predictions file.", cmd: "python scripts/setup_local.py" },
+    schema_old: { title: "The database needs updating", body: "This version adds tables your database does not have yet. Apply the migrations and rebuild the alerts, then reload:", cmd: "alembic upgrade head; python -m services.notification_service" },
     not_found: { title: `No ${what} yet`, body: "Load the predictions into the database:", cmd: "python -m services.db_ingest" },
     error: { title: `Could not load ${what}`, body: error.message, cmd: null },
   }[error.kind];
   return (
     <div role="status" className={`flex flex-col gap-3 ${nested ? "px-2 py-4" : "panel p-6"}`}>
       <div className="flex items-center gap-3">
-        <StatusChip level="unknown">{error.kind === "db_down" ? "Database down" : error.kind === "api_down" ? "API down" : "No data"}</StatusChip>
+        <StatusChip level="unknown">{error.kind === "db_down" ? "Database down" : error.kind === "api_down" ? "API down" : error.kind === "schema_old" ? "Update needed" : "No data"}</StatusChip>
         <h3 className="text-lg">{fix.title}</h3>
       </div>
       <p className="max-w-prose text-sm text-muted">{fix.body}</p>

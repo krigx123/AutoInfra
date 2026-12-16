@@ -73,7 +73,7 @@ export type Report = {
   };
 };
 
-export type ApiError = { kind: "api_down" | "db_down" | "not_found" | "error"; message: string };
+export type ApiError = { kind: "api_down" | "db_down" | "schema_old" | "not_found" | "error"; message: string };
 export type Result<T> = { ok: true; data: T } | { ok: false; error: ApiError };
 
 export async function demoRequested(): Promise<boolean> {
@@ -94,6 +94,7 @@ export async function api<T>(path: string, init?: { method?: "GET" | "POST"; bod
     });
     if (res.ok) return { ok: true, data: (await res.json()) as T };
     const body = await res.json().catch(() => ({}));
+    if (res.status === 503 && body.code === "schema_out_of_date") return { ok: false, error: { kind: "schema_old", message: body.detail } };
     if (res.status === 503) return { ok: false, error: { kind: "db_down", message: body.detail ?? "PostgreSQL is unreachable." } };
     if (res.status === 404) return { ok: false, error: { kind: "not_found", message: body.detail ?? "Not found." } };
     return { ok: false, error: { kind: "error", message: body.detail ?? `API answered ${res.status}.` } };

@@ -271,6 +271,21 @@ def _backend_unavailable(_: Request, exc: BackendUnavailable):
     return JSONResponse(status_code=503, content={"detail": str(exc), "code": "db_unavailable"})
 
 
+from sqlalchemy.exc import ProgrammingError  # noqa: E402
+
+
+@app.exception_handler(ProgrammingError)
+def _schema_out_of_date(_: Request, exc: ProgrammingError):
+    """A table the code expects is missing: the database is behind the code's migrations."""
+    if "UndefinedTable" in type(getattr(exc, "orig", None)).__name__ or "does not exist" in str(exc.orig):
+        return JSONResponse(status_code=503, content={
+            "code": "schema_out_of_date",
+            "detail": "The database is missing tables added in a newer version. Run: alembic upgrade head, "
+                      "then python -m services.notification_service (or re-run the setup script with -SkipPip).",
+        })
+    raise exc
+
+
 @app.get("/fleet")
 def fleet(demo: bool = False, alerts: int = Query(15, ge=0, le=200)):
     return fleet_service.fleet_overview(demo=demo, alerts=alerts)
