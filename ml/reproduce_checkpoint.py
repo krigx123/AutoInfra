@@ -92,6 +92,13 @@ def main(argv: list[str] | None = None) -> int:
             for pt in out.glob("autoencoder_*.pt"):
                 shutil.copy2(pt, MODELS / pt.name)
         report["checkpoint"] = str(SHARED.relative_to(ROOT))
+    # Freeze record (master plan milestone 1): SHA-256 of the files the scores depend on. The .pt hash can
+    # differ across platforms after a retrain; the flag agreement above is what proves equivalence.
+    import hashlib
+
+    frozen = [SHARED, ROOT / "data" / "processed" / "bearing_scalers.joblib", PREDICTIONS,
+              ROOT / "outputs" / "predictions" / "threshold_definitions.json"]
+    report["sha256"] = {str(f.relative_to(ROOT)): hashlib.sha256(f.read_bytes()).hexdigest() for f in frozen if f.exists()}
     (MODELS / "checkpoint_verification.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))
     return 0 if report["flag_agreement"] == 1.0 else 1

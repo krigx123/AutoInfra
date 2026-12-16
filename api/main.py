@@ -30,6 +30,8 @@ every payload carries `source` so demo data is always labelled):
 
 from __future__ import annotations
 
+import json
+
 import os
 import sys
 import time
@@ -217,6 +219,26 @@ def risk(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     return schemas.RiskAssessment.model_validate(to_jsonable(r))
+
+
+@app.get("/forecast/{bearing_id}")
+def forecast_route(bearing_id: str, timestamp: Optional[str] = None, demo: bool = False):
+    """Time until the indicative ISO Zone C level if the recent trend holds, plus fleet context (is this bearing
+    following an earlier fault elsewhere?). Backtest: outputs/evaluation_phase6/forecast/."""
+    from services import fleet_context, forecast
+    from services.fleet_service import get_backend
+
+    get_backend(demo)
+    if bearing_id not in fleet_context.BEARINGS:
+        raise HTTPException(status_code=404, detail=f"Unknown bearing {bearing_id}.")
+    f = forecast.forecast_for(bearing_id, timestamp)
+    lead = fleet_context.leader_for(bearing_id, f["timestamp"])
+    backtest = None
+    summary = REPO_ROOT / "outputs" / "evaluation_phase6" / "forecast" / "forecast_summary.json"
+    if summary.exists():
+        res = json.loads(summary.read_text())["result"]
+        backtest = next((w for w in res["by_window"] if w["window_h"] == forecast.CONFIG["window_hours"]), None)
+    return {**f, "follows": lead, "backtest": backtest, "window_hours": forecast.CONFIG["window_hours"]}
 
 
 @app.post("/signoff", response_model=schemas.SignoffResponse, status_code=201)

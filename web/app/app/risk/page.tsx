@@ -6,7 +6,7 @@ import { Callout, PageHeader, Section, Segmented } from "@/components/app/Page";
 import { SnapshotSlider } from "@/components/app/SnapshotSlider";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { api, DEFAULT_BEARINGS, demoRequested, one, pickBearing, type Risk, type RiskTrend, type Series } from "@/lib/api";
+import { api, DEFAULT_BEARINGS, demoRequested, one, pickBearing, type Forecast, type Risk, type RiskTrend, type Series } from "@/lib/api";
 import { dateTime, num, riskLevel, sentence } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Risk assessment" };
@@ -35,9 +35,10 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
   const stamps = s.data.points.map((p) => p.timestamp);
   const lastValid = [...s.data.points].reverse().find((p) => !p.signal_lost)?.timestamp ?? stamps[stamps.length - 1];
   const ts = stamps.includes(one(sp.ts) ?? "") ? (one(sp.ts) as string) : lastValid;
-  const [r, tr] = await Promise.all([
+  const [r, tr, fc] = await Promise.all([
     api<Risk & { summary?: string; data_quality?: string }>(`/risk/${bearing}?timestamp=${encodeURIComponent(ts)}`, { demo }),
     api<RiskTrend>(`/risk/${bearing}/trend?step=6`, { demo }),
+    api<Forecast>(`/forecast/${bearing}?timestamp=${encodeURIComponent(ts)}`, { demo }),
   ]);
   const isLost = s.data.points.find((p) => p.timestamp === ts)?.signal_lost;
 
@@ -70,6 +71,12 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
               />
             </div>
           </div>
+          {fc.ok && fc.data.follows && (
+            <Callout level="advisory" title={`Likely following ${fc.data.follows.leader}`}>
+              {fc.data.follows.reason} Alerts on this bearing are capped at P2 and its diagnosis confidence is lowered. The score above still describes this sensor&apos;s own signal.
+            </Callout>
+          )}
+          {fc.ok && <ForecastPanel f={fc.data} />}
           <Section title="How each factor scored">
             <div className="panels overflow-x-auto">
               <table className="w-full min-w-[48rem] text-sm">
@@ -138,5 +145,45 @@ export default async function RiskPage({ searchParams }: { searchParams: Promise
         )}
       </Section>
     </>
+  );
+}
+
+function hours(h: number | null | undefined): string {
+  if (h == null) return "more than 14 days";
+  return h >= 48 ? `${num(h / 24, 1)} days` : `${num(h, 0)} h`;
+}
+
+/** Time to the estimated Zone C level, with its range and the backtest result next to it, so nobody reads it as a promise. */
+function ForecastPanel({ f }: { f: Forecast }) {
+  const b = f.backtest;
+  return (
+    <Section title="Time to estimated Zone C" note={`Trend of RMS acceleration over the last ${f.window_hours} h, to ${num(f.target_rms_g, 3)} g`}>
+      <div className="panels lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+        <div className="p-6">
+          {f.status === "forecast" ? (
+            <>
+              <p className="text-sm text-muted">Could be as soon as</p>
+              <p className="measured mt-1 text-4xl leading-none tracking-[-0.03em] text-ink">{hours(f.range_hours?.[0])}</p>
+              <p className="mt-3 text-sm text-ink-2">Central estimate {hours(f.hours_to_zone_c)}, slowest {hours(f.range_hours?.[1])}. {f.reason}</p>
+            </>
+          ) : f.status === "reached" ? (
+            <p className="text-lg text-ink">At or above the Zone C level now.</p>
+          ) : (
+            <>
+              <p className="text-lg text-ink">No forecast</p>
+              <p className="mt-2 text-sm text-ink-2">{f.reason}</p>
+            </>
+          )}
+        </div>
+        <div className="p-6 text-sm text-ink-2">
+          <p>Zone C here is the indicative zone estimated from acceleration, not a measured velocity. It is the point where ISO 10816-3 says to plan a repair.</p>
+          {b && (
+            <p className="mt-3">
+              Backtest on BRG-01, the one bearing that failed: the central estimate said more time was left than there was in {num(b.optimistic_share * 100, 0)}% of {b.forecasts_made} forecasts, by a median {num(b.median_abs_error_h, 0)} h. The &ldquo;as soon as&rdquo; figure was off by a median {num(b.fast_bound_median_abs_error_h, 0)} h and still too late {num(b.fast_bound_optimistic_share * 100, 0)}% of the time. Treat it as a lower bound on urgency, not a date. Source: <code>docs/EVALUATION.md</code>, section 6. <a href={`/api/forecast/${f.bearing_id}`}>Raw result</a>
+            </p>
+          )}
+        </div>
+      </div>
+    </Section>
   );
 }

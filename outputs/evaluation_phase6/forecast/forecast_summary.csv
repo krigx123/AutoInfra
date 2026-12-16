@@ -1,0 +1,4 @@
+window_h,issue_points,forecasts_made,coverage_share,median_abs_error_h,optimistic_share,fast_bound_median_abs_error_h,fast_bound_optimistic_share,truth_inside_range_share,control_hourly_forecasts,control_zone_c_within_72h
+6.0,328,173,0.527,21.7,0.751,8.9,0.439,0.491,17,15
+12.0,328,199,0.607,31.5,0.794,16.2,0.553,0.447,11,11
+24.0,328,188,0.573,46.8,1.0,11.9,0.739,0.261,0,0

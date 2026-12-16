@@ -91,8 +91,12 @@ class Note:
 
 # --------------------------------------------------------------------------- rules
 
-def evaluate_index(series: pd.DataFrame, bearing_id: str, idx: int, episodes=None) -> Trigger:
-    """Apply the rules to row `idx` of a chronological series."""
+def evaluate_index(series: pd.DataFrame, bearing_id: str, idx: int, episodes=None, onsets: Optional[pd.DataFrame] = None) -> Trigger:
+    """Apply the rules to row `idx` of a chronological series.
+
+    `onsets` is the fleet alarm table from services.fleet_context; when given, a bearing that is following
+    another bearing's earlier alarm (likely transmitted vibration) is capped at P2 with the reason stated.
+    """
     from risk.risk_engine import compute_risk, inputs_from_series
 
     row = series.iloc[idx]
@@ -131,6 +135,14 @@ def evaluate_index(series: pd.DataFrame, bearing_id: str, idx: int, episodes=Non
     if not fired:
         return Trigger(ts, "", "", [], risk.score, normal=not lost and not flagged)
     fired.sort(key=lambda f: -RANK[f[0]])
+    if onsets is not None and not lost and RANK[fired[0][0]] >= RANK["P3"]:
+        from services.fleet_context import CONFIG as FLEET, leader_for
+
+        lead = leader_for(bearing_id, ts, onsets() if callable(onsets) else onsets)
+        if lead:
+            cap = FLEET["follower_cap"]
+            top = cap if RANK[fired[0][0]] > RANK[cap] else fired[0][0]
+            fired = [(top, "LIKELY_TRANSMITTED", lead["reason"])] + [(cap if RANK[p] > RANK[cap] else p, k, r) for p, k, r in fired]
     return Trigger(ts, fired[0][0], fired[0][1], [f[2] for f in fired], risk.score, normal=False)
 
 
@@ -151,7 +163,9 @@ def step(open_note: Optional[Note], trig: Trigger, bearing_id: str, normal_run: 
         open_note.risk_score = trig.risk_score
         # Keep why it opened, plus one line for the newest reading, so the list never grows with near-duplicates.
         opening = [r for r in open_note.reasons if not r.startswith(LATEST)]
-        open_note.reasons = opening + [LATEST + trig.reasons[0][0].lower() + trig.reasons[0][1:]]
+        first = trig.reasons[0]
+        first = first[0].lower() + first[1:] if first[1:2].islower() else first
+        open_note.reasons = opening + [LATEST + first]
         open_note.changed = True
         touched.append(open_note)
         return open_note, touched
@@ -171,6 +185,7 @@ def title_for(note: Note) -> str:
         "RISK_CRITICAL": "critical risk", "ISO_ZONE_D": "estimated ISO Zone D", "DAQ_SATURATION": "sensor saturated on a flagged reading",
         "RISK_HIGH": "high risk, persistent alarms", "ISO_ZONE_C": "estimated ISO Zone C", "SENSOR_FAULT": "signal lost",
         "ANOMALY_EPISODE": "anomaly episode started", "THRESHOLD_CROSSING": "reading above threshold",
+        "LIKELY_TRANSMITTED": "rising with an earlier fault elsewhere",
     }
     return f"{note.priority} {p['label']}: {note.component_id}, {words.get(note.kind, note.kind.lower())}"
 
@@ -262,6 +277,10 @@ def evaluate_new_snapshots(snapshots: Iterable[Any]) -> List[Dict[str, Any]]:
     for s in snapshots:
         by_bearing.setdefault(s.bearing_id, []).append(pd.Timestamp(s.timestamp))
     saved: List[Dict[str, Any]] = []
+    from services import fleet_context
+
+    fleet_context.invalidate()
+    onsets = fleet_context._fleet_onsets  # built on first use only: most live readings fire nothing
     for bearing, stamps in by_bearing.items():
         series, _ = load_series(bearing)
         series = series.sort_values("timestamp").reset_index(drop=True)
@@ -273,7 +292,7 @@ def evaluate_new_snapshots(snapshots: Iterable[Any]) -> List[Dict[str, Any]]:
             if len(hits) == 0:
                 continue
             idx = int(hits[0])
-            trig = evaluate_index(series, bearing, idx, episodes)
+            trig = evaluate_index(series, bearing, idx, episodes, onsets)
             open_note, t = step(open_note, trig, bearing, _normal_run_before(series, idx))
             for n in t:
                 touched[n.dedupe_key] = n
@@ -318,6 +337,14 @@ def backfill(bearings: Optional[List[str]] = None) -> Dict[str, int]:
     """Replay every stored reading through the rules (idempotent). Never delivers."""
     from services.history_service import derive_fault_episodes, load_series
 
+    from sqlalchemy import delete
+
+    from database.connection import get_session
+    from database.models.models import Notification
+    from services import fleet_context
+
+    fleet_context.invalidate()
+    onsets = fleet_context._fleet_onsets()
     counts: Dict[str, int] = {}
     for bearing in bearings or ["BRG-01", "BRG-02", "BRG-03", "BRG-04"]:
         series, _ = load_series(bearing)
@@ -327,12 +354,19 @@ def backfill(bearings: Optional[List[str]] = None) -> Dict[str, int]:
         all_notes: Dict[str, Note] = {}
         normal_run = 0
         for i in range(len(series)):
-            trig = evaluate_index(series, bearing, i, episodes)
+            trig = evaluate_index(series, bearing, i, episodes, onsets)
             normal_run = normal_run + 1 if trig.normal else 0
             open_note, touched = step(open_note, trig, bearing, normal_run)
             for n in touched:
                 all_notes[n.dedupe_key] = n
         _save(all_notes.values(), backfilled=True)
+        # Drop rebuilt history the current rules no longer produce (e.g. after a rule change); live alerts stay.
+        with get_session() as session:
+            session.execute(delete(Notification).where(
+                Notification.component_id == bearing, Notification.backfilled.is_(True),
+                Notification.dedupe_key.notin_(list(all_notes)),
+            ))
+            session.commit()
         counts[bearing] = len(all_notes)
     return counts
 

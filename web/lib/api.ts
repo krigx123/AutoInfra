@@ -193,3 +193,10 @@ export type IngestResult = {
   batch_id: string; source: string; filename: string | null; snapshots: ScoredSnapshot[]; inserted: number;
   skipped_existing: number; flagged: number; warnings: string[]; notifications: { title: string; priority: string; change?: string }[]; dry_run: boolean;
 };
+export type Follows = { leader: string; leader_onset: string; own_onset: string | null; lead_hours: number; reason: string };
+export type Forecast = {
+  bearing_id: string; timestamp: string; target_rms_g: number; status: "forecast" | "no_forecast" | "reached";
+  hours_to_zone_c: number | null; range_hours: [number | null, number | null] | null; eta: string | null; reason: string;
+  window_hours: number; follows: Follows | null;
+  backtest: { forecasts_made: number; issue_points: number; median_abs_error_h: number; optimistic_share: number; fast_bound_median_abs_error_h: number; fast_bound_optimistic_share: number; truth_inside_range_share: number } | null;
+};

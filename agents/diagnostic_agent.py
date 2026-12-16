@@ -180,6 +180,16 @@ class DiagnosticAgent(BaseAgent):
             if clipping:
                 confidence *= 0.9
             confidence = min(confidence, CONFIDENCE_CEILING)
+        follower = None
+        if code not in ("SIGNAL_LOSS", "NOMINAL") and ts:
+            try:
+                from services.fleet_context import CONFIG as FLEET, leader_for
+
+                follower = leader_for(comp, ts)
+            except Exception:  # fleet context is advisory; never block a diagnosis
+                follower = None
+            if follower:
+                confidence *= FLEET["follower_confidence"]
         confidence = round(_clip01(confidence), 3)
 
         ref = f"anomaly_events:{comp}@{ts}"
@@ -212,6 +222,11 @@ class DiagnosticAgent(BaseAgent):
                 source_type="telemetry", reference=ref,
                 claim="DAQ clipping at +-5 V: peak amplitude and kurtosis are truncated (lower bounds).",
             ))
+        if follower:
+            evidence.append(EvidenceCitation(
+                source_type="telemetry", reference=f"anomaly_events:{follower['leader']}@{follower['leader_onset']}",
+                claim=follower["reason"],
+            ))
         for c in (matching or chunks)[:2]:
             evidence.append(EvidenceCitation(
                 source_type="document", reference=c.chunk_id, claim=f"Reference guidance relevant to {code}.",
@@ -235,11 +250,15 @@ class DiagnosticAgent(BaseAgent):
             + (f", capped at {CONFIDENCE_CEILING:.2f} pending physical inspection" if code != "SIGNAL_LOSS" else "")
             + (" (fixed for signal loss)" if code == "SIGNAL_LOSS" else "") + "."
         )
+        if follower:
+            parts.append(f"Confidence then x {FLEET['follower_confidence']:.1f}: {follower['reason']}")
         if not matching:
             parts.append("No retrieved manual chunk explicitly describes this signature; literature support is partial.")
 
         alternatives = [HYPOTHESES[c]["text"] for c in ("ADVANCED_SPALLING", "INCIPIENT_RACEWAY_DEFECT", "DISTRIBUTED_DEGRADATION")
                         if c != code][:2]
+        if follower:
+            alternatives = [f"No fault on this bearing: vibration transmitted from {follower['leader']}"] + alternatives[:1]
         quality = "SIGNAL_LOSS" if code == "SIGNAL_LOSS" else ("DAQ_CLIPPED" if clipping else "OK")
 
         diagnosis = DiagnosisPayload(

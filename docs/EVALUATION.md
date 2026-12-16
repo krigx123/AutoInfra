@@ -146,8 +146,8 @@ is what was checked.
 | Document citation excerpts that occur verbatim in the cited chunk | 100 % |
 | Numbers with units (mm/s, Hz, g, deg C, days, hours, RPM, kW, V, %) checked | 72 |
 | Numbers with units found in neither retrieved text nor the system's own measurements or calculations | **0** |
-| End-to-end latency per report | 79.2 ms median warm; 3.9 s for the first, cold report (index and model loading) |
-| Median latency by node | history 38.3 ms, diagnostic 32.6 ms, report 3.3 ms, compliance 1.1 ms, risk 1.0 ms, maintenance 0.4 ms |
+| End-to-end latency per report | 117.8 ms median warm; 5.7 s for the first, cold report (index and model loading). Rerun after the fleet-context rule was added; the previous run measured 79.2 ms and 3.9 s |
+| Median latency by node | history 48.7 ms, diagnostic 45.3 ms, compliance 15.4 ms, report 5.0 ms, maintenance 2.7 ms, risk 1.4 ms |
 
 The checker is tested in `tests/test_evaluation_grounding.py`. That test adds a forged directive
 with an invented "11.7 mm/s" limit, an invented "37 hours" and a fake chunk id; the checker flags
@@ -222,7 +222,30 @@ last 100 BRG-01 snapshots fall short of HIGH.
 
 ![report elements](../outputs/evaluation_phase6/comparison/report_elements.png)
 
-## 6. Limitations
+## 6. Fleet context and time-to-Zone-C forecast
+
+Script: `python -m evaluation.eval_forecast`. Outputs: `outputs/evaluation_phase6/fleet_context/` and
+`outputs/evaluation_phase6/forecast/` (CSV, JSON, `forecast_backtest_BRG01.png`).
+
+**Fleet context.** The same notification rules and diagnostic agent, run with and without the follower rule
+(`services/fleet_context.py`):
+
+| Bearing | P1 readings without → with | Median diagnosis confidence from 18 Feb, without → with |
+|---|---|---|
+| BRG-01 | 14 → 14 | 0.900 → 0.900 |
+| BRG-02 | 1 → 0 | 0.520 → 0.312 |
+| BRG-03 | 0 → 0 | 0.407 → 0.244 |
+| BRG-04 | 0 → 0 | 0.629 → 0.378 |
+
+**Forecast backtest.** At each BRG-01 snapshot from its sustained-alarm onset to the first indicative Zone C
+reading (19 Feb 04:22), a forecast was issued from the readings up to then and compared with the hours that
+actually remained. With the 24 h window used in the app, 188 of 328 issue points produced a forecast; the
+central estimate was too optimistic every time (median error 46.8 h); the "as soon as" bound had a median error
+of 11.9 h and was too optimistic 74% of the time; no healthy bearing was forecast to reach Zone C within 72 h.
+Shorter windows are less optimistic on BRG-01 but forecast Zone C on healthy bearings (table in
+`docs/LIMITATIONS.md`). This is one failure; it is a description of behaviour here, not a validated accuracy.
+
+## 7. Limitations
 
 * **Proxy labels.** Real per-snapshot fault labels do not exist for IMS. Precision and F1 depend
   on the chosen K, and control alarms near the end of the run may be real coupled vibration
@@ -233,8 +256,9 @@ last 100 BRG-01 snapshots fall short of HIGH.
   is easy and the scores will not carry over to real OEM documentation.
 * **Hallucination check.** It is rounding-tolerant and only checks numbers with units (section 4).
 * **No LLM variants.** The LLM-only and LLM+RAG rows are empty.
-* **No cross-channel diagnosis.** Controls receive confident "distributed degradation" diagnoses
-  late in the run. A cross-channel rule that attributes shared vibration to the worst bearing
-  would be the next improvement.
+* **Cross-channel rule tuned on one run.** Controls used to receive confident "distributed degradation"
+  diagnoses late in the run; the fleet-context rule (section 6) now lowers them, but its settings were chosen
+  on the only failure available.
+* **Forecast is optimistic.** See section 6.
 * **ISO zone is estimated.** The zone is derived from acceleration at a stated frequency (BPFO
   236.4 Hz at 2000 RPM). It is indicative only, not a certified ISO 10816-3 velocity measurement.

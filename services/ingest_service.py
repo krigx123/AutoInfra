@@ -259,6 +259,9 @@ def invalidate_caches() -> None:
     from services import fleet_service
 
     fleet_service._bearing_status_cached.cache_clear()
+    from services import fleet_context
+
+    fleet_context.invalidate()
 
 
 def ingest(rows: List[Dict[str, Any]], source: str, filename: Optional[str] = None, dry_run: bool = False) -> IngestResult:
