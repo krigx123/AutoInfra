@@ -4,9 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 export const NAV: { group: string; items: [string, string][] }[] = [
-  { group: "Monitor", items: [["Fleet overview", "/app/fleet"], ["Asset register", "/app/assets"], ["Telemetry trends", "/app/trends"]] },
+  { group: "Monitor", items: [["Fleet overview", "/app/fleet"], ["Notifications", "/app/notifications"], ["Asset register", "/app/assets"], ["Telemetry trends", "/app/trends"]] },
   { group: "Diagnose", items: [["Anomaly inspector", "/app/inspector"], ["Risk assessment", "/app/risk"], ["Manual search", "/app/manuals"], ["ISO 10816-3 check", "/app/iso"]] },
-  { group: "Act", items: [["Incident report", "/app/report"]] },
+  { group: "Act", items: [["Incident report", "/app/report"], ["Upload data", "/app/upload"]] },
 ];
 
 function Links({ onNavigate }: { onNavigate?: () => void }) {

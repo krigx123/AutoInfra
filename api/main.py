@@ -42,7 +42,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 os.chdir(REPO_ROOT)  # RAG index paths are repo-relative
 
-from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -363,3 +363,94 @@ def evaluation_lead_time(bearing_id: str = "BRG-01", approach: str = "shared", p
         "source_file": "outputs/evaluation_phase6/ml/ml_summary.json",
         "method_doc": "docs/EVALUATION.md#1-anomaly-detection-ml",
     }
+
+
+# --------------------------------------------------------------------------- live data and notifications
+
+MAX_UPLOAD_BYTES = 8 * 1024 * 1024
+
+
+async def _read_upload(file: UploadFile) -> bytes:
+    content = await file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="The file is over 8 MB. Upload one snapshot (about 1 MB) or a smaller CSV at a time.")
+    if not content:
+        raise HTTPException(status_code=400, detail="The file is empty.")
+    return content
+
+
+def _ingest_call(fn, *args, dry_run: bool):
+    from services.ingest_service import IngestError
+
+    if not dry_run:
+        _require_db()
+    try:
+        return fn(*args, dry_run=dry_run).to_dict()
+    except IngestError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/ingest/raw")
+async def ingest_raw(file: UploadFile = File(...), timestamp: Optional[str] = Form(None), dry_run: bool = Form(False)):
+    """Upload one raw IMS snapshot file (4 or 8 columns of samples). Scored, stored, notified."""
+    from services.ingest_service import ingest_raw as run
+
+    content = await _read_upload(file)
+    return _ingest_call(run, content, file.filename or "", timestamp, dry_run=dry_run)
+
+
+@app.post("/ingest/features")
+async def ingest_features(file: UploadFile = File(...), dry_run: bool = Form(False)):
+    """Upload a CSV of features: timestamp, bearing_id, rms, kurtosis, peak_to_peak (+ min/max)."""
+    from services.ingest_service import ingest_feature_csv as run
+
+    content = await _read_upload(file)
+    return _ingest_call(run, content, file.filename or "", dry_run=dry_run)
+
+
+@app.get("/ingest/batches")
+def ingest_batches(limit: int = Query(20, ge=1, le=200)):
+    _require_db()
+    from services.ingest_service import list_batches
+
+    return {"items": list_batches(limit)}
+
+
+@app.get("/notifications")
+def notifications(status: str = Query("active"), priority: Optional[str] = None, bearing_id: Optional[str] = None, limit: int = Query(100, ge=1, le=500)):
+    """Prioritised notifications. status: active (default), all, OPEN, ACKNOWLEDGED, SNOOZED, RESOLVED, SUPERSEDED."""
+    _require_db()
+    from services.notification_service import list_notifications
+
+    return list_notifications(status=status, priority=priority, bearing_id=bearing_id, limit=limit)
+
+
+class NotificationAction(schemas._Base):
+    action: str
+    user: Optional[str] = None
+    snooze_hours: Optional[float] = None
+    note: Optional[str] = None
+
+
+@app.post("/notifications/{notification_id}/action")
+def notification_action(notification_id: str, body: NotificationAction):
+    _require_db()
+    from services.notification_service import act
+
+    if body.action == "acknowledge" and not (body.user or "").strip():
+        raise HTTPException(status_code=422, detail="Say who is acknowledging: user is required.")
+    try:
+        return act(notification_id, body.action, body.user, body.snooze_hours, body.note)
+    except KeyError:
+        raise HTTPException(status_code=404, detail="No such notification")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/notifications/rebuild")
+def notifications_rebuild():
+    """Run every stored reading through the notification rules (idempotent, never delivers)."""
+    _require_db()
+    from services.notification_service import backfill
+
+    return {"notifications_by_bearing": backfill()}

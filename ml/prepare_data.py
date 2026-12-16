@@ -21,7 +21,7 @@ from pyspark.sql import SparkSession
 
 # Paths
 HDFS_PATH = "hdfs://localhost:9000/autoinfra/processed/features/ims_dataset2"
-PROCESSED_DIR = Path("/home/ashis/AutoInfra/data/processed")
+PROCESSED_DIR = Path(__file__).resolve().parent.parent / "data" / "processed"
 PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
 
 # Selected features based on Advanced EDA (eliminating multicollinearity)

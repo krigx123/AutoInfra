@@ -40,6 +40,7 @@ def main() -> None:
     ap.add_argument("--prod", action="store_true", help="build and serve the production web app")
     ap.add_argument("--api-port", type=int, default=8000)
     ap.add_argument("--web-port", type=int, default=3000)
+    ap.add_argument("--db-name", help="use another PostgreSQL database, e.g. autoinfra_replay for the live replay")
     args = ap.parse_args()
 
     if not (WEB / "node_modules").exists():
@@ -49,6 +50,9 @@ def main() -> None:
         subprocess.check_call([npm(), "run", "build"], cwd=WEB)
 
     env = {**os.environ, "AUTOINFRA_API_URL": f"http://127.0.0.1:{args.api_port}"}
+    if args.db_name:
+        env["DB_NAME"] = args.db_name
+        print(f"[run_app] API uses database {args.db_name}")
     api_cmd = [venv_python(), "-m", "uvicorn", "api.main:app", "--port", str(args.api_port)]
     if not args.prod:
         api_cmd.append("--reload")

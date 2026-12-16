@@ -11,6 +11,8 @@ const ROUTES: [string, string][] = [
   ["/app/manuals", "Manual search"],
   ["/app/iso", "ISO 10816-3 check"],
   ["/app/report", "Incident report"],
+  ["/app/notifications", "Notifications"],
+  ["/app/upload", "Upload data"],
 ];
 
 function watchErrors(page: Page) {
@@ -74,4 +76,20 @@ test("how-it-works tabs work from the keyboard", async ({ page }) => {
   const second = page.getByRole("tab").nth(1);
   await expect(second).toBeFocused();
   await expect(second).toHaveAttribute("aria-selected", "true");
+});
+
+test("header links open alerts to the notification centre", async ({ page }) => {
+  await page.goto("/app/fleet");
+  await page.getByRole("link", { name: /^Notifications: / }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Notifications");
+  await expect(page.getByRole("button", { name: /^Acknowledge: / }).first()).toBeVisible();
+});
+
+test("upload page checks a raw snapshot without storing it", async ({ page }) => {
+  await page.goto("/app/upload");
+  const rows = Array.from({ length: 2048 }, (_, i) => [0, 1, 2, 3].map((c) => (0.07 * Math.sin(i * (c + 1) * 0.37)).toFixed(4)).join("\t")).join("\n");
+  await page.setInputFiles("input[type=file]", { name: "2004.02.19.06.32.39", mimeType: "text/plain", buffer: Buffer.from(rows) });
+  await page.getByRole("button", { name: "Score readings" }).click();
+  await expect(page.getByText("Checked, nothing stored.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("cell", { name: "BRG-04" })).toBeVisible();
 });

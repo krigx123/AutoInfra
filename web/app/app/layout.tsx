@@ -5,10 +5,11 @@ import { api, demoRequested, type Health } from "@/lib/api";
 import { dateTime } from "@/lib/format";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const [health, demo, fleetTs] = await Promise.all([
+  const [health, demo, fleetTs, alerts] = await Promise.all([
     api<Health>("/health"),
     demoRequested(),
     api<{ points: { timestamp: string }[] }>("/bearings/BRG-01/series?step=100"),
+    api<{ open_by_priority: Record<string, number> }>("/notifications?limit=1"),
   ]);
   const dbDown = health.ok && !health.data.database.ok;
   const last = fleetTs.ok ? fleetTs.data.points[fleetTs.data.points.length - 1]?.timestamp : null;
@@ -18,7 +19,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AppNav />
       <div className="min-w-0 flex-1">
         {demo && dbDown && <DemoBanner />}
-        <AppHeader health={health.ok ? health.data : null} apiUp={health.ok} lastSnapshot={last ? dateTime(last) : null} />
+        <AppHeader health={health.ok ? health.data : null} apiUp={health.ok} lastSnapshot={last ? dateTime(last) : null} openAlerts={alerts.ok ? alerts.data.open_by_priority : null} />
         <main id="content" className="mx-auto max-w-[80rem] px-6 pt-8 pb-24 lg:px-10">{children}</main>
       </div>
     </div>

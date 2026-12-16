@@ -146,6 +146,16 @@ def main() -> None:
 
     ingest_data()
 
+    _log("Model checkpoint (retrained from seed only if missing, then verified against the stored scores)")
+    from ml import reproduce_checkpoint
+
+    reproduce_checkpoint.main([])
+
+    _log("Rebuilding priority notifications from the recorded run (idempotent)")
+    from services.notification_service import backfill
+
+    print(backfill())
+
     if not args.skip_rag:
         _log("Rebuilding RAG index")
         from rag.ingest_docs import run_ingestion

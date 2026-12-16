@@ -1,0 +1,11 @@
+{
+  "checkpoint": "outputs/models/autoencoder_SHARED.pt",
+  "rows_compared": 3936,
+  "threshold_q99_rescored": 0.5896565604495444,
+  "threshold_q99_stored": 0.5896557643391341,
+  "flag_agreement": 1.0,
+  "flags_rescored": 538,
+  "flags_stored": 538,
+  "max_relative_error_difference": 0.00034982606274885583,
+  "median_relative_error_difference": 5.996666792739562e-07
+}

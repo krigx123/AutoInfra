@@ -169,3 +169,27 @@ export function pickBearing(param: string | string[] | undefined, ids: string[] 
 export function one(param: string | string[] | undefined): string | undefined {
   return Array.isArray(param) ? param[0] : param;
 }
+
+export type Notification = {
+  notification_id: string; component_id: string; priority: "P1" | "P2" | "P3" | "P4"; priority_label: string; kind: string;
+  title: string; message: string; reasons: string[]; respond_within_hours: number | null; action: string;
+  first_event_at: string; last_event_at: string; occurrences: number; risk_score: number | null; status: string;
+  acknowledged_by: string | null; acknowledged_at: string | null; snoozed_until: string | null; note: string | null;
+  backfilled: boolean; delivered: string[]; overdue: boolean; created_at: string | null;
+};
+export type NotificationList = {
+  items: Notification[]; open_by_priority: Record<string, number>; total: number;
+  priorities: Record<string, { label: string; respond_within_hours: number | null; action: string }>;
+};
+export type IngestBatch = {
+  batch_id: string; source: string; filename: string | null; rows_received: number; rows_inserted: number;
+  rows_skipped: number; rows_flagged: number; warnings: string[]; created_at: string | null;
+};
+export type ScoredSnapshot = {
+  bearing_id: string; timestamp: string; reconstruction_error: number; threshold: number; ratio: number;
+  anomaly_status: string; clipping_flag: boolean; telemetry: Record<string, number>; stored: boolean; note: string | null;
+};
+export type IngestResult = {
+  batch_id: string; source: string; filename: string | null; snapshots: ScoredSnapshot[]; inserted: number;
+  skipped_existing: number; flagged: number; warnings: string[]; notifications: { title: string; priority: string; change?: string }[]; dry_run: boolean;
+};

@@ -119,3 +119,52 @@ class DocumentChunk(Base):
     page_number: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class IngestBatch(Base):
+    """One upload or replay step: where new readings came from (added in migration a1c4e2f9d8b1)."""
+    __tablename__ = "ingest_batches"
+
+    batch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    source: Mapped[str] = mapped_column(String(40), nullable=False)
+    filename: Mapped[str | None] = mapped_column(String(255))
+    rows_received: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_inserted: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_skipped: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rows_flagged: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    warnings: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Notification(Base):
+    """A prioritised alert for a bearing (added in migration a1c4e2f9d8b1)."""
+    __tablename__ = "notifications"
+    __table_args__ = (
+        UniqueConstraint("dedupe_key", name="uq_notification_dedupe"),
+        CheckConstraint("priority IN ('P1','P2','P3','P4')", name="ck_notification_priority"),
+        CheckConstraint("status IN ('OPEN','ACKNOWLEDGED','SNOOZED','RESOLVED','SUPERSEDED')", name="ck_notification_status"),
+    )
+
+    notification_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    machine_id: Mapped[str] = mapped_column(String(100), ForeignKey("machines.machine_id"), nullable=False)
+    component_id: Mapped[str] = mapped_column(String(100), ForeignKey("components.component_id"), nullable=False)
+    priority: Mapped[str] = mapped_column(String(2), nullable=False)
+    kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False)
+    message: Mapped[str] = mapped_column(Text, nullable=False)
+    reasons: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    respond_within_hours: Mapped[float | None] = mapped_column(Float)
+    first_event_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_event_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    occurrences: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    risk_score: Mapped[float | None] = mapped_column(Float)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="OPEN")
+    acknowledged_by: Mapped[str | None] = mapped_column(String(100))
+    acknowledged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    snoozed_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    note: Mapped[str | None] = mapped_column(Text)
+    backfilled: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    delivered: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
+    dedupe_key: Mapped[str] = mapped_column(String(255), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
