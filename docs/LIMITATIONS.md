@@ -52,7 +52,11 @@ was gitignored, so nothing could be scored again.
 
 **Measured.** Scoring the 3,936 recorded feature rows through the upload path reproduces every stored error
 (flag agreement 1.0, largest relative difference 0.014%, both clipping events detected). The full replay
-streamed 984 snapshots in 254 s and produced the same notifications as rebuilding them from history.
+streamed 984 snapshots in 254 s and produced the same notifications as rebuilding them from history. After the
+fleet-context rule (section 1) was added, the replay was run again into a fresh database: the 52 notifications
+it raised are identical to the rebuilt history (bearing, priority, kind, status, times, occurrences). That rerun
+was slower because the fleet table is rebuilt from the database after every stored snapshot; its time was not
+recorded.
 
 ### 3. No alerting
 
