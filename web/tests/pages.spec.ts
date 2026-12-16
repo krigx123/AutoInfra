@@ -60,7 +60,7 @@ test("report page writes a cited report and records a sign-off", async ({ page }
   expect(await sources.count()).toBeGreaterThan(0);
   await expect(page.getByRole("region", { name: "Sources" })).toContainText("page");
 
-  await page.getByLabel("Technician ID").fill("E2E-TEST");
+  await page.getByLabel("Badge or employee ID (optional)").fill("E2E-TEST");
   await page.getByLabel("Fault confirmed").check();
   await page.getByLabel("What you did").fill("Automated end-to-end test of the sign-off form.");
   await page.getByRole("button", { name: "Sign off" }).click();

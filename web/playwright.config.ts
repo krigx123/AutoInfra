@@ -27,6 +27,13 @@ export default defineConfig({
     trace: "off",
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_PATH ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_PATH } : {},
   },
+  // Sign-in: "setup" creates one account per role and saves their sessions; pages.spec runs as the
+  // administrator, auth.spec switches roles itself; "teardown" deletes the accounts.
+  projects: [
+    { name: "setup", testMatch: /auth\.setup\.ts/, teardown: "teardown" },
+    { name: "teardown", testMatch: /auth\.teardown\.ts/ },
+    { name: "app", testMatch: /\.spec\.ts/, dependencies: ["setup"], use: { storageState: path.join(__dirname, "tests", ".auth", "admin.json") } },
+  ],
   webServer: external
     ? undefined
     : [

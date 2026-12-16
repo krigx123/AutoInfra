@@ -120,9 +120,10 @@ def test_notification_routes_and_actions():
     assert active, body
     nid = active[0]["notification_id"]
     try:
-        assert c.post(f"/notifications/{nid}/action", json={"action": "acknowledge"}).status_code == 422  # needs a name
-        ack = c.post(f"/notifications/{nid}/action", json={"action": "acknowledge", "user": "tech-7"})
-        assert ack.status_code == 200 and ack.json()["status"] == "ACKNOWLEDGED" and ack.json()["acknowledged_by"] == "tech-7"
+        # Since authentication, the acknowledger is the signed-in user; a name sent in the body is ignored.
+        ack = c.post(f"/notifications/{nid}/action", json={"action": "acknowledge", "user": "someone-else"})
+        assert ack.status_code == 200 and ack.json()["status"] == "ACKNOWLEDGED"
+        assert ack.json()["acknowledged_by"].startswith("Pytest Admin")
         snooze = c.post(f"/notifications/{nid}/action", json={"action": "snooze", "snooze_hours": 2})
         assert snooze.json()["status"] == "SNOOZED" and snooze.json()["snoozed_until"]
         assert c.post(f"/notifications/{nid}/action", json={"action": "resolve"}).json()["status"] == "RESOLVED"
