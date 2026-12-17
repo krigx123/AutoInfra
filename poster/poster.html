@@ -7,10 +7,10 @@
 @page { size: 210mm 297mm; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-  --navy: #0b2a6b; --navy2: #123a8c; --gold: #f5b700; --ink: #1a2233; --mute: #5a6478;
+  --navy: #0b2a6b; --navy2: #123a8c; --gold: #f5b700; --amber: #c98a00; --ink: #1a2233; --mute: #5a6478;
   --card: #eef1f8; --line: #c9d1e6; --accent: #1f5fd1; --ok: #1d7a46; --warn: #a15c00; --fill: #b0257a;
 }
-html, body { font-family: Inter, "Liberation Sans", sans-serif; color: var(--ink); font-size: 6.7pt; line-height: 1.26; }
+html, body { font-family: Inter, "Liberation Sans", sans-serif; color: var(--ink); font-size: 6.7pt; line-height: 1.27; }
 body { background: #8a93a6; }
 .page { width: 210mm; height: 297mm; background: #fff; position: relative; overflow: hidden;
   display: flex; flex-direction: column; margin: 0 auto 10mm; page-break-after: always; }
@@ -18,88 +18,88 @@ body { background: #8a93a6; }
 
 /* header */
 .hdr { background: linear-gradient(100deg, var(--navy) 0%, var(--navy2) 100%); color: #fff;
-  padding: 3.6mm 7mm 3.4mm; display: grid; grid-template-columns: 17mm 1fr 52mm; gap: 4mm; align-items: center; }
-.logo { width: 17mm; height: 17mm; border-radius: 50%; border: 0.6mm solid var(--gold); display: grid; place-items: center;
-  font-weight: 800; font-size: 11pt; color: var(--gold); letter-spacing: .5px; background: rgba(255,255,255,.06); }
-.college { color: var(--gold); font-weight: 800; font-size: 8.4pt; letter-spacing: .3px; }
-.dept { font-size: 7.4pt; opacity: .92; margin-top: .4mm; }
-.title { font-size: 16pt; font-weight: 800; line-height: 1.04; margin-top: 1.4mm; letter-spacing: -.3px; }
-.subtitle { font-size: 8pt; opacity: .92; margin-top: 1mm; }
-.people { font-size: 7.3pt; line-height: 1.38; }
-.people .lab { color: var(--gold); font-weight: 800; font-size: 6.6pt; letter-spacing: .6px; margin-top: 1.2mm; }
+  padding: 3.2mm 6mm 3mm; display: grid; grid-template-columns: 17mm 1fr 56mm; gap: 3.5mm; align-items: center; }
+.logo { width: 17mm; height: 17mm; border-radius: 50%; background: #fff; overflow: hidden; display: grid; place-items: center; }
+.logo img { width: 16.4mm; height: 16.4mm; }
+.college { color: var(--gold); font-weight: 800; font-size: 8.2pt; letter-spacing: .2px; }
+.dept { font-size: 7.4pt; opacity: .95; margin-top: .3mm; }
+.title { font-size: 17pt; font-weight: 800; line-height: 1.05; margin-top: 1mm; letter-spacing: -.3px; }
+.subtitle { font-size: 7.6pt; opacity: .92; margin-top: .9mm; }
+.people { font-size: 7pt; line-height: 1.34; }
+.people .lab { color: var(--gold); font-weight: 800; font-size: 6.4pt; letter-spacing: .6px; margin-top: 1mm; }
 .people .lab:first-child { margin-top: 0; }
 .fill { color: #ffd6ec; font-style: italic; }
 .fill-d { color: var(--fill); font-style: italic; }
 
 /* body */
-.body { flex: 1; min-height: 0; padding: 2.6mm 6mm 2mm; display: flex; flex-direction: column; gap: 1.75mm; }
-.card { background: var(--card); border: 0.25mm solid var(--line); border-radius: 2.4mm; padding: 2mm 3mm; }
-.h { display: flex; align-items: center; gap: 2mm; font-weight: 800; font-size: 9pt; color: var(--navy); margin-bottom: 1.2mm; }
-.n { width: 5.4mm; height: 5.4mm; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 7.6pt; flex: none; }
-.h .right { margin-left: auto; font-size: 7.4pt; color: var(--navy); font-weight: 700; }
-ul { padding-left: 3.6mm; } li { margin: .5mm 0; }
+.body { flex: 1; min-height: 0; padding: 2.2mm 5.5mm 1.6mm; display: flex; flex-direction: column; gap: 1.6mm; }
+.card { background: var(--card); border: 0.25mm solid var(--line); border-radius: 2.4mm; padding: 1.8mm 2.8mm; }
+.h { display: flex; align-items: center; gap: 2mm; font-weight: 800; font-size: 10pt; color: var(--navy); margin-bottom: 1.2mm; }
+.n { width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-size: 7.8pt; flex: none; }
+.h .right { margin-left: auto; font-size: 7pt; color: var(--navy); font-weight: 700; background: #dbe5fb; padding: .5mm 2mm; border-radius: 1.2mm; }
+ul { padding-left: 3.4mm; } li { margin: .2mm 0; }
 b { font-weight: 700; }
-.row { display: grid; gap: 2.6mm; }
-.cols-2 { grid-template-columns: 1fr 1fr; }
-.small { font-size: 6.6pt; color: var(--mute); }
-.src { font-size: 5.9pt; color: var(--mute); margin-top: .8mm; }
-.src code, code { font-family: "JetBrains Mono", monospace; font-size: 5.8pt; }
+.row { display: grid; gap: 1.9mm; }
+.col { display: flex; flex-direction: column; gap: 1.9mm; min-height: 0; }
+.src { font-size: 5.7pt; color: var(--mute); margin-top: .5mm; }
+code { font-family: "JetBrains Mono", monospace; font-size: 5.6pt; }
+.note { font-size: 6.3pt; color: var(--mute); }
+.sub { font-weight: 800; color: var(--navy); font-size: 7pt; margin: 1.2mm 0 .6mm; }
 
-/* flow */
-.flow { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2.4mm; position: relative; }
-.step { background: #fff; border: 0.3mm solid var(--navy2); border-radius: 1.8mm; padding: 1mm 1mm; text-align: center; position: relative; }
-.step:not(:last-child)::after { content: "➤"; position: absolute; right: -2.35mm; top: 50%; transform: translateY(-50%); color: var(--accent); font-size: 6.4pt; }
+/* two-lane methodology */
+.flow { display: grid; grid-template-columns: 20mm 1fr 1fr 1fr 4mm 1.15fr 1fr 1fr 1fr; grid-template-rows: auto auto; gap: 1.6mm 2.2mm; align-items: stretch; }
+.lane { border-radius: 1.6mm; color: #fff; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 1.2mm; }
+.lane .t { font-weight: 800; font-size: 6.8pt; letter-spacing: .2px; } .lane .d { font-size: 5.9pt; opacity: .9; }
+.lane.a { background: var(--navy); } .lane.b { background: var(--amber); }
+.step { background: #fff; border: 0.3mm solid var(--navy2); border-radius: 1.6mm; padding: 1mm 1.2mm; text-align: center; position: relative; display: flex; flex-direction: column; justify-content: center; }
+.step.b { border-color: var(--amber); background: #fff8e8; }
+.step.b .t { color: #8a5a00; }
 .step .t { font-weight: 800; color: var(--navy); font-size: 7pt; line-height: 1.15; }
-.step .d { font-size: 6pt; color: var(--mute); margin-top: .5mm; line-height: 1.2; }
+.step .d { font-size: 5.9pt; color: var(--mute); margin-top: .4mm; line-height: 1.2; }
+.step.arr::after { content: "➜"; position: absolute; right: -2.4mm; top: 50%; transform: translateY(-50%); color: var(--navy); font-size: 6.6pt; }
+.join { display: grid; place-items: center; color: var(--navy); font-size: 9pt; }
+.step.out { border-color: var(--ok); background: #eef8f1; } .step.out .t { color: var(--ok); }
 
 /* tables */
-table { width: 100%; border-collapse: collapse; font-size: 6.2pt; background: #fff; }
-th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: .6mm 1.2mm; }
+table { width: 100%; border-collapse: collapse; font-size: 6.3pt; background: #fff; }
+th { background: var(--navy); color: #fff; text-align: left; font-weight: 700; padding: .65mm 1.2mm; }
 td { padding: .45mm 1.2mm; border-bottom: 0.2mm solid #dfe4f0; vertical-align: top; }
 tr:nth-child(even) td { background: #f7f8fc; }
-td.c, th.c { text-align: center; }
-td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.c, th.c { text-align: center; } td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tick { color: var(--navy); font-weight: 800; }
-.tag { display: inline-block; font-size: 5.8pt; font-weight: 700; padding: 0 1mm; border-radius: 1mm; }
+.tag { display: inline-block; font-size: 5.6pt; font-weight: 700; padding: 0 1mm; border-radius: 1mm; }
 .real { background: #dff3e7; color: var(--ok); } .proxy { background: #fdf0d9; color: var(--warn); }
-.good { color: var(--ok); font-weight: 700; } .bad { color: #b3261e; font-weight: 700; }
 
 /* figures */
-figure { background: #fff; border: 0.25mm solid var(--line); border-radius: 1.6mm; padding: 1.2mm; }
-figure img { width: 100%; display: block; border-radius: 1mm; }
-figcaption { font-size: 6.1pt; color: var(--mute); margin-top: .8mm; line-height: 1.25; }
-
-/* KPI tiles */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.8mm; margin-bottom: 1.8mm; }
-.kpi { background: #fff; border: 0.25mm solid var(--line); border-left: 1mm solid var(--navy); border-radius: 1.4mm; padding: 1.2mm 1.6mm; }
-.kpi .v { font-size: 11.5pt; font-weight: 800; color: var(--navy); line-height: 1.05; }
-.kpi .l { font-size: 6pt; color: var(--ink); line-height: 1.2; margin-top: .4mm; }
-.kpi .s { font-size: 5.4pt; color: var(--mute); margin-top: .4mm; font-family: "JetBrains Mono", monospace; }
+figure { background: #fff; border: 0.25mm solid var(--line); border-radius: 1.4mm; padding: 1mm; }
+figure img { width: 100%; display: block; border-radius: .8mm; }
+figcaption { font-size: 5.9pt; color: var(--mute); margin-top: .6mm; line-height: 1.22; }
+.shots { display: grid; grid-template-columns: 1fr 1fr; gap: 1.8mm; }
+.shots figure { padding: .8mm; }
 
 /* QR */
-.qrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; text-align:center; }
-.qr { display: flex; gap: 2mm; align-items: center; }
-.qrbox { width: 17mm; height: 17mm; border: 0.5mm solid var(--navy); border-radius: 1.6mm; flex: none; display: grid; place-items: center; background: #fff; }
-.qrbox div { width: 13.6mm; height: 13.6mm; border: 0.3mm dashed #9aa6c4; border-radius: 1mm; display: grid; place-items: center; text-align: center; font-size: 5.4pt; color: #8a94ad; line-height: 1.15; }
-.qrbox.sm { width: 14.5mm; height: 14.5mm; } .qrbox.sm div { width: 11.5mm; height: 11.5mm; font-size: 5pt; }
-.qr .t { font-weight: 800; color: var(--navy); font-size: 7.8pt; }
-.qr .d { font-size: 6.4pt; color: var(--mute); }
+.qrrow { display: grid; grid-template-columns: 0.75fr 1fr 1fr 1fr; gap: 3mm; align-items: center; }
+.qr { display: flex; gap: 2.2mm; align-items: center; }
+.qr img { width: 15mm; height: 15mm; flex: none; }
+.qrs3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; }
+.qrs3 .qr img { width: 13mm; height: 13mm; } .qrs3 .qr .t { font-size: 7.2pt; } .qrs3 .qr .d { font-size: 6pt; }
+.qr .t { font-weight: 800; color: var(--navy); font-size: 8.2pt; }
+.qr .d { font-size: 6.6pt; color: var(--mute); }
+.qrrow .h { margin: 0; }
 
-.refs { columns: 3; column-gap: 4mm; font-size: 5.7pt; line-height: 1.26; }
-.refs p { break-inside: avoid; margin-bottom: .7mm; }
+.refs { columns: 3; column-gap: 4mm; font-size: 5.7pt; line-height: 1.24; }
+.refs p { break-inside: avoid; margin-bottom: .6mm; }
 .refs i { font-style: italic; }
 
-.foot { background: var(--navy); color: #fff; font-size: 6.8pt; display: flex; justify-content: space-between; padding: 2mm 7mm; }
+.foot { background: var(--navy); color: #fff; font-size: 6.7pt; display: flex; justify-content: space-between; padding: 2mm 6mm; }
 
-.chips { display: flex; flex-wrap: wrap; gap: 1.2mm; margin-top: 1.2mm; }
-.chip { background: #dbe5fb; color: var(--navy); font-weight: 700; font-size: 6.4pt; padding: .4mm 1.6mm; border-radius: 1mm; }
-.note { font-size: 6.3pt; color: var(--mute); }
-#reverse { font-size: 7.2pt; }
-#reverse table { font-size: 6.9pt; }
-#reverse td { padding: .45mm 1.3mm; }
-#reverse th { padding: .9mm 1.4mm; }
-#reverse .note { font-size: 6.9pt; }
-#reverse .body { gap: 2.2mm; }
+/* reverse */
+#reverse { font-size: 7pt; }
+#reverse table { font-size: 6.6pt; }
+#reverse td { padding: .4mm 1.3mm; }
+#reverse th { padding: .8mm 1.3mm; }
+#reverse .note { font-size: 6.6pt; }
+#reverse .body { gap: 1.9mm; }
 </style>
 </head>
 <body>
@@ -107,12 +107,12 @@ figcaption { font-size: 6.1pt; color: var(--mute); margin-top: .8mm; line-height
 <!-- ======================= FRONT ======================= -->
 <section class="page" id="front">
   <header class="hdr">
-    <div class="logo">RV</div>
+    <div class="logo"><img src="img/rvce_logo.jpg" alt="RV logo"></div>
     <div>
       <div class="college">RV COLLEGE OF ENGINEERING® · BENGALURU – 560 059</div>
-      <div class="dept">Dept. of <span class="fill">[Department]</span> · EL Project · Team <span class="fill">[No.]</span></div>
-      <div class="title">AutoInfra: AI-Driven Predictive Maintenance &amp; Compliance Assistant</div>
-      <div class="subtitle">Unsupervised bearing-fault detection that ends in a cited, risk-scored, technician-signed incident report</div>
+      <div class="dept">Dept. of <span class="fill">[Department]</span> · EL Project</div>
+      <div class="title">AutoInfra: Predictive Maintenance<br>&amp; Compliance Assistant</div>
+      <div class="subtitle">Unsupervised bearing-fault detection with cited, risk-scored, technician-signed incident reports · SDG 9</div>
     </div>
     <div class="people">
       <div class="lab">STUDENTS</div>
@@ -121,7 +121,7 @@ figcaption { font-size: 6.1pt; color: var(--mute); margin-top: .8mm; line-height
       <div class="fill">[Student name 3] (1RV23XX000)</div>
       <div class="fill">[Student name 4] (1RV23XX000)</div>
       <div class="lab">PROJECT GUIDE</div>
-      <div class="fill">[Guide name]</div>
+      <div class="fill">[Guide name, designation, Dept.]</div>
     </div>
   </header>
 
@@ -130,9 +130,12 @@ figcaption { font-size: 6.1pt; color: var(--mute); margin-top: .8mm; line-height
     <div class="card">
       <div class="h"><span class="n">1</span>Objectives</div>
       <ul>
-        <li>To detect bearing degradation in 20 kHz vibration data <b>without labelled failures</b>, with a PySpark feature pipeline and a compact autoencoder trained in time order on NASA IMS run-to-failure data.</li>
-        <li>To turn every alarm into an <b>auditable incident report</b>: fault hypothesis, cited manual evidence, indicative ISO 10816-3 zone, deterministic 0–100 risk score, root cause and a <b>human sign-off</b> before any action.</li>
-        <li>To evaluate honestly: lead time, false alarms, grounding, generalisation over <b>7 bearing datasets</b> and a <b>7-model benchmark</b>, documenting every limitation.</li>
+        <li><b>Label-free detection:</b> detect bearing degradation in 20 kHz vibration data without failure labels (PySpark features + compact autoencoder).</li>
+        <li><b>Grounded diagnosis:</b> back every fault hypothesis and maintenance step with a cited manual page (RAG), or say "Insufficient evidence".</li>
+        <li><b>Explainable risk:</b> score each alarm 0–100 from six documented factors and an indicative ISO 10816-3 zone; no LLM sets the score.</li>
+        <li><b>Human in the loop:</b> nothing is acted on until a signed-in technician signs off; three roles, per-bearing access.</li>
+        <li><b>Generalisation:</b> test transfer to 6 other bearing datasets and rank against 6 other anomaly detectors.</li>
+        <li><b>Performance evaluation:</b> measure lead time, false alarms, retrieval and grounding quality; state every limitation.</li>
       </ul>
     </div>
 
@@ -140,127 +143,129 @@ figcaption { font-size: 6.1pt; color: var(--mute); margin-top: .8mm; line-height
     <div class="card">
       <div class="h"><span class="n">2</span>Methodology</div>
       <div class="flow">
-        <div class="step"><div class="t">Raw vibration</div><div class="d">IMS Test 2, 20 kHz, in HDFS</div></div>
-        <div class="step"><div class="t">PySpark features</div><div class="d">RMS, kurtosis, peak-to-peak</div></div>
-        <div class="step"><div class="t">Autoencoder</div><div class="d">77 params, Q99 threshold</div></div>
-        <div class="step"><div class="t">PostgreSQL 16</div><div class="d">assets, events, sign-offs</div></div>
-        <div class="step"><div class="t">RAG evidence</div><div class="d">FAISS, 3 manuals, cited pages</div></div>
-        <div class="step"><div class="t">LangGraph agents</div><div class="d">diagnosis, history, actions, ISO</div></div>
-        <div class="step"><div class="t">Risk engine</div><div class="d">6 factors → 0–100 score</div></div>
-        <div class="step"><div class="t">Report + sign-off</div><div class="d">RCA, citations, technician</div></div>
+        <div style="grid-column:1;grid-row:1" class="lane a"><div class="t">SENSOR DATA</div><div class="d">Detection</div></div>
+        <div style="grid-column:2;grid-row:1" class="step arr"><div class="t">Collect</div><div class="d">IMS-2, 20 kHz, HDFS</div></div>
+        <div style="grid-column:3;grid-row:1" class="step arr"><div class="t">Features</div><div class="d">PySpark: RMS, kurtosis, p-p</div></div>
+        <div style="grid-column:4;grid-row:1" class="step"><div class="t">Detect</div><div class="d">autoencoder; alarm above Q99</div></div>
+        <div style="grid-column:5;grid-row:1/span 2" class="join">➜</div>
+        <div style="grid-column:6;grid-row:1/span 2" class="step merge arr"><div class="t">Agents</div><div class="d">diagnosis, history, actions, ISO check; each claim cited</div></div>
+        <div style="grid-column:7;grid-row:1/span 2" class="step merge arr"><div class="t">Risk score</div><div class="d">0–100 from 6 rule-based factors</div></div>
+        <div style="grid-column:8;grid-row:1/span 2" class="step merge arr"><div class="t">Technician sign-off</div><div class="d">a person accepts or rejects</div></div>
+        <div style="grid-column:9;grid-row:1/span 2" class="step merge out"><div class="t">Web views</div><div class="d">fleet, risk, reports, alerts</div></div>
+        <div style="grid-column:1;grid-row:2" class="lane b"><div class="t">KNOWLEDGE DATA</div><div class="d">Grounding</div></div>
+        <div style="grid-column:2;grid-row:2" class="step b arr"><div class="t">Manuals</div><div class="d">3 PDFs incl. ISO 10816-3</div></div>
+        <div style="grid-column:3;grid-row:2" class="step b arr"><div class="t">Embed</div><div class="d">23 chunks, MiniLM vectors</div></div>
+        <div style="grid-column:4;grid-row:2" class="step b"><div class="t">Retrieve</div><div class="d">FAISS top-k + page</div></div>
       </div>
     </div>
 
-    <div class="row cols-2">
+    <div class="row" style="grid-template-columns: 1.3fr 0.7fr;">
       <!-- 3 Tools -->
       <div class="card">
         <div class="h"><span class="n">3</span>Tools used</div>
-        <ul>
-          <li><b>Hadoop HDFS + PySpark 4.3</b> batch feature job → Parquet</li>
-          <li><b>PyTorch 2.15</b> autoencoder; <b>scikit-learn</b> baselines (Isolation Forest, OC-SVM, LOF)</li>
-          <li><b>PostgreSQL 16</b> with SQLAlchemy 2 and Alembic migrations</li>
-          <li><b>FAISS</b> + MiniLM sentence embeddings for manual retrieval (RAG)</li>
-          <li><b>LangGraph</b> 6-step agent workflow; optional LLM narrative, number-guarded</li>
-          <li><b>FastAPI</b> + <b>Next.js 15 / React 19</b> web app (16 pages incl. admin)</li>
-          <li><b>Argon2id + JWT</b> sign-in with 3 roles (admin, engineer, technician)</li>
-          <li><b>pytest</b> and <b>Playwright</b> for backend and browser tests</li>
+        <ul style="columns:2; column-gap:5mm">
+          <li>Hadoop HDFS, PySpark 4.3, Parquet</li>
+          <li>PyTorch 2.15; scikit-learn baselines</li>
+          <li>PostgreSQL 16, SQLAlchemy 2, Alembic</li>
+          <li>FAISS, sentence-transformers MiniLM, PyMuPDF</li>
+          <li>LangGraph; optional Gemini narrative, number-guarded</li>
+          <li>FastAPI; Next.js 15, React 19, Tailwind</li>
+          <li>Argon2id passwords, JWT sessions, role-based access</li>
+          <li>pytest, Playwright, matplotlib</li>
         </ul>
       </div>
+      <div class="shots">
+        <figure><img src="img/risk.png" alt="Risk assessment page"><figcaption>Risk assessment: score at any snapshot, points by factor, forecast to estimated Zone C.</figcaption></figure>
+        <figure><img src="img/report.png" alt="Incident report page"><figcaption>Incident report: diagnosis, root cause, cited sources and technician sign-off.</figcaption></figure>
+      </div>
+    </div>
 
-      <!-- 4 Experimental work -->
-      <div class="card">
-        <div class="h"><span class="n">4</span>Experimental work</div>
-        <table>
-          <tr><th>Dataset</th><th>Labels</th><th>Role in the project</th></tr>
-          <tr><td>NASA IMS Test 2</td><td><span class="tag proxy">proxy</span></td><td>Production model: 984 snapshots × 4 bearings, 30/20/50 time split</td></tr>
-          <tr><td>NASA IMS Test 1, 3</td><td><span class="tag proxy">proxy</span></td><td>Generalisation; Test 3 also on its README period</td></tr>
-          <tr><td>CWRU 12 / 48 kHz</td><td><span class="tag real">real</span></td><td>Seeded faults; leave-one-load-out folds</td></tr>
-          <tr><td>FEMTO / PRONOSTIA</td><td><span class="tag proxy">proxy</span></td><td>Accelerated degradation; bearing-level folds</td></tr>
-        </table>
-        <p class="note" style="margin-top:1.2mm"><b>Protocol.</b> Same 3 features; scaler fit on training rows only; threshold = validation Q99; alarm = 3 consecutive flags. Transfer: 4 scenarios, 5 seeds. Benchmark: 7 models × 3 seeds, leakage-safe folds.</p>
+    <!-- 4 Experimental work -->
+    <div class="card">
+      <div class="h"><span class="n">4</span>Experimental work</div>
+      <div class="row" style="grid-template-columns: 1.05fr 1fr 1fr; align-items:start;">
+        <div>
+          <table>
+            <tr><th>Data loaded</th><th>Labels</th><th class="num">Feature rows</th></tr>
+            <tr><td>IMS Test 2 (production)</td><td><span class="tag proxy">proxy</span></td><td class="num">3,936</td></tr>
+            <tr><td>IMS Test 1</td><td><span class="tag proxy">proxy</span></td><td class="num">17,248</td></tr>
+            <tr><td>IMS Test 3</td><td><span class="tag proxy">proxy</span></td><td class="num">25,296</td></tr>
+            <tr><td>CWRU 12 kHz / 48 kHz</td><td><span class="tag real">real</span></td><td class="num">2,953 / 2,331</td></tr>
+            <tr><td>FEMTO / PRONOSTIA</td><td><span class="tag proxy">proxy</span></td><td class="num">7,534</td></tr>
+            <tr><td>Reference manuals</td><td></td><td class="num">3 / 23 chunks</td></tr>
+          </table>
+          <p class="src">Same 3 features everywhere; scalers fit on training rows only; IMS/FEMTO labels are end-of-life proxies. Rows: <code>generalization/features/*.provenance.json</code></p>
+        </div>
+        <div>
+          <div class="sub" style="margin-top:0">Transfer study: 4 scenarios, 5 seeds</div>
+          <figure><img src="img/chart_transfer.png" alt="Zero-shot vs target-scaled ROC-AUC per dataset"><figcaption>From <code>generalization/runs/v1/summary.json</code>; 0.5 = chance.</figcaption></figure>
+        </div>
+        <div>
+          <div class="sub" style="margin-top:0">Benchmark: 7 models × 3 seeds</div>
+          <figure><img src="img/chart_benchmark.png" alt="ROC-AUC heatmap of 7 models on 7 datasets"><figcaption>From <code>validation/runs/benchmark_v1/aggregate.json</code>; leakage-safe folds.</figcaption></figure>
+        </div>
       </div>
     </div>
 
     <!-- 5 Results -->
     <div class="card">
-      <div class="h"><span class="n">5</span>Results and discussions</div>
-      <div class="kpis">
-        <div class="kpi"><div class="v">56.7 h</div><div class="l">first persistent alarm on BRG-01 before the <b>end of the run</b> (55.3 h before first DAQ clipping)</div><div class="s">evaluation_phase6/ml/ml_summary.json</div></div>
-        <div class="kpi"><div class="v">3.1 %</div><div class="l">control false alarms when escalating at risk ≥ HIGH, vs 7.0 % for an "error ≥ 3× threshold" rule (recall 1.00 → 0.71)</div><div class="s">docs/EVALUATION.md</div></div>
-        <div class="kpi"><div class="v">0.97 vs 0.48</div><div class="l">expected facts in answers: LLM + RAG vs LLM alone (Gemini, 20 manual questions); 0 off-page numbers with RAG</div><div class="s">docs/EVALUATION.md §5b</div></div>
-        <div class="kpi"><div class="v">54 / 55</div><div class="l">report directives cite a chunk that exists; the other says "Insufficient evidence". RAG Hit@3 = 1.00, MRR = 0.875</div><div class="s">docs/EVALUATION.md</div></div>
-      </div>
-      <div class="row" style="grid-template-columns: 1.08fr 1fr;">
-        <div style="display:flex; flex-direction:column; gap:1.8mm;">
-          <figure><img src="img/lead_time.png" alt="BRG-01 reconstruction error over the run with the Q99 threshold and the first persistent alarm">
-            <figcaption>BRG-01 reconstruction error (log scale) with the Q99 threshold 0.5897 and the first persistent alarm. Labels are a proxy: last 100 BRG-01 snapshots = faulty. Recall 1.00, FPR 10.9 % on control bearings.</figcaption></figure>
-          <p class="note" style="margin-top:.4mm"><b>Limits.</b> IMS/FEMTO labels are proxies, so this is anomaly detection, not failure prediction. The three manuals are project-written reference documents, not vendor originals. ISO zone is indicative (estimated from acceleration). The industrial facility page is a demo: 3 replayed public-data sensors, 25 synthetic, none live. FEMTO mirror licence is unknown.</p>
-        </div>
-        <div>
-          <table>
-            <tr><th>Dataset</th><th>Labels</th><th class="num">Zero-shot<br>ROC-AUC</th><th class="num">Target-scaled<br>ROC-AUC</th><th class="num">F1</th></tr>
-            <tr><td>IMS Test 1</td><td><span class="tag proxy">proxy</span></td><td class="num">0.79</td><td class="num good">0.99</td><td class="num">0.85</td></tr>
-            <tr><td>IMS Test 2 (source)</td><td><span class="tag proxy">proxy</span></td><td class="num">0.71</td><td class="num good">0.99</td><td class="num">0.56</td></tr>
-            <tr><td>IMS Test 3, README period</td><td><span class="tag proxy">proxy</span></td><td class="num bad">0.37</td><td class="num bad">0.52</td><td class="num">0.01</td></tr>
-            <tr><td>CWRU 12 kHz</td><td><span class="tag real">real</span></td><td class="num">0.82</td><td class="num good">0.99</td><td class="num">0.97</td></tr>
-            <tr><td>FEMTO</td><td><span class="tag proxy">proxy</span></td><td class="num">0.78</td><td class="num">0.87</td><td class="num">0.57</td></tr>
-          </table>
-          <p class="src">Run v1, pooled test metrics; F1 under target scaling · <code>outputs/generalization/runs/v1</code></p>
-          <ul style="margin-top:1.4mm">
-            <li><b>Zero-shot transfer fails</b>; refitting only the scaler on healthy target data recovers separability, so the network transfers but <b>thresholds do not</b>.</li>
-            <li><b>Benchmark (7 models):</b> the 77-parameter autoencoder is competitive, not best. CWRU 12 kHz F1 0.970 vs 0.988 (Isolation Forest); IMS-2 F1 rank 2 of 7, ROC-AUC rank 6 of 7. On IMS-3's README period <b>no model separates</b> (best ROC-AUC 0.692).</li>
-            <li>Single-seed FPRs are unstable: retrained IMS-2 FPR 0.31–0.41 over 5 seeds.</li>
-          </ul>
-
-        </div>
+      <div class="h"><span class="n">5</span>Results and discussion</div>
+      <div class="row" style="grid-template-columns: 0.95fr 0.95fr 1.2fr; align-items:start;">
+        <figure><img src="img/lead_time.png" alt="BRG-01 reconstruction error with threshold and first persistent alarm"><figcaption>BRG-01 error (log scale), Q99 threshold 0.5897, first persistent alarm. From <code>evaluation_phase6/ml/ml_summary.json</code>.</figcaption></figure>
+        <figure><img src="img/chart_llm.png" alt="LLM only vs LLM plus RAG vs AutoInfra on 20 manual questions"><figcaption>20 manual questions, Gemini. From <code>evaluation_phase6/llm/llm_summary.json</code>.</figcaption></figure>
+        <ul>
+          <li>First persistent alarm on BRG-01 <b>56.7 h before the end of the run</b>; recall 1.00, FPR 10.9 % on control bearings (proxy labels).</li>
+          <li>Escalating at risk ≥ HIGH cuts control false alarms to <b>3.1 %</b> (7.0 % for an "error ≥ 3× threshold" rule); recall 0.71.</li>
+          <li>Retrieval lifts expected facts from 48 % to 97 %; <b>54 of 55</b> report directives cite a real chunk.</li>
+          <li>Scaler refit recovers ROC-AUC 0.99 on IMS-1 and CWRU, but <b>thresholds do not transfer</b>. Manuals are project-written; the facility page is a demo.</li>
+        </ul>
       </div>
     </div>
 
-    <div class="row" style="grid-template-columns: 1.5fr 1fr;">
+    <div class="row" style="grid-template-columns: 1fr 1.25fr;">
       <!-- 6 Conclusion -->
       <div class="card">
         <div class="h"><span class="n">6</span>Conclusion and next steps</div>
-        <p>AutoInfra flags BRG-01's degradation 56.7 h before the end of the IMS run and produces a report whose every directive and risk factor traces to a measurement or a cited manual page. Cross-dataset tests show it needs <b>per-site scaling and threshold calibration</b>.</p>
-        <p style="margin-top:1mm"><b>Next:</b> calibration from a small healthy-data budget, drift-aware thresholds, a live sensor feed, and re-measuring RAG with the full embedding model.</p>
+        <p>AutoInfra turns raw vibration into early, explainable alarms and cited reports, with a technician keeping the final say. Next: per-site calibration, drift-aware thresholds, a live sensor feed and an IEEE paper.</p>
       </div>
-      <!-- 8 Scan -->
+      <!-- 7 Scan -->
       <div class="card">
-        <div class="h"><span class="n">8</span>Scan to view</div>
-        <div class="qrs">
-          <div><div class="qrbox sm" style="margin:0 auto"><div>QR code<br>to be<br>added</div></div><div class="t" style="font-weight:800;color:var(--navy);margin-top:.8mm">Demo video</div></div>
-          <div><div class="qrbox sm" style="margin:0 auto"><div>QR code<br>to be<br>added</div></div><div class="t" style="font-weight:800;color:var(--navy);margin-top:.8mm">Presentation slides</div></div>
-          <div><div class="qrbox sm" style="margin:0 auto"><div>QR code<br>to be<br>added</div></div><div class="t" style="font-weight:800;color:var(--navy);margin-top:.8mm">Project report</div></div>
+        <div class="h"><span class="n">7</span>Scan to view</div>
+        <div class="qrs3">
+          <div class="qr"><img src="img/qr_code.png" alt="QR code to the GitHub repository"><div><div class="t">Source code</div><div class="d">GitHub repository</div></div></div>
+          <div class="qr"><img src="img/qr_demo.png" alt="QR code to the setup and run guide"><div><div class="t">Demo guide</div><div class="d">How to run the demo</div></div></div>
+          <div class="qr"><img src="img/qr_paper.png" alt="QR code to the IEEE-format paper"><div><div class="t">Project paper</div><div class="d">Method and full results</div></div></div>
         </div>
       </div>
     </div>
 
-    <!-- 7 References -->
+    <!-- 8 References -->
     <div class="card">
-      <div class="h"><span class="n">7</span>References</div>
+      <div class="h"><span class="n">8</span>References</div>
       <div class="refs">
-        <p>[1] H. Qiu et al. (2006). <i>Wavelet filter-based weak signature detection … bearing prognostics.</i> J. Sound Vib. 289.</p>
-        <p>[2] W. A. Smith, R. B. Randall (2015). <i>Bearing diagnostics using the CWRU data: a benchmark study.</i> MSSP 64–65.</p>
-        <p>[3] P. Nectoux et al. (2012). <i>PRONOSTIA: a platform for bearings accelerated degradation tests.</i> IEEE PHM.</p>
-        <p>[4] R. B. Randall, J. Antoni (2011). <i>Rolling element bearing diagnostics — a tutorial.</i> MSSP 25.</p>
-        <p>[5] G. E. Hinton, R. Salakhutdinov (2006). <i>Reducing the dimensionality of data with neural networks.</i> Science 313.</p>
-        <p>[6] M. Sakurada, T. Yairi (2014). <i>Anomaly detection using autoencoders with nonlinear dim. reduction.</i> MLSDA.</p>
-        <p>[7] P. Lewis et al. (2020). <i>Retrieval-augmented generation for knowledge-intensive NLP tasks.</i> NeurIPS 33.</p>
-        <p>[8] J. Johnson, M. Douze, H. Jégou (2021). <i>Billion-scale similarity search with GPUs.</i> IEEE Trans. Big Data 7.</p>
-        <p>[9] M. Zaharia et al. (2016). <i>Apache Spark: a unified engine for big data.</i> Comm. ACM 59.</p>
+        <p>[1] Qiu et al. (2006). <i>Wavelet filter-based weak signature detection for bearing prognostics.</i> J. Sound Vib., 289.</p>
+        <p>[2] Smith and Randall (2015). <i>Bearing diagnostics using the CWRU data: a benchmark study.</i> MSSP, 64–65.</p>
+        <p>[3] Nectoux et al. (2012). <i>PRONOSTIA: a platform for bearings accelerated degradation tests.</i> IEEE PHM.</p>
+        <p>[4] Randall and Antoni (2011). <i>Rolling element bearing diagnostics — a tutorial.</i> MSSP, 25.</p>
+        <p>[5] Hinton and Salakhutdinov (2006). <i>Reducing the dimensionality of data with neural networks.</i> Science, 313.</p>
+        <p>[6] Sakurada and Yairi (2014). <i>Anomaly detection using autoencoders with nonlinear dim. reduction.</i> MLSDA.</p>
+        <p>[7] Lewis et al. (2020). <i>Retrieval-augmented generation for knowledge-intensive NLP tasks.</i> NeurIPS 33.</p>
+        <p>[8] Johnson et al. (2021). <i>Billion-scale similarity search with GPUs.</i> IEEE Trans. Big Data, 7.</p>
+        <p>[9] Zhao et al. (2020). <i>Deep learning for rotating machinery diagnosis: a benchmark.</i> ISA Trans., 107.</p>
       </div>
     </div>
   </main>
-  <footer class="foot"><span>RV College of Engineering · Dept. of <span class="fill">[Department]</span></span><span>Team <span class="fill">[No.]</span> · AutoInfra: Predictive Maintenance &amp; Compliance Assistant · Front</span></footer>
+  <footer class="foot"><span>RV College of Engineering · Department of <span class="fill">[Department]</span></span><span>AutoInfra · Predictive Maintenance &amp; Compliance Assistant · Front</span></footer>
 </section>
 
 <!-- ======================= REVERSE ======================= -->
 <section class="page" id="reverse">
   <header class="hdr">
-    <div class="logo">RV</div>
+    <div class="logo"><img src="img/rvce_logo.jpg" alt="RV logo"></div>
     <div>
       <div class="college">RV COLLEGE OF ENGINEERING® · <span class="fill" style="color:#ffd6ec">[DEPARTMENT]</span></div>
       <div class="title" style="font-size:18pt">Course, CO, PO and WK Mapping</div>
-      <div class="subtitle">AutoInfra: AI-Driven Predictive Maintenance &amp; Compliance Assistant · Team <span class="fill">[No.]</span></div>
+      <div class="subtitle">AutoInfra · Predictive Maintenance &amp; Compliance Assistant</div>
     </div>
     <div class="people">
       <div>Guide: <b class="fill">[Guide name]</b></div>
@@ -272,98 +277,98 @@ figcaption { font-size: 6.1pt; color: var(--mute); margin-top: .8mm; line-height
   <main class="body">
     <!-- A Courses -->
     <div class="card">
-      <div class="h"><span class="n">A</span>Courses from Semesters I–VII relevant to the project<span class="right">Total courses mapped: 12</span></div>
+      <div class="h"><span class="n">A</span>Courses from Semesters I–V relevant to the project<span class="right">Total courses mapped: 11</span></div>
       <table>
-        <tr><th class="c" style="width:7%">Sem</th><th style="width:10%">Code</th><th style="width:25%">Course</th><th>How it relates to the project</th><th class="c" style="width:9%">CO</th></tr>
-        <tr><td class="c">I / II</td><td class="fill-d">[code]</td><td><b>Engineering Mathematics</b></td><td>Statistics, percentiles (Q99 threshold), linear algebra behind the autoencoder</td><td class="c">CO1</td></tr>
-        <tr><td class="c">I / II</td><td class="fill-d">[code]</td><td><b>Programming (Python / C)</b></td><td>Pipeline, services, agents and tests written in Python</td><td class="c">CO4</td></tr>
-        <tr><td class="c">I / II</td><td class="fill-d">[code]</td><td><b>Engineering Physics</b></td><td>Vibration, RMS, velocity from acceleration v = a / 2πf for the ISO zone</td><td class="c">CO1, CO2</td></tr>
-        <tr><td class="c">III</td><td class="fill-d">[code]</td><td><b>Data Structures and Algorithms</b></td><td>Fault-episode derivation, rolling windows, retrieval index search</td><td class="c">CO1</td></tr>
-        <tr><td class="c">IV</td><td class="fill-d">[code]</td><td><b>Database Management Systems</b></td><td>3NF schema of 9+ tables, Alembic migrations, parameterised queries</td><td class="c">CO4</td></tr>
-        <tr><td class="c">IV</td><td class="fill-d">[code]</td><td><b>Design Thinking Lab</b></td><td>Problem framing: why operators need cited, signed-off alerts</td><td class="c">CO1</td></tr>
-        <tr><td class="c">IV</td><td class="fill-d">[code]</td><td><b>Universal Human Values</b></td><td>Human-in-the-loop sign-off; honest reporting of proxy labels and limits</td><td class="c">CO3</td></tr>
-        <tr><td class="c">V</td><td class="fill-d">[code]</td><td><b>Machine Learning</b></td><td>Autoencoder, baselines, cross-validation, ROC-AUC / PR-AUC</td><td class="c">CO1, CO2</td></tr>
-        <tr><td class="c">V</td><td class="fill-d">[code]</td><td><b>Computer Networks / Web Technologies</b></td><td>REST API, cookies, CSRF, JWT sessions, Next.js server rendering</td><td class="c">CO4</td></tr>
-        <tr><td class="c">V</td><td class="fill-d">[code]</td><td><b>Entrepreneurship and IPR</b></td><td>Low-cost condition monitoring idea; dataset licences and citation</td><td class="c">CO3</td></tr>
-        <tr><td class="c">VI</td><td class="fill-d">[code]</td><td><b>Big Data / Cloud Computing</b></td><td>HDFS storage and the PySpark feature job</td><td class="c">CO2, CO4</td></tr>
-        <tr><td class="c">VI</td><td class="fill-d">[code]</td><td><b>Interdisciplinary Project (EL)</b></td><td>Source of the COs used for this mapping</td><td class="c">CO1–CO4</td></tr>
+        <tr><th class="c" style="width:6%">Sem</th><th style="width:10%">Code</th><th style="width:27%">Course</th><th>How it relates to the project</th><th class="c" style="width:9%">CO</th></tr>
+        <tr><td class="c">I</td><td>AI115AIA</td><td><b>Programming in Python</b></td><td>Spark job, FastAPI service, PyTorch model, agents and tests</td><td class="c">CO4</td></tr>
+        <tr><td class="c">III</td><td>MAT231TC</td><td><b>Linear Algebra and Probability Theory</b></td><td>Autoencoder layers as matrix maps; Q99 percentile threshold; ROC-AUC</td><td class="c">CO2, CO4</td></tr>
+        <tr><td class="c">III</td><td>IS233AI</td><td><b>Data Structures and Applications</b></td><td>Rolling windows, fault-episode runs, vector index for retrieval</td><td class="c">CO4</td></tr>
+        <tr><td class="c">III</td><td>CD252IA</td><td><b>DBMS</b></td><td>3NF schema, Alembic migrations, idempotent ingestion, sign-off records</td><td class="c">CO4</td></tr>
+        <tr><td class="c">III</td><td>CS237DL</td><td><b>Design Thinking Lab</b></td><td>Problem discovery: technicians need explainable, cited alarms they can trust</td><td class="c">CO1, CO3</td></tr>
+        <tr><td class="c">IV</td><td>CD343AI</td><td><b>Design and Analysis of Algorithms</b></td><td>Episode detection, nearest-neighbour search, forward-chaining folds</td><td class="c">CO1, CO2</td></tr>
+        <tr><td class="c">IV</td><td>AI254TA</td><td><b>MLOps</b></td><td>Versioned runs with manifests and hashes, checkpoint reproduction, automated tests</td><td class="c">CO3, CO4</td></tr>
+        <tr><td class="c">IV</td><td>CY245AT</td><td><b>Artificial Neural Networks and Deep Learning</b></td><td>Autoencoder, LSTM autoencoder, USAD and Deep SVDD baselines</td><td class="c">CO4</td></tr>
+        <tr><td class="c">IV</td><td>AI363IA</td><td><b>Natural Language Processing</b></td><td>Manual chunking, sentence embeddings, RAG answers and the LLM number guard</td><td class="c">CO1, CO4</td></tr>
+        <tr><td class="c">V</td><td>IS353IA</td><td><b>Artificial Intelligence and Machine Learning</b></td><td>Unsupervised anomaly detection, baselines, precision / recall / ROC evaluation</td><td class="c">CO2, CO4</td></tr>
+        <tr><td class="c">V</td><td>HS251TA</td><td><b>Principles of Management and Economics</b></td><td>Phased plan; cost of unplanned downtime and the case for condition-based maintenance</td><td class="c">CO3</td></tr>
       </table>
-      <p class="note" style="margin-top:1.2mm">Sem VII: no course used beyond the EL project itself. <span class="fill-d">Replace the course titles, semesters and codes with those of your programme's RVCE 2022 scheme.</span></p>
+      <p class="note" style="margin-top:1mm">Titles and codes are from RVCE's published CSE 2022 scheme; <span class="fill-d">codes can differ for other programmes, so confirm them for yours.</span></p>
     </div>
 
-    <div class="row" style="grid-template-columns: 1.25fr 1fr;">
-      <!-- B Objectives → COs -->
+    <div class="row" style="grid-template-columns: 1fr 1fr;">
+      <!-- B -->
       <div class="card">
-        <div class="h"><span class="n">B</span>Project objectives mapped to Course Outcomes</div>
+        <div class="h"><span class="n">B</span>Objectives mapped to COs</div>
         <table>
-          <tr><th style="width:36%">Project objective</th><th class="c" style="width:14%">CO</th><th>Why</th></tr>
-          <tr><td>Obj. 1: label-free detection with a big-data pipeline</td><td class="c"><b>CO1, CO4</b></td><td>No failure labels exist; solved with an unsupervised model on Spark features</td></tr>
-          <tr><td>Obj. 2: auditable incident report with sign-off</td><td class="c"><b>CO1, CO2, CO4</b></td><td>Manuals and ISO 10816-3 studied; RAG, agents and risk engine built</td></tr>
-          <tr><td>Obj. 3: honest evaluation over 7 datasets</td><td class="c"><b>CO2, CO4</b></td><td>Data collection, benchmarking and reporting of negative results</td></tr>
-          <tr><td>All objectives: team execution</td><td class="c"><b>CO3</b></td><td>Planning, version control, paper, poster and demo</td></tr>
+          <tr><th style="width:40%">Project objective</th><th class="c" style="width:17%">CO</th><th>Why</th></tr>
+          <tr><td>Obj. 1: label-free detection on a big-data pipeline</td><td class="c">CO1, CO4</td><td>No failure labels; unsupervised model on Spark features</td></tr>
+          <tr><td>Obj. 2: grounded diagnosis and explainable risk</td><td class="c">CO1, CO4</td><td>Design of RAG, agents and a rule-based risk score</td></tr>
+          <tr><td>Obj. 3: human in the loop with secure roles</td><td class="c">CO3, CO4</td><td>Safety and ethics; sign-off and access control</td></tr>
+          <tr><td>Obj. 4: generalisation and honest evaluation</td><td class="c">CO2, CO3</td><td>Data collection, benchmarking, reporting negative results</td></tr>
+          <tr><td>All objectives: team execution</td><td class="c">CO3</td><td>Teamwork, planning, communication</td></tr>
         </table>
-        <p class="note" style="margin-top:1.4mm"><b>COs (Interdisciplinary Project):</b> <b>CO1</b> critical thinking and problem solving on interdisciplinary challenges; <b>CO2</b> research, literature review, data collection and analysis; <b>CO3</b> teamwork, leadership, project management, communication and ethics; <b>CO4</b> use of appropriate engineering tools, with safety and technical standards.</p>
+        <p class="note" style="margin-top:1.2mm"><b>COs (CS367P Interdisciplinary Project):</b><br>CO1 critical thinking and creative problem solving on interdisciplinary challenges;<br>CO2 research, literature review, data collection, modelling, simulation and analysis;<br>CO3 teamwork, leadership, project management, communication and ethics;<br>CO4 use of suitable engineering tools to design, test and implement solutions safely.</p>
       </div>
-
-      <!-- C WKs -->
+      <!-- C -->
       <div class="card">
-        <div class="h"><span class="n">C</span>Applicable WKs</div>
+        <div class="h"><span class="n">C</span>Knowledge profiles (WKs) applied</div>
         <table>
-          <tr><th>Objective</th><th>WKs used</th></tr>
-          <tr><td>Obj. 1</td><td>WK1, WK2, WK3, WK4</td></tr>
-          <tr><td>Obj. 2</td><td>WK4, WK5, WK6, WK7</td></tr>
-          <tr><td>Obj. 3</td><td>WK2, WK4, WK8</td></tr>
-          <tr><td>Team execution</td><td>WK6, WK7</td></tr>
+          <tr><th>Project work</th><th style="width:30%">WKs used</th></tr>
+          <tr><td>Vibration feature pipeline (PySpark, HDFS)</td><td>WK2, WK3</td></tr>
+          <tr><td>Autoencoder and alarm threshold</td><td>WK2, WK4</td></tr>
+          <tr><td>RAG over manuals and LLM guard</td><td>WK4</td></tr>
+          <tr><td>Risk engine and ISO 10816-3 zone</td><td>WK3, WK6</td></tr>
+          <tr><td>Sign-in, roles and technician sign-off</td><td>WK6, WK9</td></tr>
+          <tr><td>Cross-dataset study and benchmark</td><td>WK2, WK8</td></tr>
+          <tr><td>Honest labelling (proxy labels, demo data)</td><td>WK7, WK9</td></tr>
         </table>
-        <p class="note" style="margin-top:1.3mm">WK1 natural sciences · WK2 mathematics and computing · WK3 engineering fundamentals · WK4 specialist knowledge · WK5 design knowledge · WK6 engineering practice · WK7 role in society · WK8 research literature</p>
-        <div class="chips">
-          <span class="chip">WK1, WK3 → CO1</span><span class="chip">WK2, WK4 → CO1, CO2</span><span class="chip">WK8 → CO2</span><span class="chip">WK7 → CO3</span><span class="chip">WK5, WK6 → CO4</span>
-        </div>
+        <p class="note" style="margin-top:1.2mm">WK2 mathematics, statistics and computing · WK3 engineering fundamentals · WK4 specialist knowledge · WK6 engineering practice · WK7 role in society · WK8 research literature · WK9 ethics and conduct</p>
+        <p style="margin-top:.8mm; color:var(--navy); font-weight:700">WK to CO: WK3, WK4 → CO1 · WK2, WK8 → CO2 · WK7, WK9 → CO3 · WK6 → CO4</p>
       </div>
     </div>
 
-    <!-- D POs -->
+    <!-- D -->
     <div class="card">
-      <div class="h"><span class="n">D</span>How the project evaluation aligns with Programme Outcomes (POs) and SDG 9</div>
-      <div class="row" style="grid-template-columns: 2.2fr 1fr;">
+      <div class="h"><span class="n">D</span>How the project aligns with Programme Outcomes (POs) and SDG 9</div>
+      <div class="row" style="grid-template-columns: 2.1fr 1fr;">
         <table>
           <tr><th style="width:27%">Programme outcome</th><th class="c">CO1</th><th class="c">CO2</th><th class="c">CO3</th><th class="c">CO4</th><th>Evidence in this project</th></tr>
-          <tr><td><b>PO1</b> Engineering knowledge</td><td class="c tick">✓</td><td></td><td></td><td></td><td>Bearing vibration physics, statistics, neural networks</td></tr>
-          <tr><td><b>PO2</b> Problem analysis</td><td class="c tick">✓</td><td class="c tick">✓</td><td></td><td></td><td>Collinearity (r = 0.999996) and DAQ clipping found in EDA</td></tr>
-          <tr><td><b>PO3</b> Design of solutions</td><td class="c tick">✓</td><td></td><td></td><td class="c tick">✓</td><td>Pipeline, 6-factor risk engine, cited report with sign-off</td></tr>
-          <tr><td><b>PO4</b> Investigations</td><td></td><td class="c tick">✓</td><td></td><td></td><td>Lead time, 7-dataset transfer study, 7-model benchmark</td></tr>
-          <tr><td><b>PO5</b> Engineering tool usage</td><td></td><td class="c tick">✓</td><td></td><td class="c tick">✓</td><td>Spark, PyTorch, PostgreSQL, FAISS, LangGraph, Playwright</td></tr>
-          <tr><td><b>PO6</b> The engineer and the world</td><td></td><td></td><td></td><td class="c tick">✓</td><td>Safety: ISO 10816-3 zones; a human signs off every action</td></tr>
-          <tr><td><b>PO7</b> Ethics</td><td class="c tick">✓</td><td></td><td class="c tick">✓</td><td></td><td>Demo data labelled; proxy labels and licences disclosed</td></tr>
-          <tr><td><b>PO8</b> Individual &amp; collaborative team work</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Four-member team; Git branches and code review</td></tr>
-          <tr><td><b>PO9</b> Communication</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Six-page IEEE-format paper, poster, slides and demo</td></tr>
-          <tr><td><b>PO10</b> Project management</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Phased plan (data → ML → DB → RAG → agents → UI → eval)</td></tr>
-          <tr><td><b>PO11</b> Lifelong learning</td><td></td><td class="c tick">✓</td><td></td><td></td><td>New stacks learned: LangGraph, RAG, Next.js, RBAC</td></tr>
+          <tr><td><b>PO1</b> Engineering knowledge</td><td class="c tick">✓</td><td></td><td></td><td></td><td>Vibration physics, statistics, neural networks, databases</td></tr>
+          <tr><td><b>PO2</b> Problem analysis</td><td class="c tick">✓</td><td class="c tick">✓</td><td></td><td></td><td>No failure labels; collinear features and DAQ clipping found in EDA</td></tr>
+          <tr><td><b>PO3</b> Design of solutions</td><td class="c tick">✓</td><td></td><td></td><td class="c tick">✓</td><td>Two-lane pipeline, 6-factor risk engine, cited report with sign-off</td></tr>
+          <tr><td><b>PO4</b> Investigations</td><td></td><td class="c tick">✓</td><td></td><td></td><td>59,298 feature rows from 6 datasets; transfer study; 7-model benchmark</td></tr>
+          <tr><td><b>PO5</b> Engineering tool usage</td><td></td><td class="c tick">✓</td><td></td><td class="c tick">✓</td><td>Spark, PyTorch, PostgreSQL, FAISS, LangGraph; 280+ pytest and 41 Playwright tests</td></tr>
+          <tr><td><b>PO6</b> The engineer and the world</td><td class="c tick">✓</td><td></td><td></td><td></td><td>Machine safety: ISO 10816-3 zones; a person approves every action</td></tr>
+          <tr><td><b>PO7</b> Ethics</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Demo data labelled on every screen; proxy labels and licences disclosed</td></tr>
+          <tr><td><b>PO8</b> Individual and team work</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Team of <span class="fill-d">[n]</span>; Git branches and reviews</td></tr>
+          <tr><td><b>PO9</b> Communication</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Report, IEEE-format paper, poster and live demo</td></tr>
+          <tr><td><b>PO10</b> Project management, finance</td><td></td><td></td><td class="c tick">✓</td><td></td><td>Phased plan from data to evaluation; deployment costs still to be estimated</td></tr>
+          <tr><td><b>PO11</b> Lifelong learning</td><td></td><td class="c tick">✓</td><td></td><td></td><td>Self-study of RAG, LangGraph, bearing diagnostics and Next.js</td></tr>
         </table>
         <div>
           <table>
             <tr><th>SDG 9: Industry, Innovation and Infrastructure</th></tr>
-            <tr><td><b>Target 9.4</b> resource-efficient industry: condition-based maintenance avoids unplanned bearing failures, secondary damage and early part replacement (PO3, PO6).</td></tr>
-            <tr><td><b>Target 9.5</b> research and innovation: a reproducible cross-dataset study and benchmark over 7 public bearing datasets (PO4, PO5).</td></tr>
-            <tr><td><b>Target 9.1</b> reliable infrastructure: auditable alerts with a human sign-off (PO6, PO7).</td></tr>
+            <tr><td><b>Target 9.1</b> quality, reliable and resilient infrastructure: early, explainable bearing alarms help avoid unplanned breakdowns of rotating machines (PO3, PO6).</td></tr>
+            <tr><td><b>Target 9.4</b> resource-efficient industry: maintenance on condition rather than on a fixed schedule avoids secondary damage and early part replacement (PO3).</td></tr>
+            <tr><td><b>Target 9.5</b> research and innovation: an open-source tool and an IEEE-format paper on cross-dataset bearing anomaly detection (PO4, PO9).</td></tr>
+            <tr><td><b>Scope:</b> conceptual links, not official SDG indicator results. Evidence comes from recorded public datasets and an offline demo facility, not a field deployment.</td></tr>
           </table>
-          <p class="note" style="margin-top:1.3mm">Evidence is from recorded public datasets and an offline demo facility; nothing is deployed on a live plant. SDG 8.8 (safe working environments) is a secondary fit.</p>
         </div>
       </div>
     </div>
 
-    <!-- E Scan -->
+    <!-- E -->
     <div class="card" style="margin-top:auto">
-      <p class="note" style="margin-bottom:1.8mm"><b>Mapping basis:</b> COs are from the RVCE 2022-scheme Interdisciplinary Project course. Links between WP, WK, CO, PO and SDG 9 are the team's proposed mapping for this project.</p>
-      <div class="row" style="grid-template-columns: 0.55fr 1fr 1fr 1fr; align-items:center;">
-        <div class="h" style="margin:0"><span class="n">E</span>Scan to view</div>
-        <div class="qr"><div class="qrbox"><div>QR code<br>to be<br>added</div></div><div><div class="t">Demo video</div><div class="d">Complete video demonstration</div></div></div>
-        <div class="qr"><div class="qrbox"><div>QR code<br>to be<br>added</div></div><div><div class="t">Presentation slides</div><div class="d">Project slides</div></div></div>
-        <div class="qr"><div class="qrbox"><div>QR code<br>to be<br>added</div></div><div><div class="t">Project report</div><div class="d">Full EL project report</div></div></div>
+      <p class="note" style="margin-bottom:1.6mm"><b>Mapping basis:</b> COs, POs and WKs are from the RVCE CSE 2022 scheme (CS367P). The links between them are the team's proposed mapping.</p>
+      <div class="qrrow">
+        <div class="h"><span class="n">E</span>Scan to view</div>
+        <div class="qr"><img src="img/qr_code.png" alt="QR code to the GitHub repository"><div><div class="t">Source code</div><div class="d">GitHub repository</div></div></div>
+        <div class="qr"><img src="img/qr_demo.png" alt="QR code to the setup and run guide"><div><div class="t">Demo guide</div><div class="d">How to run the demo</div></div></div>
+        <div class="qr"><img src="img/qr_paper.png" alt="QR code to the IEEE-format paper"><div><div class="t">Project paper</div><div class="d">Method and full results</div></div></div>
       </div>
     </div>
   </main>
-  <footer class="foot"><span>RV College of Engineering · Dept. of <span class="fill">[Department]</span></span><span>Team <span class="fill">[No.]</span> · AutoInfra: Predictive Maintenance &amp; Compliance Assistant · Reverse</span></footer>
+  <footer class="foot"><span>RV College of Engineering · Department of <span class="fill">[Department]</span></span><span>AutoInfra · Predictive Maintenance &amp; Compliance Assistant · Reverse</span></footer>
 </section>
 </body>
 </html>
