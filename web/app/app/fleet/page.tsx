@@ -5,20 +5,55 @@ import { Sparkline } from "@/components/charts/Sparkline";
 import { Callout, PageHeader, Section, Stats } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { api, demoRequested, type Fleet, type Series } from "@/lib/api";
+import { DatasetEvaluation } from "@/components/fleet/DatasetEvaluation";
+import { api, demoRequested, one, type Fleet, type Series } from "@/lib/api";
 import { dateTime, int, num, riskLevel, sentence, sig, zoneLevel } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Fleet overview" };
 export const dynamic = "force-dynamic";
 
-export default async function FleetPage() {
-  await requirePermission("fleet:read");
+type Mode = "industrial" | "datasets";
+
+/** Industrial fleet (live rig telemetry, the default) and Dataset evaluation (offline benchmarks) never share figures. */
+function ModeTabs({ mode }: { mode: Mode }) {
+  const tabs: [Mode, string, string][] = [["industrial", "Industrial fleet", "/app/fleet"], ["datasets", "Dataset evaluation", "/app/fleet?mode=datasets"]];
+  return (
+    <nav aria-label="Fleet mode" className="mt-5 flex gap-1 border-b border-rule">
+      {tabs.map(([id, label, to]) => (
+        // a plain link (full navigation, like Segmented): the page is server-rendered per mode
+        <a key={id} href={to} aria-current={id === mode ? "page" : undefined}
+          className={`-mb-px border-b-2 px-3 py-2 text-sm no-underline ${id === mode ? "border-ink text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+          {label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+export default async function FleetPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const me = await requirePermission("fleet:read");
+  const sp = await searchParams;
+  const canEvaluate = me.permissions.includes("evaluation:read");
+  if (one(sp.mode) === "datasets") {
+    const evaluator = await requirePermission("evaluation:read");
+    return (
+      <>
+        <PageHeader title="Fleet overview">
+          Dataset evaluation: how the bearing anomaly detector performs on seven public benchmark datasets. Offline results only, kept apart from the industrial fleet.
+        </PageHeader>
+        <ModeTabs mode="datasets" />
+        <DatasetEvaluation sp={sp} me={evaluator} />
+      </>
+    );
+  }
+  const tabs = canEvaluate ? <ModeTabs mode="industrial" /> : null;
   const demo = await demoRequested();
   const fleet = await api<Fleet>("/fleet?alerts=12", { demo });
   if (!fleet.ok) {
     return (
       <>
         <PageHeader title="Fleet overview">Every bearing on the rig, at the last snapshot with a valid signal.</PageHeader>
+        {tabs}
         <div className="mt-8"><ErrorState error={fleet.error} what="telemetry" /></div>
       </>
     );
@@ -33,6 +68,7 @@ export default async function FleetPage() {
       <PageHeader title="Fleet overview">
         Every bearing on the rig, assessed at <span className="measured text-ink-2">{at ? dateTime(at) : "n/a"}</span>, the last snapshot with a valid signal.
       </PageHeader>
+      {tabs}
 
       <Stats
         items={[
