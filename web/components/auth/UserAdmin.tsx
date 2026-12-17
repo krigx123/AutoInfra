@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CSRF_HEADERS } from "@/lib/csrf";
 
 export type AdminUser = {
@@ -21,6 +21,16 @@ async function call(path: string, method: "POST" | "PATCH", body: unknown): Prom
   } catch {
     return { ok: false, detail: "The API is not reachable." };
   }
+}
+
+/**
+ * True once React has hydrated. Until then a click on submit would fall back to a
+ * native GET and put the typed password in the URL, so the submit buttons stay disabled.
+ */
+function useHydrated() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  return ready;
 }
 
 function AssetPicker({ name, assets, selected, disabled }: { name: string; assets: string[]; selected: string[]; disabled?: boolean }) {
@@ -43,6 +53,7 @@ export function CreateUserForm({ assets }: { assets: string[] }) {
   const [msg, setMsg] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
   const [role, setRole] = useState("TECHNICIAN");
+  const ready = useHydrated();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -61,7 +72,7 @@ export function CreateUserForm({ assets }: { assets: string[] }) {
   }
 
   return (
-    <form onSubmit={submit} className="panel grid gap-5 p-6 md:grid-cols-2" aria-label="Create a user">
+    <form method="post" onSubmit={submit} className="panel grid gap-5 p-6 md:grid-cols-2" aria-label="Create a user">
       <label className="block"><span className="mb-1.5 block text-sm text-ink-2">Full name</span>
         <input name="full_name" required maxLength={150} className="input w-full" autoComplete="off" disabled={busy} /></label>
       <label className="block"><span className="mb-1.5 block text-sm text-ink-2">Email</span>
@@ -77,7 +88,7 @@ export function CreateUserForm({ assets }: { assets: string[] }) {
         <div className="md:col-span-2"><p className="mb-1.5 text-sm text-ink-2">Assigned bearings</p><AssetPicker name="assets" assets={assets} selected={[]} disabled={busy} /></div>
       )}
       <div className="flex flex-wrap items-center gap-4 md:col-span-2" aria-live="polite">
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? "Creating…" : "Create user"}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy || !ready}>{busy ? "Creating…" : "Create user"}</button>
         {msg && <p role={msg.kind === "error" ? "alert" : undefined} className={`text-sm ${msg.kind === "error" ? "text-critical" : "text-ok"}`}>{msg.text}</p>}
       </div>
     </form>
@@ -89,6 +100,7 @@ export function UserRow({ user, assets, isSelf }: { user: AdminUser; assets: str
   const router = useRouter();
   const [msg, setMsg] = useState<Msg>(null);
   const [busy, setBusy] = useState(false);
+  const ready = useHydrated();
 
   async function patch(body: Record<string, unknown>, ok: string) {
     setBusy(true);
@@ -133,17 +145,17 @@ export function UserRow({ user, assets, isSelf }: { user: AdminUser; assets: str
         {!isSelf && (user.is_active
           ? <button type="button" className="btn" disabled={busy} onClick={() => patch({ is_active: false }, "Deactivated. Their sessions ended.")}>Deactivate</button>
           : <button type="button" className="btn" disabled={busy} onClick={() => patch({ is_active: true }, "Reactivated.")}>Reactivate</button>)}
-        <form onSubmit={reset} className="flex flex-wrap items-center gap-2">
+        <form method="post" onSubmit={reset} className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor={`pw-${user.user_id}`}>New password for {user.email}</label>
           <input id={`pw-${user.user_id}`} name="new_password" type="password" required minLength={12} maxLength={128} placeholder="New password" className="input h-9 w-44" autoComplete="new-password" disabled={busy} />
-          <button type="submit" className="btn" disabled={busy}>Set password</button>
+          <button type="submit" className="btn" disabled={busy || !ready}>Set password</button>
         </form>
       </div>
       {user.role === "TECHNICIAN" && (
-        <form onSubmit={saveAssets} className="mt-4 flex flex-wrap items-center gap-4">
+        <form method="post" onSubmit={saveAssets} className="mt-4 flex flex-wrap items-center gap-4">
           <span className="text-sm text-ink-2">Assigned bearings</span>
           <AssetPicker name={`assets-${user.user_id}`} assets={assets} selected={user.assigned_assets} disabled={busy} />
-          <button type="submit" className="btn" disabled={busy}>Save assignments</button>
+          <button type="submit" className="btn" disabled={busy || !ready}>Save assignments</button>
         </form>
       )}
       <p aria-live="polite" className="mt-3 min-h-5 text-sm">
