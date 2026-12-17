@@ -8,7 +8,7 @@ export const NAV: { group: string; items: [string, string, string][] }[] = [
   { group: "Monitor", items: [["Fleet overview", "/app/fleet", "fleet:read"], ["Notifications", "/app/notifications", "notifications:read"], ["Asset register", "/app/assets", "fleet:read"], ["Telemetry trends", "/app/trends", "telemetry:read"]] },
   { group: "Diagnose", items: [["Anomaly inspector", "/app/inspector", "telemetry:read"], ["Risk assessment", "/app/risk", "risk:read"], ["Manual search", "/app/manuals", "rag:search"], ["ISO 10816-3 check", "/app/iso", "iso:use"]] },
   { group: "Act", items: [["Incident report", "/app/report", "recommendations:read"], ["Upload data", "/app/upload", "ingest:write"]] },
-  { group: "Research", items: [["Dataset generalization", "/app/datasets", "evaluation:read"]] },
+  { group: "Research", items: [["Dataset generalization", "/app/datasets", "evaluation:read"], ["Model benchmark", "/app/benchmark", "evaluation:read"]] },
   { group: "Administer", items: [["Users", "/app/admin/users", "users:manage"], ["Settings", "/app/admin/settings", "settings:manage"]] },
 ];
 
