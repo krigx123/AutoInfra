@@ -290,7 +290,7 @@ LaTeX errors, undefined citations or overfull boxes. All pages were rendered and
 ## 19. Reference verification status
 
 All 20 entries were verified:
-- 15 with a DOI against the Crossref API;
+- 14 with a DOI against the Crossref API;
 - PRONOSTIA via HAL (hal-00719503);
 - RAG via papers.nips.cc, which gives no page numbers, so none are cited;
 - Adam via arXiv:1412.6980;
