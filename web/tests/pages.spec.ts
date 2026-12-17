@@ -104,3 +104,28 @@ test("dataset generalization shows each dataset separately with its label kind",
   await expect(page.getByRole("table", { name: "Recall by fault type and diameter" })).toHaveCount(0);
   await expect(page.getByRole("img", { name: /FEMTO \/ PRONOSTIA, Zero-shot/ })).toBeVisible();
 });
+
+test("fleet overview keeps the industrial fleet as default and adds a separate dataset evaluation mode", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/app/fleet");
+  await expect(page.getByRole("navigation", { name: "Fleet mode" }).getByRole("link", { name: "Industrial fleet" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "BRG-01" })).toBeVisible();
+  await page.getByRole("link", { name: "Dataset evaluation" }).click();
+  await expect(page.getByText("Offline benchmark evaluation, not live telemetry")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "BRG-01" })).toHaveCount(0);   // no live telemetry mixed in
+  const datasets = page.getByRole("navigation", { name: "Dataset" }).getByRole("link");
+  await expect(datasets).toHaveCount(7);
+  await expect(page.getByRole("navigation", { name: "Scenario" }).getByRole("link")).toHaveCount(4);
+  await expect(page.getByRole("button", { name: "Run all datasets" })).toBeVisible();
+
+  await page.goto("/app/fleet?mode=datasets&dataset=cwru_normal12k&scenario=S4_retrained");
+  await expect(page.getByText("Against seeded-fault labels.")).toBeVisible();
+  await expect(page.getByText(/No lead time: CWRU recordings are short/)).toBeVisible();
+  await expect(page.getByRole("table", { name: "Recall by fault type and diameter" })).toBeVisible();
+
+  await page.goto("/app/fleet?mode=datasets&dataset=femto&scenario=S1_zero_shot");
+  await expect(page.getByText(/Against proxy labels/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Persistent alarms before the end of the run" })).toBeVisible();
+  await expect(page.getByRole("table", { name: "F1 and ROC-AUC per dataset and scenario" }).locator("tbody tr")).toHaveCount(7);
+  expect(errors).toEqual([]);
+});
