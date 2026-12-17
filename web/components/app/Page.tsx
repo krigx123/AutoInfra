@@ -99,10 +99,13 @@ export function ViewHeader({ title, children, actions }: { title: string; childr
 /** Tabs of a consolidated section, as links so the chosen tab lives in the URL. */
 export function SectionTabs({ label, tabs, value }: { label: string; tabs: { id: string; label: string; href: string }[]; value: string }) {
   return (
-    <nav aria-label={label} className="mt-5 flex gap-1 overflow-x-auto border-b border-rule">
+    // The base line is an inset shadow, not a border the tabs overlap with -1px: that overlap made the row
+    // 1px taller than its box, and browsers with classic scrollbars (Windows) then drew a vertical scrollbar
+    // over the underline. It still scrolls sideways on narrow screens, without a visible bar.
+    <nav aria-label={label} className="mt-5 flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--color-rule)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {tabs.map((t) => (
         <a key={t.id} href={t.href} aria-current={t.id === value ? "page" : undefined}
-          className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm no-underline ${t.id === value ? "border-cool text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+          className={`shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm no-underline ${t.id === value ? "border-cool text-ink" : "border-transparent text-muted hover:text-ink"}`}>
           {t.label}
         </a>
       ))}
