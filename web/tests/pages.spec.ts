@@ -14,6 +14,8 @@ const ROUTES: [string, string][] = [
   ["/app/notifications", "Notifications"],
   ["/app/upload", "Upload data"],
   ["/app/datasets", "Dataset generalization"],
+  ["/app/facility", "Industrial facility (demonstration)"],
+  ["/app/validation", "Validation Centre"],
 ];
 
 function watchErrors(page: Page) {

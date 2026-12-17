@@ -84,6 +84,8 @@ log "Applying Alembic migrations"
 "$VENV/bin/alembic" upgrade head
 log "Ingesting anomaly predictions (idempotent)"
 "$VENV/bin/python" -m services.db_ingest
+log "Seeding the industrial demonstration facility (idempotent)"
+"$VENV/bin/python" -m database.seed_industrial
 log "Model checkpoint (retrained from seed only if missing, then verified)"
 "$VENV/bin/python" -m ml.reproduce_checkpoint
 log "Rebuilding priority notifications from the recorded run (idempotent)"
