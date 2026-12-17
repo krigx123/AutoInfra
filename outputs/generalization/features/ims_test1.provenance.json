@@ -1,0 +1,44 @@
+{
+  "dataset": "ims_test1",
+  "rows": 17248,
+  "malformed_files_skipped": [],
+  "signal_loss_rows": 0,
+  "generated_utc": "2026-12-17T04:47:22+00:00",
+  "adapter_metadata": {
+    "source": "Readme Document for IMS Bearing Data.pdf (IMS.zip, NASA Prognostics Data Repository)",
+    "fs_hz": 20000.0,
+    "rpm": 2000.0,
+    "load": 6000.0,
+    "load_unit": "lbf (radial)",
+    "bearing_type": "Rexnord ZA-2115 double row",
+    "sensor": "PCB 353B33 ICP accelerometer",
+    "snapshot_samples": 20480,
+    "unit": null,
+    "labels": "end-of-test failure per bearing only (proxy labels)",
+    "channels": 8,
+    "bearings": {
+      "B1": [
+        1,
+        2
+      ],
+      "B2": [
+        3,
+        4
+      ],
+      "B3": [
+        5,
+        6
+      ],
+      "B4": [
+        7,
+        8
+      ]
+    },
+    "failures": {
+      "B3": "inner race defect",
+      "B4": "roller element defect"
+    },
+    "readme_files": 2156,
+    "files_found": 2156
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "dataset": "cwru_normal12k",
+  "rows": 2953,
+  "malformed_files_skipped": [],
+  "signal_loss_rows": 0,
+  "generated_utc": "2026-12-17T04:47:44+00:00",
+  "adapter_metadata": {
+    "source": "https://engineering.case.edu/bearingdatacenter",
+    "fs_hz": 12000.0,
+    "normal_fs_hz": null,
+    "normal_fs_note": "not stated on the normal-baseline page; evaluated as 12 kHz and as 48 kHz",
+    "bearing_type": "SKF 6205-2RS JEM (drive end)",
+    "sensor": "accelerometer, drive-end housing",
+    "rpm": {
+      "0": 1797.0,
+      "1": 1772.0,
+      "2": 1750.0,
+      "3": 1730.0
+    },
+    "load_unit": "hp (motor load)",
+    "unit": null,
+    "window_samples_at_12k": 2048,
+    "labels": "real seeded-fault labels (normal / IR / B / OR@6)",
+    "normal_fs_assumed_hz": 12000.0,
+    "files_found": 40
+  }
+}
