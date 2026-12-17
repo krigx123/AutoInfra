@@ -233,8 +233,15 @@ def manifests_json(folds: Sequence[Fold]) -> str:
 def describe_families(feature_dir: Path, families: Optional[Sequence[str]] = None) -> List[Dict[str, object]]:
     out = []
     for fam in families or FAMILIES:
+        table = "ims_test3" if fam == "ims_test3_readme" else fam
+        if not (Path(feature_dir) / f"{table}.csv.gz").exists():
+            out.append({"dataset": fam, "scheme": SPLIT_SCHEME[family_kind(fam)], "available": False,
+                        "reason": f"feature table {table}.csv.gz not built (python -m ml.generalization.extract)",
+                        "folds": []})
+            continue
         folds = build_family_folds(Path(feature_dir), fam)
-        out.append({"dataset": fam, "scheme": SPLIT_SCHEME[family_kind(fam)], "label_kind": folds[0].label_kind,
+        out.append({"dataset": fam, "scheme": SPLIT_SCHEME[family_kind(fam)], "available": True,
+                    "label_kind": folds[0].label_kind,
                     "folds": [{k: v for k, v in split_manifest(f).items() if k != "partitions"} |
                               {"n_train": int((f.df["split"] == "train").sum()),
                                "n_val": int((f.df["split"] == "val").sum()),

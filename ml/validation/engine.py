@@ -245,12 +245,14 @@ def aggregate_rows(df: pd.DataFrame, first_seed: int) -> List[Dict[str, object]]
 
 
 # ------------------------------------------------------------------------------------ run
-def run(cfg: RunConfig, runs_dir: Path = RUNS_DIR, feature_dir: Path = FEATURE_DIR,
+def run(cfg: RunConfig, runs_dir: Optional[Path] = None, feature_dir: Optional[Path] = None,
         run_dir: Optional[Path] = None) -> Path:
     cfg.validate()
+    runs_dir = Path(runs_dir) if runs_dir is not None else RUNS_DIR
+    feature_dir = Path(feature_dir) if feature_dir is not None else FEATURE_DIR
     run_id = cfg.run_id or new_run_id(cfg.kind)
     cfg.run_id = run_id
-    out = run_dir or Path(runs_dir) / run_id
+    out = run_dir or runs_dir / run_id
     if out.exists() and any(out.iterdir()) and not (out / "status.json").exists():
         raise FileExistsError(f"{out} exists; runs are never overwritten")
     if (out / "status.json").exists() and json.loads((out / "status.json").read_text())["status"] != "queued":

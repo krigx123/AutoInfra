@@ -258,12 +258,14 @@ class LSTMAutoencoderDetector(Detector):
 
 
 # ---------------------------------------------------------------------------------- USAD
-def _mlp(dims: List[int], last_act: bool) -> nn.Sequential:
+def _mlp(dims: List[int], last: Optional[nn.Module]) -> nn.Sequential:
     layers: List[nn.Module] = []
     for i, (a, b) in enumerate(zip(dims[:-1], dims[1:])):
         layers.append(nn.Linear(a, b))
-        if i < len(dims) - 2 or last_act:
+        if i < len(dims) - 2:
             layers.append(nn.ReLU())
+    if last is not None:
+        layers.append(last)
     return nn.Sequential(*layers)
 
 
@@ -273,8 +275,9 @@ class USADDetector(Detector):
     input_kind = "window"
     notes = (f"Flattened windows of {WINDOW} snapshots; encoder E and decoders D1, D2 trained adversarially with the "
              "paper's epoch-weighted losses for a fixed number of epochs (validation is not used for training). "
-             "Linear decoder outputs instead of the paper's sigmoid because inputs are robust-scaled, not "
-             "min-max scaled. Score = alpha*||W-D1(E(W))||^2 + beta*||W-D2(E(D1(E(W))))||^2.")
+             "As in the paper, windows are min-max scaled to [0, 1] (minimum and maximum of the TRAINING windows "
+             "only) and the decoders end in a sigmoid, which keeps the adversarial term bounded. "
+             "Score = alpha*||W-D1(E(W))||^2 + beta*||W-D2(E(D1(E(W))))||^2.")
 
     @classmethod
     def default_hyperparameters(cls):
@@ -286,11 +289,14 @@ class USADDetector(Detector):
         n_in = x_train.shape[1] * x_train.shape[2]
         z = int(self.hp["latent"])
         h = [n_in, max(n_in // 2, z), max(n_in // 4, z)]
-        self.E = _mlp(h + [z], last_act=True)
-        self.D1, self.D2 = _mlp([z] + h[::-1], False), _mlp([z] + h[::-1], False)
+        self.E = _mlp(h + [z], nn.ReLU())
+        self.D1, self.D2 = _mlp([z] + h[::-1], nn.Sigmoid()), _mlp([z] + h[::-1], nn.Sigmoid())
+        flat = x_train.reshape(len(x_train), -1)
+        self.lo = flat.min(0)
+        self.span = np.maximum(flat.max(0) - self.lo, 1e-8)
         o1 = torch.optim.Adam(list(self.E.parameters()) + list(self.D1.parameters()), lr=self.hp["learning_rate"])
         o2 = torch.optim.Adam(list(self.E.parameters()) + list(self.D2.parameters()), lr=self.hp["learning_rate"])
-        xt = torch.tensor(x_train.reshape(len(x_train), -1), dtype=torch.float32)
+        xt = torch.tensor(self._minmax(x_train), dtype=torch.float32)
         rng = np.random.default_rng(seed)
         mse = lambda a, b: ((a - b) ** 2).mean()  # noqa: E731
         for n in range(1, self.hp["epochs"] + 1):
@@ -311,14 +317,16 @@ class USADDetector(Detector):
             m.eval()
         return {"epochs_trained": int(self.hp["epochs"])}
 
-    def _score(self, x):
-        w = x.reshape(len(x), -1)
+    def _minmax(self, x: np.ndarray) -> np.ndarray:
+        return (x.reshape(len(x), -1) - self.lo) / self.span
+
+    def _score(self, w):
         w1 = self.D1(self.E(w))
         w3 = self.D2(self.E(w1))
         return self.hp["alpha"] * ((w - w1) ** 2).mean(1) + self.hp["beta"] * ((w - w3) ** 2).mean(1)
 
     def score(self, x):
-        return _score_torch(self._score, x)
+        return _score_torch(self._score, self._minmax(x))
 
 
 # ---------------------------------------------------------------------------------- AutoInfra AE
@@ -382,7 +390,7 @@ def suitability(name: str, n_train: int, n_val: int, min_seq_len: int) -> Dict[s
     if n_train < MIN_TRAIN_ROWS or n_val < 2:
         return {"suitable": False, "reason": f"too few rows to fit (train {n_train}, val {n_val})", "caveats": []}
     if name in ("deep_svdd", "lstm_autoencoder", "usad", "autoinfra_autoencoder") and n_train < 200:
-        caveats.append(f"small training partition ({n_train} rows) for a neural model; expect high variance")
+        caveats.append(f"small training partition ({n_train} rows) for a neural model, expect high variance")
     if cls.input_kind == "window" and min_seq_len < WINDOW:
         caveats.append(f"some sequences are shorter than the {WINDOW}-snapshot window; their windows are padded")
     return {"suitable": True, "reason": "", "caveats": caveats}
