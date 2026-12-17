@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any, Dict, Generator, Optional
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, make_url, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
@@ -68,6 +68,7 @@ def get_engine(force_refresh: bool = False) -> Engine:
     global _engine, _session_factory
     if _engine is None or force_refresh:
         url = get_database_url(reload_env=force_refresh)
+        previous = _engine
         _engine = create_engine(url, pool_pre_ping=True, echo=False)
         _session_factory = sessionmaker(
             bind=_engine,
@@ -75,6 +76,10 @@ def get_engine(force_refresh: bool = False) -> Engine:
             autocommit=False,
             expire_on_commit=False,
         )
+        if previous is not None:
+            # Close the old pool's idle connections now. Without this, each refresh left a pool's
+            # connections open until garbage collection, and PostgreSQL ran out of connection slots.
+            previous.dispose()
     return _engine
 
 
@@ -103,7 +108,10 @@ def get_session() -> Generator[Session, None, None]:
 def check_db_health() -> Dict[str, Any]:
     """Verify PostgreSQL connectivity without raising unhandled exceptions."""
     try:
-        eng = get_engine(force_refresh=True)
+        # This runs on every page load and on many API requests, so reuse the cached engine and build
+        # a new one only when the connection settings changed.
+        url = make_url(get_database_url(reload_env=True))
+        eng = _engine if _engine is not None and _engine.url == url else get_engine(force_refresh=True)
         with eng.connect() as connection:
             version = connection.execute(text("SELECT version()")).scalar()
         return {"ok": True, "version": str(version), "error": None}
