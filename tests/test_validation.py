@@ -504,3 +504,24 @@ def test_api_scenarios(api):
     r = c.get("/validation/scenarios", params={"version": "v1"})
     assert r.status_code == 200 and r.json()["scenario_definitions"]["S4_retrained"]["is_transfer"] is False
     assert c.get("/validation/scenarios", params={"version": "nope"}).status_code == 404
+
+
+BENCH = ROOT / "outputs" / "validation" / "runs" / "benchmark_v1"
+
+
+@pytest.mark.skipif(not (BENCH / "manifest.json").exists(), reason="committed benchmark run not present")
+def test_committed_benchmark_is_complete_and_consistent(monkeypatch):
+    monkeypatch.setenv("AUTOINFRA_VALIDATION_RUNS", str(BENCH.parent))
+    man = json.loads((BENCH / "manifest.json").read_text())
+    assert man["status"] == "completed" and man["protected_artifacts_unchanged"] and man["generalization_runs_unchanged"]
+    fm = pd.read_csv(BENCH / "fold_metrics.csv")
+    assert set(fm["dataset"]) == set(S.FAMILIES) and set(fm["model"]) == set(MD.REGISTRY)
+    assert (fm.groupby(["dataset", "fold_id"])["split_sha256"].nunique() == 1).all()   # same split for every model
+    for ds in ("cwru_normal48k", "ims_test2"):
+        p = pd.read_csv(BENCH / "predictions" / f"{ds}.csv.gz")
+        got = p.groupby(["fold_id", "model", "seed"])["outcome"].value_counts().unstack(fill_value=0)
+        ref = fm[fm["dataset"] == ds].set_index(["fold_id", "model", "seed"])
+        for k in ("tp", "fp", "fn", "tn"):
+            assert (got[k.upper()].sort_index() == ref[k].sort_index()).all()
+    r = store.aggregate("benchmark_v1", dataset="femto", model="isolation_forest")["results"][0]
+    assert r["metrics"]["precision"]["n_defined"] <= r["n_folds"]

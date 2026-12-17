@@ -22,7 +22,7 @@ python -m ml.validation.report --run-id benchmark_v1 --out docs/validation/BENCH
 # cross-validation of the AutoInfra autoencoder only, on chosen datasets
 python -m ml.validation.engine --kind cross_validation --datasets ims_test2 cwru_normal12k --seeds 42
 
-pytest tests/test_validation.py      # 32 tests, synthetic data, ~20 s
+pytest tests/test_validation.py      # 33 tests (synthetic data + committed run checks), ~25 s
 ```
 
 Inputs are the committed feature tables `outputs/generalization/features/*.csv.gz` (built by
@@ -124,12 +124,34 @@ Each scored test sample of each model and seed is stored in `predictions/<datase
 index and CWRU fault type. `GET /validation/runs/{id}/predictions?outcome=FP` lists the false alarms; tests check
 that the stored outcomes add up to each fold's confusion matrix.
 
-## 8. Limitations
+## 8. What the committed benchmark shows (`benchmark_v1`)
 
-* IMS and FEMTO labels are proxies (end-of-life windows), not inspected fault onsets; precision on IMS is low for
-  every model partly because the proxy treats degrading-but-not-last-100 snapshots as unscored and healthy-bearing
-  noise as normal. CWRU labels are real but the faults are seeded and the recordings short.
+Numbers from [BENCHMARK_REPORT.md](BENCHMARK_REPORT.md) (mean over folds; seeds 42-44):
+
+* **AutoInfra's autoencoder is not the best detector on any of the seven datasets by mean ROC-AUC or PR-AUC.**
+  Its ROC-AUC rank among the seven models is 6, 6, 7, 2, 7, 5, 6 (IMS 1, 2, 3, 3-README, CWRU 12k, 48k, FEMTO).
+  Simple baselines (Isolation Forest, LOF, One-Class SVM) match or beat it at a fraction of the training time.
+* Where the task is easy (CWRU, real labels) every model reaches mean ROC-AUC ≥ 0.995 except One-Class SVM on 48 kHz
+  (0.884 ± 0.233); the other differences there are at most 0.005 and not meaningful.
+* On IMS Test 1-3 all models separate the end-of-life proxy windows well (ROC-AUC 0.91-1.00 apart from USAD on
+  Test 1, 0.603), but with the validation-99th-percentile threshold every model also flags 23-46 % of the non-failed
+  bearings' test snapshots on IMS Test 2, so precision against the proxy labels is low for all of them.
+* On the IMS Test 3 README period no model works (best mean ROC-AUC 0.692); this matches generalisation run v1.
+* What this validates about AutoInfra: its scores are computed and thresholded without leakage, they are
+  reproducible (rerunning gives identical results; the production-origin fold reproduces generalisation run v1 S4
+  exactly), and every alarm can be traced to a sample. It does not show that the autoencoder outperforms
+  established detectors — it does not.
+
+## 9. Limitations
+
+* IMS and FEMTO labels are proxies (end-of-life windows), not inspected fault onsets: an alarm on a non-failed
+  bearing late in a run is counted as a false positive although it may reflect a real change of the rig. CWRU
+  labels are real but the faults are seeded and the recordings short.
 * Few folds per family (3-6); IMS folds overlap. No significance tests are claimed; the report gives means, spreads
   and fold-wise win/tie/loss counts only.
-* Hyper-parameters are literature-typical defaults, not tuned per dataset (tuning would need a nested validation
-  scheme that the small partitions cannot support). A tuned baseline could do better.
+* Hyper-parameters are literature-typical defaults, fixed before the run and not tuned per dataset (tuning would need
+  a nested validation scheme that the small partitions cannot support). Tuned baselines - or a tuned autoencoder -
+  could do better.
+* USAD is unstable on some folds (e.g. mean ROC-AUC 0.174 on IMS Test 3 README, ±0.352 across FEMTO folds); its
+  adversarial score can invert. It is reported as measured, not re-tuned on test results.
+* Lead time (hours of warning before the end of a run) is evaluated in the generalisation study, not here.

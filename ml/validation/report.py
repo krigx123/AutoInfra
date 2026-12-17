@@ -28,6 +28,7 @@ LABELS = {"ims_test1": "IMS Test 1", "ims_test2": "IMS Test 2", "ims_test3": "IM
 TABLE_METRICS = ["precision", "recall", "f1", "fpr", "roc_auc", "pr_auc"]
 LOWER_IS_BETTER = {"fpr"}
 TIE = 0.005
+WEAK_AUC = 0.75
 
 
 def _agg_block(r: Dict) -> Dict:
@@ -110,6 +111,11 @@ def render(run_id: str, runs_dir: Path = engine.RUNS_DIR, gen_version: str = Non
             stm.append(s)
         if stm:
             a("* " + "\n* ".join(stm))
+        best_auc = max((r["metrics"]["roc_auc"]["mean"] for r in rows if r["metrics"]["roc_auc"]["mean"] is not None),
+                       default=None)
+        if best_auc is not None and best_auc < WEAK_AUC:
+            a(f"* **No model separates the classes well here** (best mean ROC-AUC {best_auc:.3f} < {WEAK_AUC}); "
+              "the rankings above carry no practical meaning for this dataset.")
         if any(r["model"] == AE for r in rows) and n > 1:
             h2h = []
             for r in rows:
@@ -135,7 +141,7 @@ def _overall(agg: List[Dict], datasets: List[str]) -> str:
     lines = []
     for m in ("roc_auc", "pr_auc", "f1"):
         ranks = []
-        for ds in datasets:
+        for ds in datasets:  # in run order
             vals = [(r["metrics"][m]["mean"], r["model"]) for r in agg if r["dataset"] == ds
                     and r["metrics"][m]["mean"] is not None]
             ae = next((v for v, mm in vals if mm == AE), None)
@@ -144,7 +150,8 @@ def _overall(agg: List[Dict], datasets: List[str]) -> str:
         if ranks:
             n_models = len({r["model"] for r in agg})
             lines.append(f"* {m.upper().replace('_', '-')}: AutoInfra's rank among {n_models} models per dataset = "
-                         f"{ranks} (1 = best mean); best on {sum(r == 1 for r in ranks)} of {len(ranks)} datasets.")
+                         f"{ranks} (1 = best mean; datasets in the order {datasets}); best on "
+                         f"{sum(r == 1 for r in ranks)} of {len(ranks)} datasets.")
     lines.append("* These ranks compare means only. Where fold standard deviations overlap, or the number of folds is "
                  "small (IMS: 3 overlapping origins), the ranking is not a statistically supported superiority claim, "
                  "and this report makes none.")

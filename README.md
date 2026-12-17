@@ -531,6 +531,22 @@ Summarize the run for the API and the paper:
 
 Dataset sources, licences and known issues are in `docs/datasets/README.md`.
 
+### Model validation and benchmarking
+
+`ml/validation/` cross-validates the detector with dataset-specific, leakage-safe folds (IMS
+forward-chaining per bearing, CWRU leave-one-load-out, FEMTO bearing holdout), stores every test
+prediction, and benchmarks the AutoInfra autoencoder against Isolation Forest, One-Class SVM, LOF,
+Deep SVDD, LSTM autoencoder and USAD on identical splits. Run `benchmark_v1` is committed; on these
+datasets the autoencoder is **not** the best model by mean ROC-AUC or PR-AUC (see the report).
+
+```bash
+.venv/bin/python -m ml.validation.engine --kind benchmark --run-id <new-id> --workers 4
+.venv/bin/python -m ml.validation.report --run-id <new-id>
+```
+
+Method and leakage rules: `docs/validation/README.md`; results: `docs/validation/BENCHMARK_REPORT.md`;
+API (`/validation/...`): `docs/validation/API_CONTRACT.md`.
+
 ## 21. Verified Demo Output
 
 These come from `scripts/run_demo.py`, run on BRG-01 at 2004-02-19 06:02:39 UTC: the last flagged
