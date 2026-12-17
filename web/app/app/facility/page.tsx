@@ -1,23 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Callout, Facts, PageHeader, Section, Segmented, Stats } from "@/components/app/Page";
+import { Callout, Facts, PageHeader, Section, Segmented } from "@/components/app/Page";
+import { FacilityOverview } from "@/components/industrial/FacilityOverview";
+import { MachineTwin } from "@/components/industrial/MachineTwin";
+import { AlertCards, AlertSummary, ComponentPanel, ComponentPicker, EventTimeline, MaintenanceTimeline, SensorCard, sensorLookup, sensorStatusText, when } from "@/components/industrial/Parts";
 import { MiniTrace, SeriesChart, type XPoint } from "@/components/charts/SeriesChart";
 import { ErrorState } from "@/components/Notice";
 import { OriginTag } from "@/components/app/OriginTag";
 import { StatusChip } from "@/components/StatusChip";
 import { api, demoRequested, one } from "@/lib/api";
 import { requirePermission } from "@/lib/auth";
-import { dateTime, int, num, sig } from "@/lib/format";
-import { statusLevel, statusWord, type Facility, type IndEvent, type IndSensor, type MachineDetail, type Maintenance, type SensorSeries, type When } from "@/lib/industrial";
+import { dateTime, int, sig } from "@/lib/format";
+import { statusLevel, statusWord, STATUS_ORDER, type Facility, type IndComponent, type IndEvent, type IndSensor, type MachineDetail, type Maintenance, type SensorSeries } from "@/lib/industrial";
 
 export const metadata: Metadata = { title: "Industrial facility (demonstration)" };
 export const dynamic = "force-dynamic";
-
-function when(w: When): string {
-  if (w.timestamp) return dateTime(w.timestamp);
-  if (w.elapsed_h !== null) return `${num(w.elapsed_h, 2)} h into run`;
-  return `window ${w.seq} (${w.segment.split("/").pop()})`;
-}
 
 function reading(s: IndSensor): React.ReactNode {
   if (!s.latest) return <span className="text-muted">no reading</span>;
@@ -161,12 +158,18 @@ export default async function FacilityPage({ searchParams }: { searchParams: Pro
   }
   const ids = f.machines.map((m) => m.machine_id);
   const mid = ids.includes(one(sp.machine) ?? "") ? (one(sp.machine) as string) : ids[0];
-  const md = await api<MachineDetail>(`/industrial/machines/${mid}`, { demo });
-  const sensorId = one(sp.sensor);
+  // Every visible machine's detail: the selected one is drawn, the others name components and limits on the alert cards.
+  const details = await Promise.all(ids.map((id) => api<MachineDetail>(`/industrial/machines/${id}`, { demo })));
+  const md = details[ids.indexOf(mid)];
+  const lookup = sensorLookup(details.flatMap((d) => (d.ok ? [d.data] : [])));
   const allSensors = md.ok ? md.data.components.flatMap((c) => c.sensors ?? []) : [];
+  const sensorId = one(sp.sensor);
   const sid = sensorId && allSensors.some((s) => s.sensor_id === sensorId) ? sensorId : undefined;
+  const compParam = one(sp.component) ?? (sid ? allSensors.find((s) => s.sensor_id === sid)?.component_id : undefined);
+  const comp = md.ok ? md.data.components.find((c) => c.component_id === compParam) : undefined;
   const series = sid ? await api<SensorSeries>(`/industrial/sensors/${sid}/series`, { demo }) : null;
-  const href = (p: Record<string, string>) => `/app/facility?${new URLSearchParams({ machine: mid, ...p })}`;
+  const href = (p: Record<string, string>, hash = "") => `/app/facility?${new URLSearchParams({ machine: mid, ...p })}${hash}`;
+  const componentName = (id: string) => (md.ok ? md.data.components.find((c) => c.component_id === id)?.name : undefined) ?? id;
 
   return (
     <>
@@ -176,114 +179,78 @@ export default async function FacilityPage({ searchParams }: { searchParams: Pro
         {f.source === "demo_definition" && <> The database is down: the hierarchy shown comes from the facility definition file, not from PostgreSQL.</>}
       </Callout>
 
-      <Stats items={[
-        { label: "Machines", value: f.kpis.machines, note: f.factory.name },
-        { label: "Components", value: f.kpis.components, note: `${f.kpis.sensors} sensors` },
-        { label: "Sensors by data origin", value: <>{f.origins.real_public_dataset.sensors} <span className="text-base text-muted">real</span> · {f.origins.synthetic.sensors} <span className="text-base text-muted">synthetic</span></>, note: `${f.origins.live.sensors} live` },
-        { label: "Active alerts", value: f.kpis.active_alerts, note: `${f.kpis.active_alerts_simulated} simulated, ${f.kpis.active_alerts_real_replay} on replayed real data` },
-      ]} />
+      <FacilityOverview f={f} selected={mid} />
 
-      <Section title="Data origins" note="Every sensor carries one of these labels.">
-        <ul className="panels md:grid-cols-3">
-          {(["real_public_dataset", "synthetic", "live"] as const).map((o) => (
-            <li key={o} className="p-5 text-sm">
-              <OriginTag origin={o} />
-              <p className="measured mt-2 text-2xl text-ink">{f.origins[o].sensors} <span className="text-sm text-muted">sensors</span></p>
-              <p className="mt-1 text-muted">{o === "live" ? "No sensor is connected to live equipment." : f.origins[o].description}</p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Machines" note="Status is the worst component status; components take the worst latest status of their sensors.">
-        <ul className="panels md:grid-cols-3">
-          {f.machines.map((m) => (
-            <li key={m.machine_id} className={`flex flex-col p-5 ${m.machine_id === mid ? "bg-paper-3" : ""}`}>
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3 className="text-base font-normal"><Link href={`/app/facility?machine=${m.machine_id}`} className="text-ink">{m.name}</Link></h3>
-                  <p className="measured text-xs text-muted">{m.machine_id} · {m.type}</p>
-                </div>
-                <StatusChip level={statusLevel(m.status)}>{statusWord(m.status)}</StatusChip>
-              </div>
-              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
-                <dt className="text-muted">State</dt>
-                <dd className="text-ink-2">{m.operating_state.running ? "Running" : "Stopped"} <span className="measured">{m.operating_state.speed_rpm !== null ? `${num(m.operating_state.speed_rpm, 0)} rpm` : ""}</span>{m.operating_state.simulated && <span className="text-muted"> (simulated)</span>}</dd>
-                <dt className="text-muted">Components</dt>
-                <dd className="measured text-ink-2">{m.component_status.ALARM} alarm · {m.component_status.ADVISORY} advisory · {m.component_status.NORMAL} normal</dd>
-                <dt className="text-muted">Sensors</dt>
-                <dd className="measured text-ink-2">{m.sensor_origins.real_public_dataset} real · {m.sensor_origins.synthetic} synthetic</dd>
-                <dt className="text-muted">Active alerts</dt>
-                <dd className="measured text-ink-2">{m.active_alerts} <span className="text-muted">({m.active_alerts_simulated} simulated)</span></dd>
-              </dl>
-              <div className="mt-auto pt-4 text-sm"><Link href={`/app/facility?machine=${m.machine_id}#machine`}>Open {m.machine_id}</Link></div>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Active alerts" note="All machines; simulated alerts come from synthetic telemetry.">
-        <EventsTable events={f.active_alerts} caption="Active alerts in the facility" showMachine />
-      </Section>
-
-      <div className="mt-12 flex flex-wrap items-end gap-4" id="machine">
-        <Segmented label="Machine" options={ids} value={mid} href={(v) => `/app/facility?machine=${v}#machine`} />
+      <div className="mt-12 flex flex-wrap items-end justify-between gap-4" id="machine">
+        <Segmented label="Machine" options={ids} value={mid} href={(v) => `/app/facility?machine=${v}#twin`} />
+        <p className="text-xs text-muted">Select a machine, then a component marker, to drill down.</p>
       </div>
       {!md.ok ? (
         <div className="mt-6"><ErrorState error={md.error} what={`machine ${mid}`} /></div>
       ) : (
         <>
-          <Section title={md.data.name} note={<StatusChip level={statusLevel(md.data.status)}>{statusWord(md.data.status)}</StatusChip>} id="machine-detail">
-            <Facts rows={[["Machine", <span key="m" className="measured">{md.data.machine_id}</span>], ["Type", md.data.type], ["Duty", md.data.duty ?? "n/a"], ...Object.entries(md.data.rated).map(([k, v]) => [`${k} (design)`, v] as [string, React.ReactNode])]} />
+          <Section title={md.data.name} note={<StatusChip level={statusLevel(md.data.status)}>{statusWord(md.data.status)}</StatusChip>} id="twin">
+            <p className="mb-4 max-w-3xl text-sm text-ink-2">
+              <span className="measured text-muted">{md.data.machine_id}</span> · {md.data.type}. {md.data.duty ? `${md.data.duty}.` : ""}{" "}
+              {md.data.operating_state.running ? "Running" : "Stopped"}{md.data.operating_state.speed_rpm !== null ? ` at ${Math.round(md.data.operating_state.speed_rpm)} rpm` : ""}{md.data.operating_state.simulated ? " (simulated)" : ""}.
+            </p>
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+              <div className="panel p-4">
+                <MachineTwin full machineId={md.data.machine_id} machineType={md.data.type} machineName={md.data.name} components={md.data.components} selected={comp?.component_id}
+                  componentHref={(c) => href({ component: c }, "#twin")} sensorHref={(s, c) => href({ component: c, sensor: s }, "#sensor")} />
+              </div>
+              {comp
+                ? <ComponentPanel c={comp} sid={sid} sensorHref={(s) => href({ component: comp.component_id, sensor: s }, "#sensor")} closeHref={href({}, "#twin")} />
+                : <ComponentPicker components={md.data.components} href={(c) => href({ component: c }, "#twin")} />}
+            </div>
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer text-muted">Design data of {md.data.machine_id}</summary>
+              <div className="mt-3"><Facts rows={[["Machine", <span key="m" className="measured">{md.data.machine_id}</span>], ["Type", md.data.type], ["Duty", md.data.duty ?? "n/a"], ...Object.entries(md.data.rated).map(([k, v]) => [`${k} (design)`, v] as [string, React.ReactNode])]} /></div>
+            </details>
           </Section>
 
-          <Section title="Components and sensors" note="Latest reading of each sensor; select one to inspect its history.">
-            <div className="flex flex-col gap-4">
-              {md.data.components.map((c) => (
-                <article key={c.component_id} className="panel" aria-labelledby={`c-${c.component_id}`}>
-                  <header className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-3">
-                    <div>
-                      <h3 id={`c-${c.component_id}`} className="text-base font-normal">{c.name} <span className="measured text-xs text-muted">{c.component_id}</span></h3>
-                      <p className="text-xs text-muted">{c.type}{c.role ? ` · ${c.role}` : ""}</p>
-                    </div>
-                    <StatusChip level={statusLevel(c.status)}>{statusWord(c.status)}</StatusChip>
-                  </header>
-                  <div className="overflow-x-auto">
-                    <table className="w-full min-w-[52rem] text-sm">
-                      <caption className="sr-only">Sensors of {c.name}</caption>
-                      <thead className="text-left text-muted">
-                        <tr className="border-b border-rule">{["Sensor", "Data", "Latest", "Advisory / alarm limit", "Status", "Trend", ""].map((h, i) => <th key={i} scope="col" className="px-4 py-2 font-medium">{h}</th>)}</tr>
-                      </thead>
-                      <tbody>
-                        {(c.sensors ?? []).map((s) => (
-                          <tr key={s.sensor_id} className={`border-b border-rule last:border-b-0 ${s.sensor_id === sid ? "bg-paper-3" : ""}`}>
-                            <td className="px-4 py-2.5"><span className="measured text-ink">{s.sensor_id}</span><span className="block text-xs text-muted">{s.name}</span></td>
-                            <td className="px-4 py-2.5"><OriginTag origin={s.origin} /></td>
-                            <td className="px-4 py-2.5 whitespace-nowrap">{reading(s)}{s.latest && <span className="block text-xs text-muted">{when(s.latest)}</span>}</td>
-                            <td className="px-4 py-2.5 text-xs">{limitText(s)}</td>
-                            <td className="px-4 py-2.5"><StatusChip level={statusLevel(s.status)}>{s.simulated_alerts && s.status !== "NORMAL" ? `Simulated ${statusWord(s.status).toLowerCase()}` : statusWord(s.status)}</StatusChip></td>
-                            <td className="w-40 px-4 py-2.5"><MiniTrace values={s.sparkline} refs={s.limits ? [s.limits.advisory, s.limits.alarm] : []} label={`${s.sensor_id} trend`} /></td>
-                            <td className="px-4 py-2.5 text-right"><Link href={href({ sensor: s.sensor_id }) + "#sensor"} aria-label={`Inspect ${s.sensor_id}`}>Inspect</Link></td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </article>
+          <Section title="Sensor health" note="Every sensor on this machine, worst first. Select one for its full chart and provenance.">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {[...allSensors].sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]).map((s) => (
+                <SensorCard key={s.sensor_id} s={s} selected={s.sensor_id === sid} href={href({ component: s.component_id, sensor: s.sensor_id }, "#sensor")} />
               ))}
             </div>
+            <details className="mt-4" id="sensor-tables">
+              <summary className="cursor-pointer text-sm text-muted">Table view: sensors by component</summary>
+              <div className="mt-3 flex flex-col gap-4">
+                {md.data.components.map((c) => <ComponentTable key={c.component_id} c={c} sid={sid} href={(s) => href({ component: c.component_id, sensor: s }, "#sensor")} />)}
+              </div>
+            </details>
           </Section>
 
           {series && (series.ok ? <SensorView s={series.data} /> : <div className="mt-6"><ErrorState error={series.error} what={`sensor ${sid}`} /></div>)}
+        </>
+      )}
 
-          <Section title="Active alerts on this machine">
-            <EventsTable events={md.data.active_alerts} caption={`Active alerts on ${mid}`} />
+      <Section title="Active alerts" note="All machines. Simulated alerts come from synthetic telemetry; the others from replayed public recordings.">
+        <AlertSummary events={f.active_alerts} machines={f.machines} />
+        <div className="mt-4"><AlertCards events={f.active_alerts} lookup={lookup} current={mid} /></div>
+        <details className="mt-4">
+          <summary className="cursor-pointer text-sm text-muted">Table view</summary>
+          <div className="mt-3"><EventsTable events={f.active_alerts} caption="Active alerts in the facility" showMachine /></div>
+        </details>
+      </Section>
+
+      {md.ok && (
+        <>
+          <Section title="Event history" note={`${md.data.name}. ${md.data.rules.event}`}>
+            <EventTimeline events={md.data.events} componentName={componentName} />
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm text-muted">Table view</summary>
+              <div className="mt-3"><EventsTable events={md.data.events} caption={`Event history of ${mid}`} /></div>
+            </details>
           </Section>
-          <Section title="Event history" note={md.data.rules.event}>
-            <EventsTable events={md.data.events} caption={`Event history of ${mid}`} />
-          </Section>
-          <Section title="Maintenance records">
-            <MaintenanceTable rows={md.data.maintenance} />
+          <Section title="Maintenance records" note={`${md.data.name}, newest first. Select a record for details.`}>
+            <MaintenanceTimeline rows={md.data.maintenance} componentName={componentName} />
+            <details className="mt-4">
+              <summary className="cursor-pointer text-sm text-muted">Table view</summary>
+              <div className="mt-3"><MaintenanceTable rows={md.data.maintenance} /></div>
+            </details>
           </Section>
         </>
       )}
@@ -296,10 +263,47 @@ export default async function FacilityPage({ searchParams }: { searchParams: Pro
           ["Component", f.rules.component],
           ["Machine", f.rules.machine],
           ["Not claimed", f.rules.not_claimed],
+          ["Data origins", <ul key="o" className="flex flex-col gap-1">{(["real_public_dataset", "synthetic", "live"] as const).map((o) => <li key={o}><OriginTag origin={o} /> <span className="measured">{f.origins[o].sensors}</span> sensors. {o === "live" ? "No sensor is connected to live equipment." : f.origins[o].description}</li>)}</ul>],
+          ["Drawings", "Illustrations of each machine type. Marker and sensor positions show which part a sensor belongs to; they are not surveyed mounting positions."],
           ["Telemetry file", f.telemetry.available ? <span key="t" className="measured">{f.telemetry.file} · {f.telemetry.generator_version} · sha256 {f.telemetry.telemetry_sha256?.slice(0, 12)}</span> : "missing: run python -m services.industrial.telemetry"],
           ["Hierarchy from", f.source === "postgresql" ? "PostgreSQL (seeded by python -m database.seed_industrial)" : "Facility definition file (database down)"],
         ]} />
       </Section>
     </>
+  );
+}
+
+function ComponentTable({ c, sid, href }: { c: IndComponent; sid?: string; href: (sensorId: string) => string }) {
+  return (
+    <article className="panel" aria-labelledby={`c-${c.component_id}`}>
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-rule px-5 py-3">
+        <div>
+          <h3 id={`c-${c.component_id}`} className="text-base font-normal">{c.name} <span className="measured text-xs text-muted">{c.component_id}</span></h3>
+          <p className="text-xs text-muted">{c.type}{c.role ? ` · ${c.role}` : ""}</p>
+        </div>
+        <StatusChip level={statusLevel(c.status)}>{statusWord(c.status)}</StatusChip>
+      </header>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[52rem] text-sm">
+          <caption className="sr-only">Sensors of {c.name}</caption>
+          <thead className="text-left text-muted">
+            <tr className="border-b border-rule">{["Sensor", "Data", "Latest", "Advisory / alarm limit", "Status", "Trend", ""].map((h, i) => <th key={i} scope="col" className="px-4 py-2 font-medium">{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {(c.sensors ?? []).map((s) => (
+              <tr key={s.sensor_id} className={`border-b border-rule last:border-b-0 ${s.sensor_id === sid ? "bg-paper-3" : ""}`}>
+                <td className="px-4 py-2.5"><span className="measured text-ink">{s.sensor_id}</span><span className="block text-xs text-muted">{s.name}</span></td>
+                <td className="px-4 py-2.5"><OriginTag origin={s.origin} /></td>
+                <td className="px-4 py-2.5 whitespace-nowrap">{reading(s)}{s.latest && <span className="block text-xs text-muted">{when(s.latest)}</span>}</td>
+                <td className="px-4 py-2.5 text-xs">{limitText(s)}</td>
+                <td className="px-4 py-2.5"><StatusChip level={statusLevel(s.status)}>{sensorStatusText(s)}</StatusChip></td>
+                <td className="w-40 px-4 py-2.5"><MiniTrace values={s.sparkline} refs={s.limits ? [s.limits.advisory, s.limits.alarm] : []} label={`${s.sensor_id} trend`} /></td>
+                <td className="px-4 py-2.5 text-right"><Link href={href(s.sensor_id)} aria-label={`Inspect ${s.sensor_id} in table`}>Inspect</Link></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </article>
   );
 }

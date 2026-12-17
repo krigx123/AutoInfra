@@ -71,3 +71,16 @@ export const ORIGIN_LABEL: Record<Origin, string> = {
   synthetic: "Synthetic",
   live: "Live",
 };
+
+/** What a sensor measures, from its unit: a one-letter glyph for drawings and a plain word. */
+export function sensorKind(unit: string): { glyph: string; word: string } {
+  const map: Record<string, { glyph: string; word: string }> = {
+    "mm/s": { glyph: "V", word: "Vibration" }, g: { glyph: "V", word: "Vibration" }, "°C": { glyph: "T", word: "Temperature" },
+    "bar(g)": { glyph: "P", word: "Pressure" }, "m³/h": { glyph: "F", word: "Flow" }, rpm: { glyph: "N", word: "Speed" },
+    "µm": { glyph: "X", word: "Shaft position" }, A: { glyph: "I", word: "Current" },
+  };
+  return map[unit] ?? { glyph: "·", word: "Reading" };
+}
+
+/** Worst first: what needs attention is listed first. */
+export const STATUS_ORDER: Record<string, number> = { ALARM: 0, ADVISORY: 1, NO_SIGNAL: 2, NORMAL: 3 };

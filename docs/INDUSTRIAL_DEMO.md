@@ -102,6 +102,41 @@ Assumptions (profiles per sensor in `facility.py` and `outputs/industrial/manife
 * The production autoencoder is **not** applied to synthetic channels: its normal baseline is the IMS
   rig, so a score on generated pump data would look like model evidence without being any.
 
+## Dashboard (`/app/facility`)
+
+The page reads only the three `GET /industrial/*` endpoints; it adds no data of its own. Selection lives in
+the URL (`?machine=`, `?component=`, `?sensor=`), so every view can be linked and works without client JavaScript.
+
+Top to bottom:
+
+1. **Disclaimer**, then the **facility overview**: machines monitored / needing attention / healthy, the problem
+   components by name, a component status bar, and sensor counts per data origin. Below it, the three machines on a
+   schematic (one electrical supply feeds them, because all three are motor driven; *schematic, not to scale*), each with a small
+   drawing, its status, running state and component, sensor, alarm and advisory counts.
+2. **Machine selection**: the machine tiles or the `Machine` switch.
+3. **Machine drawing** (`web/components/industrial/MachineArt.tsx`, inline SVG, no external images):
+   end-suction centrifugal pump, TEFC induction motor (cut-away stator and rotor), single-stage centrifugal
+   compressor. Every component of the facility definition has a marker; a component the drawing has no place
+   for is listed under it, never guessed. Sensor markers sit on their component, chosen by unit (V vibration,
+   T temperature, P pressure, F flow, N speed, X shaft position, I current); a solid ring is replayed real
+   data, a dashed ring is synthetic. **The positions are illustrative, not surveyed mounting positions**, and the page says so.
+   Parts drawn but not monitored (e.g. the pump's drive motor) are labelled "not monitored".
+   The compressor's rated-speed text mentions a speed-increasing gear, but its shaft-speed sensor reads about 1,790 rpm,
+   so no gearbox is drawn.
+4. **Selected component**: what it does (the `role` field), its status, and a card per sensor: the latest
+   reading, a gauge of that reading against the sensor's own limits (synthetic: the advisory and alarm limits;
+   replayed real: reconstruction error as a multiple of the model threshold, log scale), and the last 60 points.
+5. **Sensor health**: every sensor of the machine, worst first; the per-component tables are kept under
+   "Table view". Selecting a sensor opens the full chart and provenance (unchanged).
+6. **Active alerts** (all machines): an alarm and advisory count per machine, then a card per alert giving the machine,
+   component, sensor, what was detected (limit and extreme value, or model flags and peak error against the threshold),
+   the rule, the dataset label at the peak and the data origin. "Show on machine" opens the component.
+7. **Event history** as timelines, one per clock: simulated time and each replayed recording's own axis
+   (2004 timestamps, elapsed hours, CWRU window index) are never merged. **Maintenance records**, newest first.
+   Both expand for details and keep a table view.
+
+Colours: red alarm, amber advisory, green normal, grey no signal, always with a word or glyph (✓, !, ?).
+
 ## API
 
 | Route | Permission | Returns |
