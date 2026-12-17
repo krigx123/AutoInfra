@@ -348,6 +348,23 @@ The key results from the overnight run:
 
 ## 18. Installation and Setup
 
+### Docker (whole app in one command) and Render
+
+```bash
+cp deploy/compose.env.example .env.docker   # then set POSTGRES_PASSWORD and AUTOINFRA_JWT_SECRET
+docker compose --env-file .env.docker up --build
+```
+
+Open http://localhost:3000. Stop with `docker compose --env-file .env.docker down` (never `down -v`: it deletes the
+database volume). Logs: `docker compose --env-file .env.docker logs -f backend`. Migrations run automatically on every
+API start; by hand: `docker compose --env-file .env.docker exec backend alembic upgrade head`.
+
+`render.yaml` deploys the same images to Render (public Next.js service, private FastAPI service, managed PostgreSQL).
+Architecture, environment variables, costs, the first-administrator setup, storage limits and every command are in
+[`deploy/DEPLOYMENT.md`](deploy/DEPLOYMENT.md).
+
+### Local Python and Node
+
 ```bash
 git clone https://github.com/krigx123/AutoInfra.git
 cd AutoInfra

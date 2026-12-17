@@ -1,0 +1,11 @@
+# Used instead of the root .dockerignore when building web/Dockerfile (BuildKit picks the
+# <Dockerfile>.dockerignore next to the Dockerfile). The context is the repository root; only web/ is needed.
+*
+!web
+web/node_modules
+web/.next
+web/test-results
+web/playwright-report
+web/tests/.auth
+web/tsconfig.tsbuildinfo
+web/.env*

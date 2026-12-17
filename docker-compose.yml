@@ -1,0 +1,73 @@
+# AutoInfra: web app + API + PostgreSQL on one machine.
+#   cp deploy/compose.env.example .env.docker   # then set the passwords / secret in it
+#   docker compose --env-file .env.docker up --build
+#   open http://localhost:3000
+# Stop:  docker compose --env-file .env.docker down      (keeps the database volume)
+# Only the web app is published on the host; the API and PostgreSQL stay on the compose network.
+name: autoinfra
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-autoinfra}
+      POSTGRES_USER: ${POSTGRES_USER:-autoinfra}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.docker}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    image: autoinfra-api
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-autoinfra}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-autoinfra}
+      AUTOINFRA_JWT_SECRET: ${AUTOINFRA_JWT_SECRET:?set AUTOINFRA_JWT_SECRET in .env.docker}
+      # Plain HTTP on localhost: the session cookie cannot be Secure here. Use 1 behind HTTPS.
+      AUTOINFRA_COOKIE_SECURE: ${AUTOINFRA_COOKIE_SECURE:-0}
+      AUTOINFRA_AGENT_PROVIDER: ${AUTOINFRA_AGENT_PROVIDER:-deterministic}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      # First administrator, created once on start if all three are set (see deploy/DEPLOYMENT.md).
+      AUTOINFRA_ADMIN_EMAIL: ${AUTOINFRA_ADMIN_EMAIL:-}
+      AUTOINFRA_ADMIN_NAME: ${AUTOINFRA_ADMIN_NAME:-}
+      AUTOINFRA_BOOTSTRAP_PASSWORD: ${AUTOINFRA_BOOTSTRAP_PASSWORD:-}
+      PORT: "8000"
+    volumes:
+      # Evaluation runs started from the app write here; keep them across container rebuilds.
+      - runs_generalization:/app/outputs/generalization/runs
+      - runs_validation:/app/outputs/validation/runs
+      - jobs:/app/outputs/generalization/jobs
+    depends_on:
+      db:
+        condition: service_healthy
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: autoinfra-web
+    environment:
+      AUTOINFRA_API_URL: http://backend:8000
+      PORT: "3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  runs_generalization:
+  runs_validation:
+  jobs:
