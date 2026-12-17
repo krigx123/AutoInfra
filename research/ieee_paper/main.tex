@@ -1,0 +1,383 @@
+\documentclass[conference]{IEEEtran}
+% IEEEtran conference class (CTAN ieeetran, v1.8b): IEEE's own LaTeX template.
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{cite}
+% primitive \input, safe inside tabular before \bottomrule
+\makeatletter\let\inputrows\@@input\makeatother
+
+\begin{document}
+
+\title{AutoInfra: A Predictive Maintenance and Decision-Support Framework for Bearing Health Monitoring, with a Cross-Dataset Study of Its Anomaly Detector}
+
+\author{\IEEEauthorblockN{Author names to be completed}
+\IEEEauthorblockA{Affiliation to be completed}}
+
+\maketitle
+
+\begin{abstract}
+AutoInfra is a bearing health-monitoring system. It turns vibration snapshots into time-domain features,
+flags anomalies with a small unsupervised autoencoder trained on NASA IMS Test~2, and passes each alarm to a
+decision-support workflow: a deterministic risk score, retrieval of cited maintenance guidance, and a
+role-based human sign-off. Because the detector was built on a single run-to-failure test, we ask how well
+it generalizes. We evaluate the unchanged approach on IMS Tests~1--3, the Case Western Reserve University
+(CWRU) seeded-fault data and FEMTO/PRONOSTIA. For each dataset we compare four scenarios: zero-shot transfer,
+target-specific feature scaling, target-specific threshold calibration and retraining. The splits are made at
+the bearing, recording or chronological level to prevent leakage, and the labels are stated as real (CWRU) or
+proxy (IMS, FEMTO). Zero-shot transfer is weak (ROC-AUC 0.78--0.82 on four of six target settings, with a
+77.6\% false-positive rate on FEMTO). Refitting only the robust scaler on healthy target data restores
+threshold-free separability on IMS Test~1 and on CWRU (ROC-AUC 0.99), but not on FEMTO (0.87).
+Retraining helps only where the target healthy data are stationary. Two findings concern evaluation itself.
+The IMS Test~3 result rests entirely on 1{,}876 files recorded after the end date given in the dataset's
+documentation; within the documented period no scenario separates the failed bearing (ROC-AUC 0.37--0.52).
+And with five random seeds the false-positive rate of the retrained IMS Test~2 model ranges from 0.31 to 0.41,
+against 0.11 for the deployed checkpoint.
+\end{abstract}
+
+\begin{IEEEkeywords}
+anomaly detection, autoencoder, bearings, condition monitoring, cross-dataset generalization, predictive maintenance, retrieval-augmented generation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Rolling-element bearings are a leading cause of rotating-machine failure, and condition-based maintenance aims
+to act on measured degradation rather than on a fixed schedule or after a breakdown~\cite{jardine2006review,lei2018prognostics}.
+Labelled failure data are scarce in practice. For this reason, unsupervised detectors are common: an autoencoder
+trained only on healthy data flags inputs it reconstructs poorly~\cite{hinton2006reducing,sakurada2014anomaly,pang2021deep}.
+Such a detector is calibrated on one machine and one test, and its thresholds and scalers encode that context.
+Whether it carries over to another rig, bearing type or operating condition is an empirical question. The
+published evaluations that use several public datasets are mostly supervised fault classifiers with domain
+adaptation~\cite{zhang2017wdcnn,lu2017domain,zhao2020benchmark}, not unsupervised detectors.
+
+AutoInfra is an end-to-end system built around such a detector, trained on NASA IMS Test~2~\cite{qiu2006wavelet,nasa_ims}.
+This paper documents the system and asks one research question: \emph{how well does the existing unsupervised
+anomaly-detection approach generalize across bearing datasets and operating conditions?} The contributions are:
+\begin{enumerate}
+\item an engineering integration of established components (PySpark, PyTorch, PostgreSQL, FAISS, LangGraph,
+FastAPI, Next.js) into a workflow with a deterministic risk score, cited retrieval, and role-based access with
+a human sign-off (Section~\ref{sec:system});
+\item a leakage-controlled protocol that separates zero-shot transfer, target scaling, target threshold
+calibration and retraining, applied to five datasets with explicitly typed labels (Section~\ref{sec:method});
+\item results, including negative ones, showing which part of the pipeline fails to transfer, and two pitfalls
+in evaluating it (Sections~\ref{sec:results}--\ref{sec:discussion}).
+\end{enumerate}
+The autoencoder, the features and the retrieval methods are standard. We claim no new algorithm. The original
+work lies in the protocol and in the measurements.
+
+\section{Related Work}
+Bearing diagnostics traditionally relies on envelope and spectral analysis of fault frequencies~\cite{randall2011tutorial}.
+AutoInfra uses only three time-domain features, so its detector says \emph{that} something changed, not which
+component failed. The IMS data~\cite{qiu2006wavelet}, CWRU~\cite{cwru_data,smith2015cwru} and
+PRONOSTIA~\cite{nectoux2012pronostia} are the most used public bearing datasets. Smith and Randall showed that
+CWRU recordings differ widely in how clearly they show bearing faults~\cite{smith2015cwru}, so a result on CWRU
+alone says little about generalization. Cross-domain work on these data targets supervised classification under
+load or rig shift. Examples are wide-kernel CNNs with adaptive batch normalization~\cite{zhang2017wdcnn},
+discrepancy-based domain adaptation~\cite{lu2017domain}, and the benchmark of Zhao et al.~\cite{zhao2020benchmark},
+which warns about split leakage in this literature. Retrieval-augmented generation~\cite{lewis2020rag} grounds
+generated text in retrieved passages; AutoInfra uses retrieval for citations, and any generated text only phrases
+values that deterministic services computed.
+
+\section{System Architecture}\label{sec:system}
+Fig.~\ref{fig:arch} shows the pipeline. A PySpark job~\cite{zaharia2016spark} computes per-snapshot features. A
+shared autoencoder scores them. PostgreSQL, under Alembic migrations, stores the asset hierarchy, anomaly events,
+document chunks, maintenance records, notifications and user accounts. A FastAPI service exposes every function
+to a Next.js application.
+
+\textbf{Decision support.} A LangGraph~\cite{langgraph} state graph runs diagnostic, history, maintenance,
+compliance, risk and report nodes. The maintenance and compliance nodes retrieve passages from a hybrid index:
+FAISS inner-product search~\cite{johnson2021faiss} over sentence embeddings~\cite{reimers2019sbert}, blended with
+query-term coverage. The index holds 398 chunks of maintenance documentation. Every directive in a report cites a
+chunk by document and page. Diagnosis, risk and priority are computed deterministically; an optional LLM may only
+phrase the narrative.
+
+\textbf{Risk score.} The risk is $R = 100\sum_i w_i s_i$ with sub-scores $s_i\in[0,1]$ and weights $w$ = 0.30
+(error ratio, $s=\min(1,\log_{10}(e/\tau)/2)$ for $e>\tau$, else 0), 0.25 (share of the last 12 snapshots
+flagged), 0.15 (error trend), 0.15 (indicative ISO~10816-3 zone estimated from acceleration), 0.05 (DAQ clipping)
+and 0.10 (past fault episodes). Levels are LOW ($R<25$), MEDIUM ($<50$), HIGH ($<75$) and CRITICAL. Each factor
+reports its raw value and points.
+
+\textbf{Roles and human-in-the-loop.} This work adds authentication: Argon2id password hashes, short-lived signed
+tokens with server-side revocation, and authorization enforced in the API, not only in the interface. There are
+three roles. \emph{Administrators} manage accounts and settings. \emph{Engineers} run diagnoses, search manuals
+and view evaluation results. \emph{Technicians} see only the bearings assigned to them, acknowledge their alerts
+and sign off maintenance. A sign-off is stored with the signed-in user's identity, so every maintenance decision
+is attributable to a person.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm and 2.6mm,
+  b/.style={draw, rounded corners=1pt, align=center, inner sep=2pt, minimum height=5.2mm},
+  a/.style={-{Stealth[length=1.6mm]}, semithick}]
+\node[b] (raw) {Vibration\\snapshots};
+\node[b, right=of raw] (feat) {PySpark: RMS,\\kurtosis, p2p};
+\node[b, right=of feat] (ae) {Autoencoder\\3--6--2--6--3, $\tau$};
+\node[b, below=of ae] (db) {PostgreSQL};
+\node[b, left=of db] (graph) {LangGraph agents\\diagnosis$\to$RAG$\to$risk};
+\node[b, left=of graph] (rag) {FAISS +\\manuals};
+\node[b, below=of graph] (api) {FastAPI (RBAC)};
+\node[b, left=of api] (web) {Next.js UI};
+\node[b, right=of api] (sign) {Sign-off by\\role};
+\draw[a] (raw)--(feat); \draw[a] (feat)--(ae); \draw[a] (ae)--(db);
+\draw[a] (db)--(graph); \draw[a] (rag)--(graph); \draw[a] (graph)--(api);
+\draw[a] (api)--(web); \draw[a] (api)--(sign); \draw[a] (sign.north) to[out=90,in=-90] (db.south);
+\end{tikzpicture}
+\caption{AutoInfra pipeline. Values that drive a decision come from deterministic services; retrieval supplies
+cited evidence; the API enforces role-based access.}
+\label{fig:arch}
+\end{figure}
+
+\section{Methodology}\label{sec:method}
+\subsection{Features and Detector}
+For a snapshot $x_1,\dots,x_N$ of one channel, with mean $\mu$ and population variance $\sigma^2$, the features are
+\begin{gather}
+\mathrm{RMS}=\sqrt{\tfrac{1}{N}\textstyle\sum_n x_n^2},\qquad
+\mathrm{P2P}=\max_n x_n-\min_n x_n,\\
+\kappa=\frac{\frac{1}{N}\sum_n (x_n-\mu)^4}{\sigma^4}-3 .
+\end{gather}
+Each bearing's feature vector $\mathbf{f}$ is scaled with a robust scaler, $\tilde{\mathbf f}=(\mathbf f-\mathrm{med})/\mathrm{IQR}$,
+fitted on training rows only. The autoencoder $g$ has layers $3\!\to\!6\!\to\!2\!\to\!6\!\to\!3$ with LeakyReLU(0.1)
+(77 parameters). It is trained with Adam~\cite{kingma2015adam} ($\eta=10^{-3}$, weight decay $10^{-5}$, batch 16,
+at most 150 epochs, early stopping after 15) to minimise the reconstruction error
+\begin{equation}
+e(\tilde{\mathbf f})=\tfrac{1}{3}\big\|\tilde{\mathbf f}-g(\tilde{\mathbf f})\big\|_2^2 ,
+\end{equation}
+averaged over the training rows of all bearings. A snapshot is flagged when $e>\tau$, where $\tau$ is the 99th
+percentile of $e$ over the validation rows. For the deployed IMS Test~2 model, $\tau=0.5897$. A \emph{persistent
+alarm} is three consecutive flags. Its \emph{lead time} is the time from that alarm to the end of the run.
+
+\subsection{Datasets and Leakage-Controlled Splits}
+Table~\ref{tab:data} lists the datasets. Each is read by its own adapter, which stores missing metadata as
+missing; for example, the IMS readme states no sample unit and CWRU states no normal-baseline sampling rate. The
+feature code is the production code, and on IMS Test~2 it reproduces the stored features to $10^{-14}$. Datasets
+are never pooled.
+
+\emph{IMS} (proxy labels), as in production: each bearing is split chronologically into 30/20/50\% for train,
+validation and test, with one scaler per bearing. Positives are the last 100 test snapshots of each bearing
+that failed; negatives are the test snapshots of the bearings that did not; the failed bearing's earlier test
+snapshots are not scored. Test~1 uses the x-axis channel. The Test~3 archive holds 6{,}324 files, but its readme
+documents 4{,}448 ending on 4~Apr~2004. We therefore evaluate both the full archive (IMS-3) and the documented
+period (IMS-3r).
+
+\emph{CWRU} (real labels): 2048-sample windows at 12~kHz from the drive-end sensor; normal recordings and inner
+race, ball and outer race (6~o'clock) faults of 0.007--0.021\,in at loads 0--3\,hp. We use leave-one-load-out
+by recording. For test load $L$, the model trains on the normal recordings of two loads, validates on load
+$(L{+}1)\bmod 4$, and is tested on the normal and fault recordings of load $L$. Because the normal-baseline
+rate is not documented, we run both readings: 12~kHz (CWRU-12k) and 48~kHz decimated to 12~kHz (CWRU-48k).
+
+\emph{FEMTO} (proxy labels): the horizontal channel of the six learning bearings, analysed per operating
+condition. One bearing supplies training (first 30\%) and validation (next 20\%) data. The other bearing of the
+same condition is tested over its whole life and never used for fitting. Both orders are run. Negatives are the
+first 50\% of the test bearing's life and positives the last 10\%.
+
+Scalers are fitted only on training rows and thresholds only on validation rows. Test labels are never used for
+fitting or selection. An automated check confirms that no bearing or recording appears in both a fitting split
+and the test split, except the per-bearing chronological IMS split, where every fitting row precedes every test row.
+
+\begin{table}[t]
+\caption{Datasets as used (facts from each source's documentation)}
+\label{tab:data}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lp{1.95cm}p{1.75cm}p{2.25cm}@{}}
+\toprule
+ & IMS T1/T2/T3 & CWRU & FEMTO \\
+\midrule
+Kind & run to failure & seeded faults & accelerated run to failure \\
+$f_s$ & 20\,kHz & 12\,kHz (normal: not stated) & 25.6\,kHz \\
+Speed & 2000\,rpm & 1730--1797\,rpm & 1500--1800\,rpm \\
+Load & 6000\,lbf radial & 0--3\,hp & 4.0--5.0\,kN \\
+Snapshot & 20{,}480 samples / 10\,min & 2048-sample windows & 2560 samples / 10\,s \\
+Scored units & 2156 / 984 / 6324 files & 2953 windows (12k) & 7534 files \\
+Failed & B3,B4 / B1 / B3 & IR, B, OR, 3 sizes & all 6 bearings \\
+Labels & proxy & real & proxy \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Transfer Scenarios}
+The source model is the deployed IMS Test~2 checkpoint, used read-only (its SHA-256 is checked before and after
+each run). We define four scenarios:
+\begin{itemize}
+\item S1, \emph{zero-shot}: the IMS Test~2 pooled scaler, model and $\tau$; no target data are used.
+\item S2, \emph{target scaling}: scalers fitted on the target's training rows; the IMS Test~2 model and $\tau$.
+\item S3, \emph{target threshold}: S2, with $\tau$ recomputed as the 99th percentile of the target's validation errors.
+\item S4, \emph{retrained}: a new autoencoder with the same architecture and hyper-parameters, trained on the
+target; five seeds (42--46).
+\end{itemize}
+Only S1 is transfer in the strict sense. S2 and S3 use unlabelled healthy target data, and S4 is a
+within-dataset result.
+
+\subsection{Metrics}
+On the scored rows, precision $P=\frac{TP}{TP+FP}$, recall $R=\frac{TP}{TP+FN}$, $F_1=\frac{2PR}{P+R}$ and false-positive rate
+$\mathrm{FPR}=\frac{FP}{FP+TN}$ measure the operating threshold. ROC-AUC and PR-AUC (average precision) of $e$ measure
+threshold-free separability. On proxy-labelled data these scores measure \emph{anomaly detection against a stated
+proxy}, not failure prediction.
+
+\section{Results}\label{sec:results}
+
+\begin{table*}[t]
+\caption{Pooled test metrics per dataset and scenario. S4 shows seed 42; the mean over five seeds is in Table~\ref{tab:seeds}. P/R: proxy/real labels. FPR is the false-positive rate.}
+\label{tab:results}
+\centering\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}ll|cccc|cccc|cccc|cccc@{}}
+\toprule
+ & & \multicolumn{4}{c|}{S1 zero-shot} & \multicolumn{4}{c|}{S2 target scaling} & \multicolumn{4}{c|}{S3 target threshold} & \multicolumn{4}{c}{S4 retrained}\\
+Dataset & L & F1 & FPR & ROC & PR & F1 & FPR & ROC & PR & F1 & FPR & ROC & PR & F1 & FPR & ROC & PR\\
+\midrule
+\inputrows tables/results_rows.tex 
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:results} and Fig.~\ref{fig:transfer} give the pooled results. Fig.~\ref{fig:errors} shows the
+error distributions.
+
+\textbf{Reproduction.} On IMS Test~2, S2 is the production protocol. It reproduces the existing evaluation
+exactly: $P=0.385$, $R=1.00$, FPR $=0.109$, ROC-AUC $=0.987$ and a persistent-alarm lead time of 56.7\,h.
+Reloading the saved S4 checkpoints reproduces the seed-42 errors bit-for-bit.
+
+\textbf{Zero-shot transfer is weak.} With the IMS Test~2 scaler, ROC-AUC is 0.79 on IMS-1, 0.82 on CWRU-12k and
+0.78 on FEMTO. The cause is the input distribution, not the model. Measured in IMS Test~2 scaler units, the
+median healthy RMS lies at $+2.3$ (IMS-1), $-0.7$ to $-1.1$ (CWRU) and $+9$ to $+16$ (FEMTO), against 0 on the source.
+FEMTO's higher amplitude and different bearing put almost every healthy snapshot above $\tau$ (FPR 0.78). On
+CWRU, recall depends erratically on the fault: 0--0.06 for 0.007\,in and 0.021\,in ball faults, against 1.00 for
+0.014\,in inner race faults. The cause is where each fault's features happen to land relative to the IMS
+baseline, not fault severity.
+
+\textbf{Target scaling recovers most of the separability.} Refitting only the robust scaler on healthy target data
+raises ROC-AUC to 0.99 on IMS-1 and CWRU (both readings) and to 0.87 on FEMTO, with the source network unchanged.
+On CWRU-12k this gives $F_1=0.97$ against real labels. All nine fault types and sizes reach a recall of 0.77 or
+more. The 0.014\,in ball fault is the weakest at 0.77, consistent with Smith and Randall's finding that some CWRU
+ball-fault records barely show a bearing signature~\cite{smith2015cwru}. Recalibrating $\tau$ (S3) trades recall
+for a lower FPR. On FEMTO, S3 lowers the FPR from 0.15 to 0.07 but cuts recall to 0.27, because the
+reference bearing's healthy spread is narrower than the test bearing's.
+
+\textbf{Retraining helps only on stationary healthy data.} On CWRU, the S4 mean over seeds is $F_1=0.97\pm0.01$
+(12k) and $0.99\pm0.00$ (48k). On FEMTO it is $0.62\pm0.03$, with ROC-AUC $0.81\pm0.03$, below S2's 0.87. On
+IMS-1 the S4 ROC-AUC ($0.91\pm0.08$) varies widely across seeds and is below S2's 0.99. The training portion of
+a run-to-failure test is short and drifts, so a model fitted to it from scratch generalizes worse than the
+source network applied under target scaling.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_transfer.pdf}
+\caption{ROC-AUC and F1 per dataset and scenario. S4 bars are the mean over five seeds; error bars show
+$\pm$1 standard deviation. IMS-3r is IMS Test~3 restricted to the readme period. Dotted line: chance ROC-AUC.}
+\label{fig:transfer}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_errors.pdf}
+\caption{Test reconstruction-error distributions (each normalized to its own total) under zero-shot transfer and
+retraining (seed 42). Negatives: healthy controls or early life (IMS, FEMTO, proxy labels) or normal
+recordings (CWRU, real labels); positives: end of life or seeded faults.}
+\label{fig:errors}
+\end{figure*}
+
+\begin{table}[t]
+\caption{Lead time (h) of the first persistent alarm per failed bearing, and number of healthy control bearings
+with a false persistent alarm (after ``/''). FEMTO: first persistent alarms in the first half (early) or second
+half (late) of the test bearing's life, or none.}
+\label{tab:lead}
+\centering\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lp{1.45cm}p{1.45cm}p{1.45cm}p{1.45cm}@{}}
+\toprule
+ & S1 & S2 & S3 & S4 (seed 42)\\
+\midrule
+\inputrows tables/lead_rows.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Lead time and false alarms (Table~\ref{tab:lead}).} On IMS-1, every scenario raises a persistent alarm on
+both failed bearings, 80--231\,h before the end of the test. Lead times this long are at least as likely to
+reflect the separation of the drifting control bearings as true early warning. On FEMTO, zero-shot transfer
+alarms at the start of every test bearing's life, so its ``lead time'' is meaningless. Even with target scaling,
+three of six bearings alarm in the first half of life.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_ims3.pdf}
+\caption{IMS Test~3, failed bearing B3 under target scaling: $\log_{10}$ reconstruction error against time.
+Dashed: $\tau$; dotted: end of the period documented in the readme.}
+\label{fig:ims3}
+\end{figure}
+
+\begin{table}[t]
+\caption{S4 retraining over seeds 42--46 (mean $\pm$ standard deviation)}
+\label{tab:seeds}
+\centering\scriptsize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Dataset & F1 & ROC-AUC\\
+\midrule
+\inputrows tables/seed_rows.tex 
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Two evaluation pitfalls.} (i) IMS-3 looks easy (S1--S4 ROC-AUC 0.99--1.00), but Fig.~\ref{fig:ims3} shows
+that B3's error stays at the healthy level until long after the documented end of the test and rises only in the
+last hours of the extra files. Restricted to the documented period (IMS-3r), no scenario separates B3 (ROC-AUC
+0.37--0.52). An IMS Test~3 result therefore depends on which files are used, and that choice must be reported.
+(ii) Seed variance is large for threshold metrics. Retraining IMS Test~2 with five seeds gives ROC-AUC
+$0.97\pm0.02$ but an FPR of 0.31--0.41 and $F_1=0.27\pm0.02$ (Table~\ref{tab:seeds}), against FPR 0.11 and $F_1=0.56$ for
+the deployed checkpoint. A single-seed F1 on IMS should not be read as a property of the method.
+
+\textbf{Retrieval (existing evaluation).} On 20 labelled maintenance questions over the 398-chunk index, hybrid
+retrieval reaches hit@1 0.75, hit@3 1.00 and an MRR of 0.875, against hit@3 0.85 and MRR 0.781 for dense search
+alone. These runs used the hashed-projection fallback embedder, because the sentence-transformer model could not
+be downloaded. The figures are therefore a lower bound for the deployed embedder, and they were not re-measured in
+this work.
+
+\section{Discussion}\label{sec:discussion}
+The experiments answer the research question in three parts. First, the source \emph{network} transfers better
+than its \emph{calibration}: once inputs are rescaled with healthy target data, the IMS Test~2 autoencoder separates
+faults on a different rig with real labels (CWRU, ROC-AUC 0.99) as well as a retrained model does. Second, the
+threshold does not transfer. Even with target scaling, the FPR varies from 0.02 to 0.15 across datasets, and a
+validation-quantile threshold depends on how stationary the healthy validation data are. Third, on FEMTO,
+whose short accelerated runs and different bearings change the healthy feature spread between the two bearings
+of a condition, no scenario reaches a usable operating point (pooled $F_1\leq0.62$). In operation, therefore, a new
+machine needs a period of healthy data to fit its scaler, and its alarm threshold must be reviewed by an engineer.
+AutoInfra's role model supports this: engineers can inspect the per-dataset distributions on the dashboard, and
+technicians act only on alarms for their own assets.
+
+\textbf{Limitations and future work.}
+\begin{itemize}
+\item IMS and FEMTO labels are proxies: the last snapshots before failure, set against controls or early life.
+These scores measure anomaly detection, not failure prediction or remaining useful life.
+\item CWRU faults are artificial and stationary.
+\item The normal-baseline sampling rate is undocumented; both readings give the same conclusions.
+\item The FEMTO files come from a mirror whose licence is unknown.
+\item Each FEMTO condition has only two learning bearings, and the IMS tests share one rig.
+\item Only three time-domain features are used, by design; spectral fault identification was out of scope.
+\item The RAG figures were measured with a fallback embedder.
+\item The system has not been deployed in industry, and we report no cost savings.
+\end{itemize}
+Future work: a healthy-data budget for target scaling, threshold selection that accounts for drifting healthy
+data, and evaluation on further run-to-failure tests.
+
+\section{Conclusion}
+AutoInfra integrates an unsupervised bearing anomaly detector with deterministic risk scoring, cited retrieval
+and role-based human sign-off. A leakage-controlled study on five public datasets shows that the detector does
+not generalize zero-shot. Refitting the feature scaler on healthy target data recovers most of the threshold-free
+separability on IMS and CWRU. The threshold and the FEMTO setting remain dataset-specific. IMS Test~3 results
+depend on undocumented extra files, and single-seed threshold metrics vary widely. Both points should be reported
+by anyone evaluating on these data.
+
+\section*{Reproducibility}
+Code, feature tables, run manifests (seeds, configuration, artifact hashes) and the scripts that generate every
+figure and table are in the AutoInfra repository (\texttt{ml/generalization}, \texttt{research/ieee\_paper}).
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
