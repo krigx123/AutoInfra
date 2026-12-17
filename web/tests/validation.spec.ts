@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Validation Centre (/app/validation).
+ * Validation tab of Model Evaluation (old route /app/validation).
  * Default run: the page reads the real validation API (docs/validation/API_CONTRACT.md) and the committed
  * benchmark_v1 run; it must show real results with their run and source files and never a mock banner.
  * S1-S4 come from the real /datasets/results.
@@ -17,16 +17,13 @@ function watchErrors(page: Page) {
   return errors;
 }
 
-test("generalization tab shows S1-S4 from the saved run and explains transfer versus retraining", async ({ page }) => {
+test("the old Generalization section opens the Generalisation tab with S1-S4", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/app/validation?tab=Generalization&dataset=femto");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Model Evaluation");
-  await expect(page.getByRole("heading", { name: "Validation Centre" })).toBeVisible();
-  await expect(page.getByText("Zero-shot transfer versus retraining")).toBeVisible();
-  const table = page.getByRole("table", { name: /Scenarios S1 to S4/ });
-  for (const s of ["S1_zero_shot", "S2_target_scaling", "S3_target_threshold", "S4_retrained"]) await expect(table).toContainText(s);
-  await expect(table).toContainText("Retrained on target");
-  await expect(page.getByText(/outputs\/generalization\/runs\/v1\/summary\.json/)).toBeVisible();
+  await expect(page).toHaveURL(/tab=generalisation/);
+  await expect(page.getByText("FEMTO / PRONOSTIA: proxy labels")).toBeVisible();
+  const table = page.getByRole("table", { name: /per scenario/ });
+  for (const s of ["Zero-shot", "Target scaling", "Target threshold", "Retrained"]) await expect(table).toContainText(s);
   expect(errors).toEqual([]);
 });
 
@@ -38,7 +35,8 @@ test.describe("with the real validation API", () => {
     const res = await page.goto("/app/validation");
     expect(res?.status()).toBe(200);
     await expect(page.getByText(/Mock development data/)).toHaveCount(0);
-    const run = page.getByRole("region", { name: "Run" });
+    await page.getByText("Run details, split signature and source files").click();
+    const run = page.locator("details", { hasText: "Run details, split signature and source files" });
     await expect(run).toContainText("IMS Test 2");
     await expect(run).toContainText("AutoInfra Autoencoder");
     await expect(run).toContainText("Chronological per bearing");
@@ -54,7 +52,8 @@ test.describe("with the real validation API", () => {
     await page.goto("/app/validation");
     await expect(page.getByLabel("Evaluation").locator("option")).toHaveCount(49);
     await page.goto(`/app/validation?tab=Overview&run=${encodeURIComponent("benchmark_v1|cwru_normal12k|lof")}`);
-    const run = page.getByRole("region", { name: "Run" });
+    await page.getByText("Run details, split signature and source files").click();
+    const run = page.locator("details", { hasText: "Run details, split signature and source files" });
     await expect(run).toContainText("CWRU 12 kHz");
     await expect(run).toContainText("Local Outlier Factor");
     await expect(run).toContainText("Leave one load out");
@@ -88,15 +87,15 @@ test.describe("with the real validation API", () => {
     expect(errors).toEqual([]);
   });
 
-  test("benchmarks show seven models per dataset from the saved run, never a missing value as zero", async ({ page }) => {
+  test("benchmarks open on the Model Comparison tab with seven models per dataset", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("/app/validation?tab=Benchmarks&sort=f1");
-    await expect(page.getByText(/Mock development data/)).toHaveCount(0);
-    await expect(page.getByText(/Run benchmark_v1; source/)).toBeVisible();
-    const tables = page.getByRole("table", { name: /^Benchmark on/ });
-    await expect(tables).toHaveCount(7);
-    for (let i = 0; i < 7; i++) await expect(tables.nth(i).locator("tbody tr")).toHaveCount(7);
-    await expect(tables.first()).toContainText("AutoInfra Autoencoder");
+    await expect(page).toHaveURL(/tab=comparison/);
+    await expect(page.getByRole("navigation", { name: "Dataset" }).getByRole("link")).toHaveCount(7);
+    const table = page.getByRole("table", { name: /^Benchmark results on/ });
+    await expect(table.locator("tbody tr")).toHaveCount(7);
+    await expect(table).toContainText("AutoInfra Autoencoder");
+    await expect(table).not.toContainText("NaN");
     expect(errors).toEqual([]);
   });
 
@@ -109,7 +108,8 @@ test.describe("with the real validation API", () => {
     await expect(row).toContainText("Set per dataset");
     await expect(page.getByRole("button", { name: /run|start|retry/i })).toHaveCount(0);
     await row.getByRole("link", { name: "Open" }).click();
-    await expect(page.getByRole("region", { name: "Run" })).toContainText("benchmark_v1");
+    await page.getByText("Run details, split signature and source files").click();
+    await expect(page.locator("details", { hasText: "Run details, split signature and source files" })).toContainText("benchmark_v1");
     expect(errors).toEqual([]);
   });
 });
@@ -120,7 +120,8 @@ test.describe("with mock development data", () => {
   test("overview carries the mock banner, the protocol and a confusion matrix", async ({ page }) => {
     await page.goto("/app/validation");
     await expect(page.getByText("Mock development data: these are not results").first()).toBeVisible();
-    await expect(page.getByRole("region", { name: "Run" })).toContainText("MOCK grouped 5-fold");
+    await page.getByText("Run details, split signature and source files").click();
+    await expect(page.locator("details", { hasText: "Run details, split signature and source files" })).toContainText("MOCK grouped 5-fold");
     const cm = page.getByRole("table", { name: /Confusion matrix/ });
     await expect(cm).toContainText("Actually anomalous");
     await expect(cm).toContainText("Predicted: normal");
@@ -147,19 +148,6 @@ test.describe("with mock development data", () => {
     await page.goto("/app/validation?tab=Predictions&outcome=FP");
     await page.getByRole("link", { name: "Details" }).first().click();
     await expect(page.getByRole("region", { name: /Sample MOCK-/ })).toContainText("False positive (incorrect)");
-  });
-
-  test("benchmarks never show a missing result as zero and keep incompatible splits apart", async ({ page }) => {
-    await page.goto("/app/validation?tab=Benchmarks&sort=roc_auc");
-    const tables = page.getByRole("table", { name: /^Benchmark on/ });
-    await expect(tables).toHaveCount(2);
-    const usad = tables.first().getByRole("row").filter({ hasText: "USAD" });
-    await expect(usad).toContainText("not available");
-    await expect(usad).toContainText("Not run");
-    await expect(usad).not.toContainText("0.000");
-    // rows without the sort metric are last
-    const last = tables.first().locator("tbody tr").last();
-    await expect(last).toContainText(/not available/);
   });
 
   test("run history shows every run status without run actions", async ({ page }) => {

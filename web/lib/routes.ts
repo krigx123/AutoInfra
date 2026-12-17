@@ -31,9 +31,10 @@ export const SECTIONS: SectionDef[] = [
   },
   {
     id: "evaluation", label: "Model Evaluation", path: "/app/evaluation", tabs: [
+      { id: "summary", label: "Summary", perm: "evaluation:read" },
       { id: "generalisation", label: "Generalisation", perm: "evaluation:read" },
-      { id: "validation", label: "Validation", perm: "evaluation:read" },
       { id: "comparison", label: "Model Comparison", perm: "evaluation:read" },
+      { id: "validation", label: "Validation", perm: "evaluation:read" },
     ],
   },
   {
@@ -86,10 +87,16 @@ export function legacyTarget(old: string, sp: SP): string {
     case "iso": return urlWith("/app/alerts", sp, { tab: "iso" });
     case "report": return urlWith("/app/maintenance", sp, { tab: "reports" });
     case "manuals": return urlWith("/app/maintenance", sp, { tab: "manuals" });
-    case "datasets": return urlWith("/app/evaluation", sp, { tab: "generalisation", view: "detail" });
+    case "datasets": return urlWith("/app/evaluation", sp, { tab: "generalisation" });
     // the Validation Centre had its own "tab" parameter; inside Model Evaluation it is "section"
-    case "validation": return urlWith("/app/evaluation", { ...sp, ...(sp.tab ? { section: sp.tab } : {}) }, { tab: "validation" });
-    case "benchmark": return urlWith("/app/evaluation", sp, { tab: "comparison", view: "detail" });
+    // Its Benchmarks and Generalization sections are now the Model Comparison and Generalisation tabs.
+    case "validation": {
+      const sec = first(sp.tab);
+      if (sec === "Benchmarks") return urlWith("/app/evaluation", sp, { tab: "comparison" });
+      if (sec === "Generalization") return urlWith("/app/evaluation", sp, { tab: "generalisation" });
+      return urlWith("/app/evaluation", { ...sp, ...(sec ? { section: sec } : {}) }, { tab: "validation" });
+    }
+    case "benchmark": return urlWith("/app/evaluation", sp, { tab: "comparison" });
     case "users": return urlWith("/app/admin", sp, { tab: "users" });
     case "settings": return urlWith("/app/admin", sp, { tab: "settings" });
     default: return "/app/overview";

@@ -46,7 +46,9 @@ export function DotChart({ title, rows, series, xLabel, domain = [0, 1], rowEnd,
   const ticks = Array.from({ length: 6 }, (_, i) => domain[0] + (i * (domain[1] - domain[0])) / 5);
   return (
     <div>
-      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title}>
+      {/* below ~760 px the labels would be unreadably small: keep a minimum size and scroll inside the panel */}
+      <div className="overflow-x-auto">
+      <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[760px]" role="img" aria-label={title}>
         <title>{title}</title>
         {ticks.map((t) => (
           <g key={t}>
@@ -84,6 +86,7 @@ export function DotChart({ title, rows, series, xLabel, domain = [0, 1], rowEnd,
           );
         })}
       </svg>
+      </div>
       <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted">
         {series.filter((s, i) => !s.group || series.findIndex((o) => o.group === s.group) === i).map((s) => (
           <li key={s.group ?? s.id} className="inline-flex items-center gap-2">

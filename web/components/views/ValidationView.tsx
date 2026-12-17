@@ -1,19 +1,18 @@
-import Link from "next/link";
-import { Callout, Facts, ViewHeader, Section, Segmented, Stats } from "@/components/app/Page";
+import { Callout, Facts, ViewHeader, Section, Segmented, Stats, TechnicalDetails } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
-import { ConfusionMatrix, FoldStrip, MetricBars, RunStatusChip, fmt } from "@/components/validation/Parts";
-import { api, one } from "@/lib/api";
+import { ConfusionMatrix, FoldStrip, RunStatusChip, fmt } from "@/components/validation/Parts";
+import { one } from "@/lib/api";
 import { requirePermission } from "@/lib/auth";
 import { dateTime, int, num } from "@/lib/format";
-import { SCENARIOS, type GenResults } from "@/lib/generalization";
 import {
-  BENCHMARK_MODELS, METRICS, VALIDATION_ENDPOINTS, isNotConnected, meanStd, sortResults, validationApi,
-  type MetricKey, type Outcome, type RunDetail, type ValSource, type ValidationRun,
+  METRICS, VALIDATION_ENDPOINTS, isNotConnected, meanStd, validationApi,
+  type Outcome, type RunDetail, type ValSource, type ValidationRun,
 } from "@/lib/validation";
 
 
-const TABS = ["Overview", "Cross-validation", "Predictions", "Benchmarks", "Generalization", "Run history"] as const;
+// The model comparison and dataset generalisation have their own tabs in Model Evaluation.
+const TABS = ["Overview", "Cross-validation", "Predictions", "Run history"] as const;
 type Tab = (typeof TABS)[number];
 const OUTCOMES: Outcome[] = ["TP", "TN", "FP", "FN"];
 const OUTCOME_WORD: Record<Outcome, string> = { TP: "True positive", TN: "True negative", FP: "False positive", FN: "False negative" };
@@ -45,8 +44,8 @@ export async function ValidationView({ sp }: { sp: Record<string, string | strin
   await requirePermission("evaluation:read");
   const tab = (TABS as readonly string[]).includes(one(sp.section) ?? "") ? (one(sp.section) as Tab) : "Overview";
   const header = (
-    <ViewHeader title="Validation Centre">
-      Cross-validation, prediction checks, model benchmarks and dataset generalization for the anomaly detector. Each result is shown with its dataset and evaluation protocol; models are compared only on identical splits.
+    <ViewHeader title="Validation">
+      Pick one model on one dataset to see how it was tested: its scores, what it caught and missed, each cross-validation fold, and every individual prediction.
     </ViewHeader>
   );
   const runsRes = await validationApi.listRuns();
@@ -69,7 +68,7 @@ export async function ValidationView({ sp }: { sp: Record<string, string | strin
       <div className="mt-6">
         <Segmented label="Validation Centre section" options={[...TABS]} value={tab} href={(v) => href({ section: v, outcome: undefined, sample: undefined, page: undefined })} />
       </div>
-      {tab !== "Generalization" && tab !== "Benchmarks" && runs.length > 0 && tab !== "Run history" && (
+      {runs.length > 0 && tab !== "Run history" && (
         <form method="get" action="/app/evaluation" className="mt-4 flex flex-wrap items-end gap-3 text-sm">
           <input type="hidden" name="tab" value="validation" />
           <input type="hidden" name="section" value={tab} />
@@ -82,9 +81,7 @@ export async function ValidationView({ sp }: { sp: Record<string, string | strin
           <button type="submit" className="btn">Show</button>
         </form>
       )}
-      {tab === "Generalization" ? <Generalization sp={sp} /> :
-       tab === "Benchmarks" ? <BenchmarksTab sp={sp} href={href} /> :
-       !runsRes.ok ? (isNotConnected(runsRes.error) ? <div className="mt-8"><NotConnected what="evaluation runs" endpoint={VALIDATION_ENDPOINTS.runs} /></div> : <div className="mt-8"><ErrorState error={runsRes.error} what="evaluation runs" /></div>) :
+      {!runsRes.ok ? (isNotConnected(runsRes.error) ? <div className="mt-8"><NotConnected what="evaluation runs" endpoint={VALIDATION_ENDPOINTS.runs} /></div> : <div className="mt-8"><ErrorState error={runsRes.error} what="evaluation runs" /></div>) :
        tab === "Run history" ? <RunHistory runs={runs} /> :
        !runId ? <div className="mt-8"><Empty>No evaluation run has results yet. See the run history for runs in progress or failed.</Empty></div> :
        <RunTabs tab={tab} runId={runId} sp={sp} href={href} />}
@@ -124,18 +121,26 @@ function RunFacts({ r, d }: { r: ValidationRun; d: RunDetail }) {
 }
 
 function Overview({ d, href }: { d: RunDetail; href: (p: Record<string, string | undefined>) => string }) {
+  const r = d.run;
   return (
     <>
-      <Section title="Run"><RunFacts r={d.run} d={d} /></Section>
-      <Section title="Metrics" note={`Mean ± standard deviation over ${d.run.protocol.n_folds ?? d.folds.length} folds${d.run.seeds && d.run.seeds.length > 1 ? " (seeds averaged inside each fold first)" : ""}`}>
+      <p className="mt-6 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+        {r.model} on {r.dataset_label ?? r.dataset}
+        {r.label_kind && <StatusChip level={r.label_kind === "real" ? "ok" : "advisory"}>{r.label_kind === "real" ? "Real fault labels" : "Proxy labels"}</StatusChip>}
+        <span className="text-muted">· {r.protocol.name}</span>
+      </p>
+      <Section title="Scores" note={`Mean ± standard deviation over ${r.protocol.n_folds ?? d.folds.length} folds${r.seeds && r.seeds.length > 1 ? " (seeds averaged inside each fold first)" : ""}`}>
         <Stats items={METRICS.map(([k, label]) => ({
           label, value: fmt(d.aggregate[k]?.mean),
           note: d.aggregate[k]?.std !== null && d.aggregate[k]?.std !== undefined ? `± ${num(d.aggregate[k].std as number, 3)}` : "no spread available",
         }))} />
       </Section>
-      <Section title="Confusion matrix" note={d.confusion_note ?? "Pooled over all folds"}>
+      <Section title="What it caught and missed" note={d.confusion_note ?? "Pooled over all folds"}>
         <ConfusionMatrix c={d.confusion} href={(o) => href({ section: "Predictions", outcome: o, page: undefined, sample: undefined })} />
       </Section>
+      <TechnicalDetails title="Run details, split signature and source files">
+        <RunFacts r={r} d={d} />
+      </TechnicalDetails>
     </>
   );
 }
@@ -296,101 +301,6 @@ async function Predictions({ d, sp, href }: { d: RunDetail; sp: Record<string, s
           ) : isNotConnected(detail.error) ? <Empty>The backend does not provide details for this sample.</Empty> : <ErrorState error={detail.error} what="the sample" />}
         </Section>
       )}
-    </>
-  );
-}
-
-async function BenchmarksTab({ sp, href }: { sp: Record<string, string | string[] | undefined>; href: (p: Record<string, string | undefined>) => string }) {
-  const res = await validationApi.getBenchmarks();
-  if (!res.ok) return <div className="mt-8">{isNotConnected(res.error) ? <NotConnected what="benchmark results" endpoint={VALIDATION_ENDPOINTS.benchmarks} /> : <ErrorState error={res.error} what="benchmarks" />}</div>;
-  const metric = (METRICS.find((m) => m[0] === one(sp.sort)) ?? METRICS[2]);
-  const [key, label, higher] = metric as [MetricKey, string, boolean];
-  return (
-    <>
-      <SourceBanner source={res.data.source} />
-      <Callout level="info" title="Compared only on identical splits">
-        Each table holds models evaluated on the same dataset with the same protocol and split signature. Results from different datasets or splits are never ranked against each other. A missing result reads &quot;not available&quot;, never zero.
-      </Callout>
-      <div className="mt-6 flex flex-wrap items-center gap-3 text-sm">
-        <span className="text-muted">Sort by</span>
-        <Segmented label="Sort benchmark by metric" options={METRICS.map((m) => m[1])} value={label} href={(v) => href({ section: "Benchmarks", sort: METRICS.find((m) => m[1] === v)?.[0] })} />
-      </div>
-      {res.data.run_id && <p className="mt-3 text-xs text-muted">Run <span className="measured">{res.data.run_id}</span>{res.data.source_files?.length ? <>; source <span className="measured">{res.data.source_files.join(", ")}</span></> : null}. Mean over folds, seeds averaged inside each fold first. Full detail: <Link href="/app/evaluation?tab=comparison&view=detail">Model benchmark</Link>.</p>}
-      {res.data.groups.length === 0 && <div className="mt-6"><Empty>No benchmark results yet.</Empty></div>}
-      {res.data.groups.map((g) => {
-        const rows = sortResults(g.results, key, higher);
-        const missingModels = BENCHMARK_MODELS.filter((m) => !g.results.some((r) => r.model === m));
-        return (
-          <Section key={`${g.dataset}-${g.protocol.split_signature}`} title={`${g.dataset} · ${g.protocol.name}`} note={<>split <span className="measured">{g.protocol.split_signature}</span> · {g.protocol.n_folds ?? "n/a"} folds</>}>
-            <div className="panels overflow-x-auto">
-              <table className="w-full min-w-[56rem] text-sm">
-                <caption className="sr-only">Benchmark on {g.dataset}, {g.protocol.name}, sorted by {label}</caption>
-                <thead className="text-left text-muted">
-                  <tr className="border-b border-rule">
-                    <th scope="col" className="px-4 py-2.5 font-medium">Model</th>
-                    {METRICS.map(([k, l]) => <th key={k} scope="col" aria-sort={k === key ? (higher ? "descending" : "ascending") : undefined} className={`px-4 py-2.5 text-right font-medium ${k === key ? "text-ink" : ""}`}><a href={href({ section: "Benchmarks", sort: k })} className="no-underline">{l}{k === key ? (higher ? " ↓" : " ↑") : ""}</a></th>)}
-                    <th scope="col" className="px-4 py-2.5 font-medium">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {rows.map((r) => (
-                    <tr key={r.model} className={`border-b border-rule last:border-b-0 ${r.model === "AutoInfra Autoencoder" ? "bg-paper-3" : ""}`}>
-                      <th scope="row" className="px-4 py-2.5 text-left font-normal">{r.model}{r.note && <span className="block text-xs text-muted">{r.note}</span>}</th>
-                      {METRICS.map(([k]) => <td key={k} className={`measured px-4 py-2.5 text-right ${r.metrics?.[k] == null ? "text-muted" : ""}`}>{fmt(r.metrics?.[k] ?? null)}</td>)}
-                      <td className="px-4 py-2.5"><StatusChip level={r.status === "available" ? "ok" : r.status === "failed" ? "critical" : "unknown"}>{r.status === "available" ? "Available" : r.status === "failed" ? "Failed" : "Not run"}</StatusChip></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="panel mt-4 p-5"><MetricBars rows={rows.map((r) => ({ model: r.model, value: r.metrics?.[key] ?? null }))} metric={key} label={label} /></div>
-            {missingModels.length > 0 && <p className="mt-2 text-xs text-muted">No entry from the backend for: {missingModels.join(", ")}.</p>}
-          </Section>
-        );
-      })}
-    </>
-  );
-}
-
-async function Generalization({ sp }: { sp: Record<string, string | string[] | undefined> }) {
-  const r = await api<GenResults>("/datasets/results", { revalidate: 60 });
-  const explain = (
-    <Callout level="info" title="Zero-shot transfer versus retraining">
-      S1 to S3 reuse the IMS Test 2 model on another dataset: S1 changes nothing (zero-shot), S2 refits only the input scaling on target training data, S3 also sets the threshold from target validation data. S4 trains a new model on the target dataset, so it measures within-dataset performance, not transfer. Results are from the saved generalization run, never pooled across datasets.
-    </Callout>
-  );
-  if (!r.ok) return <>{explain}<div className="mt-8"><ErrorState error={r.error} what="generalization results" /></div></>;
-  const fams = r.data.summary.families;
-  const ids = Object.keys(fams);
-  const fam = ids.includes(one(sp.dataset) ?? "") ? (one(sp.dataset) as string) : ids[0];
-  const f = fams[fam];
-  return (
-    <>
-      {explain}
-      <div className="mt-6"><Segmented label="Generalization dataset" options={ids} value={fam} href={(v) => `/app/evaluation?tab=validation&section=Generalization&dataset=${v}`} /></div>
-      <Section title={f.label} note={<>Run <span className="measured">{r.data.run.version}</span>, {f.label_kind === "real" ? "real fault labels" : "proxy labels"}</>}>
-        <div className="panels overflow-x-auto">
-          <table className="w-full min-w-[56rem] text-sm">
-            <caption className="sr-only">Scenarios S1 to S4 on {f.label}</caption>
-            <thead className="text-left text-muted">
-              <tr className="border-b border-rule">{["Scenario", "Kind", ...METRICS.map((m) => m[1])].map((h, i) => <th key={h} scope="col" className={`px-4 py-2.5 font-medium ${i > 1 ? "text-right" : ""}`}>{h}</th>)}</tr>
-            </thead>
-            <tbody>
-              {SCENARIOS.map(([id, lab, desc]) => {
-                const m = f.scenarios[id]?.metrics;
-                return (
-                  <tr key={id} className="border-b border-rule last:border-b-0">
-                    <th scope="row" className="px-4 py-2.5 text-left font-normal"><span className="measured">{id}</span><span className="block text-xs text-muted">{lab}: {desc}</span></th>
-                    <td className="px-4 py-2.5"><StatusChip level={id === "S4_retrained" ? "unknown" : "ok"}>{id === "S4_retrained" ? "Retrained on target" : "Transfer"}</StatusChip></td>
-                    {METRICS.map(([k]) => <td key={k} className="measured px-4 py-2.5 text-right">{fmt(m ? m[k] : null)}</td>)}
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <p className="mt-2 text-xs text-muted">Source: <span className="measured">{r.data.source_files.join(", ")}</span>. Full detail per dataset: <Link href={`/app/evaluation?tab=generalisation&view=detail&dataset=${fam}`}>Dataset generalization</Link>.</p>
-      </Section>
     </>
   );
 }

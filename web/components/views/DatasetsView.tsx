@@ -50,7 +50,7 @@ export async function DatasetsView({ sp }: { sp: Record<string, string | string[
   const sc = f.scenarios[scenario];
   const run = r.data.run;
   const meta = d.ok ? d.data.datasets.find((x) => x.family === (fam === "ims_test3_readme" ? "ims_test3" : fam))?.metadata : undefined;
-  const href = (p: Record<string, string>) => `/app/evaluation?tab=generalisation&view=detail&${new URLSearchParams({ ...(version ? { version } : {}), dataset: fam, scenario, ...p })}`;
+  const href = (p: Record<string, string>) => `/app/evaluation?tab=generalisation&${new URLSearchParams({ ...(version ? { version } : {}), dataset: fam, scenario, ...p })}`;
   const thr = sc.thresholds?.length === 1 ? sc.thresholds[0] : undefined;
 
   return (

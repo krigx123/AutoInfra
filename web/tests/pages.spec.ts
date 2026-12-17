@@ -7,7 +7,7 @@ const ROUTES: [string, string, string | null][] = [
   ["/app/machines", "Machines", "IMS Bearing Rig"],
   ["/app/alerts", "Alerts & Diagnosis", "Summary"],
   ["/app/maintenance", "Maintenance", "Incident Reports"],
-  ["/app/evaluation", "Model Evaluation", "Generalisation"],
+  ["/app/evaluation", "Model Evaluation", "Summary"],
   ["/app/admin", "Administration", "Users"],
   ["/app/upload", "Upload data", null],
 ];
@@ -24,9 +24,12 @@ const LEGACY: [string, RegExp, string, string][] = [
   ["/app/iso?bearing=BRG-01", /\/app\/alerts\?bearing=BRG-01&tab=iso$/, "Alerts & Diagnosis", "ISO & Recommendations"],
   ["/app/report?bearing=BRG-04", /\/app\/maintenance\?bearing=BRG-04&tab=reports$/, "Maintenance", "Incident Reports"],
   ["/app/manuals?q=grease", /\/app\/maintenance\?q=grease&tab=manuals$/, "Maintenance", "Manuals & Procedures"],
-  ["/app/datasets?dataset=femto", /\/app\/evaluation\?dataset=femto&tab=generalisation&view=detail$/, "Model Evaluation", "Generalisation"],
-  ["/app/validation?tab=Benchmarks", /\/app\/evaluation\?section=Benchmarks&tab=validation$/, "Model Evaluation", "Validation"],
-  ["/app/benchmark?run=benchmark_v1", /\/app\/evaluation\?run=benchmark_v1&tab=comparison&view=detail$/, "Model Evaluation", "Model Comparison"],
+  ["/app/datasets?dataset=femto", /\/app\/evaluation\?dataset=femto&tab=generalisation$/, "Model Evaluation", "Generalisation"],
+  ["/app/validation?tab=Benchmarks", /\/app\/evaluation\?tab=comparison$/, "Model Evaluation", "Model Comparison"],
+  ["/app/validation?tab=Generalization&dataset=femto", /\/app\/evaluation\?dataset=femto&tab=generalisation$/, "Model Evaluation", "Generalisation"],
+  ["/app/validation?tab=Predictions", /\/app\/evaluation\?section=Predictions&tab=validation$/, "Model Evaluation", "Validation"],
+  ["/app/benchmark?run=benchmark_v1", /\/app\/evaluation\?run=benchmark_v1&tab=comparison$/, "Model Evaluation", "Model Comparison"],
+  ["/app/evaluation?tab=comparison&view=summary", /\/app\/evaluation\?tab=summary$/, "Model Evaluation", "Summary"],
   ["/app/admin/users", /\/app\/admin\?tab=users$/, "Administration", "Users"],
   ["/app/admin/settings", /\/app\/admin\?tab=settings$/, "Administration", "Settings"],
   ["/app", /\/app\/overview$/, "Overview", ""],
@@ -111,20 +114,31 @@ test("alert detail keeps the selected alert across its tabs and keeps signal war
   await expect(page.getByText("Signal lost", { exact: true }).first()).toBeVisible();
 });
 
-test("model comparison states the autoencoder's real standing", async ({ page }) => {
-  await page.goto("/app/evaluation?tab=comparison");
-  await expect(page.getByText(/The AutoInfra autoencoder is the best model on 0 of 7 datasets/)).toBeVisible();
-  await expect(page.getByText("Offline evaluation, not live telemetry")).toBeVisible();
-  await expect(page.getByRole("img", { name: /Mean ROC-AUC over folds of seven anomaly detectors/ })).toBeVisible();
-});
-
-test("generalisation summary covers seven datasets and four scenarios with label kinds", async ({ page }) => {
-  await page.goto("/app/evaluation?tab=generalisation");
-  const chart = page.getByRole("img", { name: /ROC-AUC of the anomaly detector on each dataset in four transfer scenarios/ });
+test("evaluation summary answers three questions with the real standings", async ({ page }) => {
+  await page.goto("/app/evaluation");
+  for (const q of ["Does it catch faults on the machine it was trained on?", "Does it work on other machines?", "Is it the best model available?"]) {
+    await expect(page.getByRole("heading", { name: q })).toBeVisible();
+  }
+  // no tables on the summary, and no second row of view buttons
+  await expect(page.locator("main table")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "View" })).toHaveCount(0);
+  await expect(page.getByText(/the AutoInfra autoencoder is the best on 0 of 7 datasets/)).toBeVisible();
+  await expect(page.getByText(/IMS Test 2 has proxy labels/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /Mean separation score \(ROC-AUC\) over folds of seven detectors/ })).toBeVisible();
+  const chart = page.getByRole("img", { name: /in four transfer scenarios/ });
   await expect(chart).toBeVisible();
   for (const s of ["Zero-shot", "Target scaling", "Target threshold", "Retrained"]) await expect(page.locator("main li", { hasText: new RegExp(`^${s}$`) })).toHaveCount(1);
   await expect(chart.getByText("real fault labels")).toHaveCount(2);
   await expect(chart.getByText("proxy labels")).toHaveCount(5);
+});
+
+test("model comparison links its folds and predictions to Validation", async ({ page }) => {
+  await page.goto("/app/evaluation?tab=comparison&dataset=cwru_normal12k");
+  await expect(page.getByRole("table", { name: /Benchmark results on CWRU 12 kHz/ }).locator("tbody tr")).toHaveCount(7);
+  await page.getByRole("link", { name: "Open in Validation" }).click();
+  await expect(page).toHaveURL(/tab=validation/);
+  await expect(page.getByRole("table", { name: "Metrics per fold with mean and standard deviation" })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: /^Evaluation/ })).toHaveValue("benchmark_v1|cwru_normal12k|autoinfra_autoencoder");
 });
 
 test("fleet overview shows all four bearings with a risk level", async ({ page }) => {
@@ -200,7 +214,7 @@ test("upload page checks a raw snapshot without storing it", async ({ page }) =>
 });
 
 test("dataset generalization shows each dataset separately with its label kind", async ({ page }) => {
-  await page.goto("/app/evaluation?tab=generalisation&view=detail&dataset=cwru_normal12k&scenario=S1_zero_shot");
+  await page.goto("/app/evaluation?tab=generalisation&dataset=cwru_normal12k&scenario=S1_zero_shot");
   await expect(page.getByText("CWRU (normal @ 12 kHz): real fault labels")).toBeVisible();
   await expect(page.getByRole("table", { name: "Recall by fault type and diameter" })).toBeVisible();
   await page.getByRole("navigation", { name: "Dataset" }).getByRole("link", { name: "femto" }).click();

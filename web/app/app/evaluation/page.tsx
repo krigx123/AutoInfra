@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { PageHeader, Segmented, SectionTabs } from "@/components/app/Page";
-import { ComparisonSummary, GeneralisationSummary } from "@/components/evaluation/Summaries";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { PageHeader, SectionTabs } from "@/components/app/Page";
+import { EvaluationSummary } from "@/components/evaluation/Summaries";
 import { DatasetEvaluation } from "@/components/fleet/DatasetEvaluation";
 import { BenchmarkView } from "@/components/views/BenchmarkView";
 import { DatasetsView } from "@/components/views/DatasetsView";
@@ -14,32 +16,40 @@ export const dynamic = "force-dynamic";
 
 type SP = Record<string, string | string[] | undefined>;
 
-/** Summary first; the per-dataset detail, run controls and predictions are one click away. */
-const VIEWS: Record<string, [string, string][]> = {
-  generalisation: [["summary", "Summary"], ["detail", "One dataset in detail"], ["runs", "Run evaluations"]],
-  comparison: [["summary", "Summary"], ["detail", "Detailed results"]],
-};
-
+/**
+ * One row of tabs. Summary answers the three questions in plain words; each other tab holds the
+ * detail behind one of them. Older links (?view=summary|detail, Validation's Benchmarks and
+ * Generalization sections) land on the tab that now holds that content.
+ */
 export default async function EvaluationPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const { me, tab, tabs } = await pickTab("evaluation", sp);
-  const views = VIEWS[tab];
-  const view = views?.some(([id]) => id === one(sp.view)) ? (one(sp.view) as string) : "summary";
-  const label = (id: string) => views?.find((v) => v[0] === id)?.[1] ?? id;
+  const section = one(sp.section);
+  if (one(sp.tab) === "validation" && section === "Benchmarks") redirect(urlWith("/app/evaluation", sp, { tab: "comparison" }, ["section"]));
+  if (one(sp.tab) === "validation" && section === "Generalization") redirect(urlWith("/app/evaluation", sp, { tab: "generalisation" }, ["section"]));
+  // an old "summary" view of a detail tab now lives on the Summary tab
+  if (one(sp.view) === "summary" && (one(sp.tab) === "generalisation" || one(sp.tab) === "comparison")) redirect("/app/evaluation?tab=summary");
+
+  const { me, tab, tabs } = await pickTab("evaluation", sp, "summary");
+  const runs = tab === "generalisation" && one(sp.view) === "runs";
   return (
     <>
       <PageHeader title="Model Evaluation">
-        How well the anomaly detector works, measured offline on public bearing datasets. Kept separate from the live machine readings.
+        How well the fault detector works, tested offline on public bearing datasets. These results are never mixed with the live machine readings.
       </PageHeader>
       <SectionTabs label="Model Evaluation" value={tab} tabs={tabs.map((t) => ({ id: t.id, label: t.label, href: urlWith("/app/evaluation", {}, { tab: t.id }) }))} />
-      {views && (
-        <div className="mt-5">
-          <Segmented label="View" options={views.map((v) => v[1])} value={label(view)} href={(l) => urlWith("/app/evaluation", {}, { tab, view: views.find((v) => v[1] === l)?.[0] })} />
-        </div>
+      {tab === "summary" && <EvaluationSummary />}
+      {tab === "generalisation" && (
+        <>
+          <div className="mt-5 flex justify-end">
+            {runs
+              ? <Link className="btn" href="/app/evaluation?tab=generalisation">Back to results</Link>
+              : <Link className="btn" href={urlWith("/app/evaluation", {}, { tab: "generalisation", view: "runs" })}>Run evaluations</Link>}
+          </div>
+          {runs ? <DatasetEvaluation sp={sp} me={me} /> : <DatasetsView sp={sp} />}
+        </>
       )}
-      {tab === "generalisation" && (view === "summary" ? <GeneralisationSummary /> : view === "detail" ? <DatasetsView sp={sp} /> : <DatasetEvaluation sp={sp} me={me} />)}
+      {tab === "comparison" && <BenchmarkView sp={sp} />}
       {tab === "validation" && <ValidationView sp={sp} />}
-      {tab === "comparison" && (view === "summary" ? <ComparisonSummary /> : <BenchmarkView sp={sp} />)}
     </>
   );
 }
