@@ -6,13 +6,10 @@ import { AccountMenu } from "../auth/AccountMenu";
 import { StatusChip } from "../StatusChip";
 
 /** Top bar of every app page: what the data is, and whether the API and database answer. */
-export function AppHeader({ health, apiUp, lastSnapshot, openAlerts, me }: { health: Health | null; apiUp: boolean; lastSnapshot: string | null; openAlerts: Record<string, number> | null; me: Me }) {
+export function AppHeader({ health, apiUp, openAlerts, me }: { health: Health | null; apiUp: boolean; lastSnapshot: string | null; openAlerts: Record<string, number> | null; me: Me }) {
   const db = health?.database.ok;
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-rule px-6 py-3 text-sm lg:px-10">
-      <p className="text-muted">
-        {lastSnapshot ? <>Latest reading <span className="measured text-ink-2">{lastSnapshot}</span> UTC</> : "No readings yet"}
-      </p>
       <div className="ml-auto flex flex-wrap items-center gap-2">
         {openAlerts && <AlertBadge counts={openAlerts} />}
         <StatusChip level={apiUp ? "ok" : "unknown"}>{apiUp ? "API up" : "API down"}</StatusChip>

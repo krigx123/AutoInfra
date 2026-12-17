@@ -9,7 +9,7 @@ import { StatusChip } from "@/components/StatusChip";
 import { healthWords, mostAtRisk } from "@/components/views/RigView";
 import { api, demoRequested, type Fleet, type NotificationList } from "@/lib/api";
 import { bearingsFor, requirePermission } from "@/lib/auth";
-import { dateTime, num, riskLevel, sentence } from "@/lib/format";
+import { num, riskLevel, sentence } from "@/lib/format";
 import { statusLevel, statusWord, type Facility } from "@/lib/industrial";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -40,7 +40,6 @@ export default async function OverviewPage() {
   const open = alerts?.ok ? alerts.data.open_by_priority : null;
   const urgent = open ? (open.P1 ?? 0) + (open.P2 ?? 0) : null;
   const top = alerts?.ok ? alerts.data.items[0] : undefined;
-  const assessed = bearings[0]?.assessed_at;
   const status = !worst ? ["unknown", "No data"] as const
     : worst.risk_level === "CRITICAL" ? ["critical", "Action needed"] as const
     : worst.risk_level === "HIGH" ? ["high", "Attention needed"] as const
@@ -50,11 +49,10 @@ export default async function OverviewPage() {
   return (
     <>
       {header}
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <dl className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <SummaryCard label="Fleet status" tone={status[0]} plain value={status[1]} note={worst ? `Worst: ${worst.bearing_id}, ${sentence(worst.risk_level).toLowerCase()} risk` : undefined} href="/app/machines" />
         <SummaryCard label="Bearings needing attention" tone={attention.length ? "high" : "ok"} value={<>{attention.length} <span className="text-base text-muted">of {bearings.length}</span></>} note="High or critical risk" href="/app/machines" />
         {urgent !== null && <SummaryCard label="High-priority alerts" tone={urgent ? "critical" : "ok"} value={urgent} note="Open P1 and P2 alerts" href="/app/alerts" />}
-        <SummaryCard label="Latest valid reading" plain value={assessed ? dateTime(assessed) : "n/a"} note={lost.length ? "UTC. Signal lost after this reading" : "UTC, IMS bearing rig"} tone={lost.length ? "unknown" : "neutral"} />
       </dl>
 
       {lost.length > 0 && (
