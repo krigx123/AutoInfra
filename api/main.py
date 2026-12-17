@@ -28,6 +28,8 @@ every payload carries `source` so demo data is always labelled):
   GET  /evaluation/lead-time       detection lead time from the Phase 6 evaluation output
   GET  /datasets, /datasets/results  multi-dataset generalisation study (api/datasets_router.py)
   GET  /industrial/...             industrial demonstration facility (api/industrial_router.py)
+  /validation/...                  cross-validation, prediction verification, benchmarking
+                                   (api/validation_router.py, docs/validation/API_CONTRACT.md)
 """
 
 from __future__ import annotations
@@ -81,6 +83,10 @@ app.include_router(datasets_router)
 from api.industrial_router import router as industrial_router  # noqa: E402
 
 app.include_router(industrial_router)
+
+from api.validation_router import router as validation_router  # noqa: E402
+
+app.include_router(validation_router)
 
 _orchestrator = None
 

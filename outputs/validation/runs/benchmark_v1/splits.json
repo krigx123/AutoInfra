@@ -1,0 +1,2043 @@
+[
+  {
+    "dataset": "ims_test1",
+    "fold_id": "origin20",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test1: per-bearing chronological split, train 20% / val 20% / test rest; positives = last 100 test snapshots of ['B3', 'B4'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.2,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3",
+        "B4"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 1724,
+        "sample_ids_sha256": "b63b311ff50ca58f38b25c8b043841cb7cad6f32ba9a4940337b6db74c6d9f02",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            430
+          ],
+          "B2": [
+            0,
+            430
+          ],
+          "B3": [
+            0,
+            430
+          ],
+          "B4": [
+            0,
+            430
+          ]
+        }
+      },
+      "val": {
+        "n": 1724,
+        "sample_ids_sha256": "ca221ecd98515d45143025d93030274f2168caa8ede0318c3b6d0826082a4e12",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            431,
+            861
+          ],
+          "B2": [
+            431,
+            861
+          ],
+          "B3": [
+            431,
+            861
+          ],
+          "B4": [
+            431,
+            861
+          ]
+        }
+      },
+      "test": {
+        "n": 5176,
+        "sample_ids_sha256": "190fede0eb1ff1f0d512ec928bfcfac45dea0ceedb0b66713ee06d744b5a49c3",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            862,
+            2155
+          ],
+          "B2": [
+            862,
+            2155
+          ],
+          "B3": [
+            862,
+            2155
+          ],
+          "B4": [
+            862,
+            2155
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 2788,
+      "n_pos": 200,
+      "n_neg": 2588,
+      "sample_ids_sha256": "d842813fb832802567c0b183322bc4277edda7a361b7e00277c54657e4704b40"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "6f0dfd1cc7d7ca907262bc7c57af3ae6693a59de82ca6ae0f315e0ae943dfd4d"
+  },
+  {
+    "dataset": "ims_test1",
+    "fold_id": "origin30_production",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test1: per-bearing chronological split, train 30% / val 20% / test rest; positives = last 100 test snapshots of ['B3', 'B4'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.3,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3",
+        "B4"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 2584,
+        "sample_ids_sha256": "f27adbfa2138a8f03d2dad4c817cacced35ab3c9c920f22dee2881d8c0925010",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            645
+          ],
+          "B2": [
+            0,
+            645
+          ],
+          "B3": [
+            0,
+            645
+          ],
+          "B4": [
+            0,
+            645
+          ]
+        }
+      },
+      "val": {
+        "n": 1728,
+        "sample_ids_sha256": "004d0f2e7bdad47c5ad1af0938aef658f632f8b603f2ed61beac5c25da7424d6",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            646,
+            1077
+          ],
+          "B2": [
+            646,
+            1077
+          ],
+          "B3": [
+            646,
+            1077
+          ],
+          "B4": [
+            646,
+            1077
+          ]
+        }
+      },
+      "test": {
+        "n": 4312,
+        "sample_ids_sha256": "bed267b5ecb626eeb1964c56bf547b005ea50626763fab9585b732f3d037f61a",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1078,
+            2155
+          ],
+          "B2": [
+            1078,
+            2155
+          ],
+          "B3": [
+            1078,
+            2155
+          ],
+          "B4": [
+            1078,
+            2155
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 2356,
+      "n_pos": 200,
+      "n_neg": 2156,
+      "sample_ids_sha256": "e5f0491c18e2faaba43c08d8db080d75672a5d482b7205e0cb26db9041987b36"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "f56850ff0fd7fe0ee6334c9912940c6dab11fc05f3819e3f77465677c1b9deeb"
+  },
+  {
+    "dataset": "ims_test1",
+    "fold_id": "origin40",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test1: per-bearing chronological split, train 40% / val 20% / test rest; positives = last 100 test snapshots of ['B3', 'B4'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.4,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3",
+        "B4"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 3448,
+        "sample_ids_sha256": "f5a3bace3d64fddfed12d751dbc9ac45f184d38f3820cb7bc59d68a44b8674bd",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            861
+          ],
+          "B2": [
+            0,
+            861
+          ],
+          "B3": [
+            0,
+            861
+          ],
+          "B4": [
+            0,
+            861
+          ]
+        }
+      },
+      "val": {
+        "n": 1724,
+        "sample_ids_sha256": "c7e04b08fb0b434647c66ff426b82300f8fb97a1c334e71eacceb06d0b4c5a6f",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            862,
+            1292
+          ],
+          "B2": [
+            862,
+            1292
+          ],
+          "B3": [
+            862,
+            1292
+          ],
+          "B4": [
+            862,
+            1292
+          ]
+        }
+      },
+      "test": {
+        "n": 3452,
+        "sample_ids_sha256": "9ff13794d80ccdbb2124d9786c13e6bb4ce32540f62ab3398e7b2bb9b8ab1170",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1293,
+            2155
+          ],
+          "B2": [
+            1293,
+            2155
+          ],
+          "B3": [
+            1293,
+            2155
+          ],
+          "B4": [
+            1293,
+            2155
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 1926,
+      "n_pos": 200,
+      "n_neg": 1726,
+      "sample_ids_sha256": "5ff3f7cc3ac9de130b6f7916e0d2c35d58a389c7dfe3ade291cc331a26ca4abe"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "d5e9a50a9be8500675a3ff61cb375545a4fde0c4339affa50c42204bcdc06104"
+  },
+  {
+    "dataset": "ims_test2",
+    "fold_id": "origin20",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test2: per-bearing chronological split, train 20% / val 20% / test rest; positives = last 100 test snapshots of ['B1'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.2,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B1"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 784,
+        "sample_ids_sha256": "ad72419507a6496b55dd30e5713f84cfb9304bb804da9a810bfc7d06d5792a13",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            195
+          ],
+          "B2": [
+            0,
+            195
+          ],
+          "B3": [
+            0,
+            195
+          ],
+          "B4": [
+            0,
+            195
+          ]
+        }
+      },
+      "val": {
+        "n": 788,
+        "sample_ids_sha256": "50f4221f12e901c84faacfa090f8b3224fd7c0ae154f7e542e35a12d3033218e",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            196,
+            392
+          ],
+          "B2": [
+            196,
+            392
+          ],
+          "B3": [
+            196,
+            392
+          ],
+          "B4": [
+            196,
+            392
+          ]
+        }
+      },
+      "test": {
+        "n": 2364,
+        "sample_ids_sha256": "f4faa331fbec9c8ee2f7949d9eb567b8e59ec49be0ee8f32ff79a1eda2f4ba01",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            393,
+            983
+          ],
+          "B2": [
+            393,
+            983
+          ],
+          "B3": [
+            393,
+            983
+          ],
+          "B4": [
+            393,
+            983
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 1867,
+      "n_pos": 100,
+      "n_neg": 1767,
+      "sample_ids_sha256": "1fd690c2b00fd1d7df5a77d4c75d7f9f9355c234e7db60b9bd4d7c27257be377"
+    },
+    "signal_loss_test_rows_excluded": 8,
+    "split_sha256": "f10fdf8d30ae1ffd15072cca3608232fd5aad39acc9692a918636d422bf44e5a"
+  },
+  {
+    "dataset": "ims_test2",
+    "fold_id": "origin30_production",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test2: per-bearing chronological split, train 30% / val 20% / test rest; positives = last 100 test snapshots of ['B1'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.3,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B1"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 1180,
+        "sample_ids_sha256": "ad8a2384d3e87419c30b6562b9d1cdc45c64af76cda1847a29238f712429349f",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            294
+          ],
+          "B2": [
+            0,
+            294
+          ],
+          "B3": [
+            0,
+            294
+          ],
+          "B4": [
+            0,
+            294
+          ]
+        }
+      },
+      "val": {
+        "n": 788,
+        "sample_ids_sha256": "60e1fe7d7d16021fd91833018af2e16659714d25b6d631bd8dfcc372d915d17e",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            295,
+            491
+          ],
+          "B2": [
+            295,
+            491
+          ],
+          "B3": [
+            295,
+            491
+          ],
+          "B4": [
+            295,
+            491
+          ]
+        }
+      },
+      "test": {
+        "n": 1968,
+        "sample_ids_sha256": "b7897f25d207d4cf6b4e3030f708d299e61415cc64d9ff091ac0ca737bcf1d2d",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            492,
+            983
+          ],
+          "B2": [
+            492,
+            983
+          ],
+          "B3": [
+            492,
+            983
+          ],
+          "B4": [
+            492,
+            983
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 1570,
+      "n_pos": 100,
+      "n_neg": 1470,
+      "sample_ids_sha256": "91409c40dbdae1eb4b86f4a3585f9206a552ccff065d8d19beddc5de378d15f8"
+    },
+    "signal_loss_test_rows_excluded": 8,
+    "split_sha256": "a60c896e3f26bd2fa12798a643cd0cc70f6c4d0b768b30f6e11575249e755f69"
+  },
+  {
+    "dataset": "ims_test2",
+    "fold_id": "origin40",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test2: per-bearing chronological split, train 40% / val 20% / test rest; positives = last 100 test snapshots of ['B1'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.4,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B1"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 1572,
+        "sample_ids_sha256": "f2f9698988f47fe8d88ee94b13768c8fdad02378b89193dc3ad216dcc5b91a5a",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            392
+          ],
+          "B2": [
+            0,
+            392
+          ],
+          "B3": [
+            0,
+            392
+          ],
+          "B4": [
+            0,
+            392
+          ]
+        }
+      },
+      "val": {
+        "n": 788,
+        "sample_ids_sha256": "db4b16fcb9f32693801ec552e03f57ada23c4f9933e41d36040489fb74b0ee49",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            393,
+            589
+          ],
+          "B2": [
+            393,
+            589
+          ],
+          "B3": [
+            393,
+            589
+          ],
+          "B4": [
+            393,
+            589
+          ]
+        }
+      },
+      "test": {
+        "n": 1576,
+        "sample_ids_sha256": "67dcb44a1a71f53d290e0d3efa607560fe616814bea903a35325d79338420741",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            590,
+            983
+          ],
+          "B2": [
+            590,
+            983
+          ],
+          "B3": [
+            590,
+            983
+          ],
+          "B4": [
+            590,
+            983
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 1276,
+      "n_pos": 100,
+      "n_neg": 1176,
+      "sample_ids_sha256": "f0adf72bdbff8cc3111aa861075182b2c2e1adfbcbe69709099850a685ba0867"
+    },
+    "signal_loss_test_rows_excluded": 8,
+    "split_sha256": "f419e082605f601884e71e50e36df68d0dd91ca264dedaedc802f1bb5107f7f7"
+  },
+  {
+    "dataset": "ims_test3",
+    "fold_id": "origin20",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test3: per-bearing chronological split, train 20% / val 20% / test rest; positives = last 100 test snapshots of ['B3'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.2,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 5056,
+        "sample_ids_sha256": "4a6867d29df74dc4da59e29e2a2681290d7c88a5ac2478d3cba600241dc4b6d6",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            1263
+          ],
+          "B2": [
+            0,
+            1263
+          ],
+          "B3": [
+            0,
+            1263
+          ],
+          "B4": [
+            0,
+            1263
+          ]
+        }
+      },
+      "val": {
+        "n": 5060,
+        "sample_ids_sha256": "4a21fad86d8cf06c4735be2d01ef9848223b600871ee013fd14056519b431eec",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1264,
+            2528
+          ],
+          "B2": [
+            1264,
+            2528
+          ],
+          "B3": [
+            1264,
+            2528
+          ],
+          "B4": [
+            1264,
+            2528
+          ]
+        }
+      },
+      "test": {
+        "n": 15180,
+        "sample_ids_sha256": "2ef84ae2064452e7c39d0d8446578c5ce7d2cf130cade9e069a8eb6dfcf97a54",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            2529,
+            6323
+          ],
+          "B2": [
+            2529,
+            6323
+          ],
+          "B3": [
+            2529,
+            6323
+          ],
+          "B4": [
+            2529,
+            6323
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 11482,
+      "n_pos": 100,
+      "n_neg": 11382,
+      "sample_ids_sha256": "a850ddcb9f1427011449eb9066f3cb6892c75e2b2edbb58d3c17fea05bb2ddfb"
+    },
+    "signal_loss_test_rows_excluded": 4,
+    "split_sha256": "7a4c288bc7ac4a44eb325bddfd1f0c898d86321ac27bc10551e84509eb52b29c"
+  },
+  {
+    "dataset": "ims_test3",
+    "fold_id": "origin30_production",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test3: per-bearing chronological split, train 30% / val 20% / test rest; positives = last 100 test snapshots of ['B3'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.3,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 7588,
+        "sample_ids_sha256": "bf1755fa5144a6956f0bb320801d442d430cdd8d1d1fbc9b69bcd3e5fd54bb7b",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            1896
+          ],
+          "B2": [
+            0,
+            1896
+          ],
+          "B3": [
+            0,
+            1896
+          ],
+          "B4": [
+            0,
+            1896
+          ]
+        }
+      },
+      "val": {
+        "n": 5060,
+        "sample_ids_sha256": "9052f165ba3ad18f2f903812a0bdd1e77e92a02f0f32953c5acfc19b68fb6b59",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1897,
+            3161
+          ],
+          "B2": [
+            1897,
+            3161
+          ],
+          "B3": [
+            1897,
+            3161
+          ],
+          "B4": [
+            1897,
+            3161
+          ]
+        }
+      },
+      "test": {
+        "n": 12648,
+        "sample_ids_sha256": "495bbd2da890be5bbe4da3a20b4fd234d61f2f98cf06b224ff262e017facf689",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            3162,
+            6323
+          ],
+          "B2": [
+            3162,
+            6323
+          ],
+          "B3": [
+            3162,
+            6323
+          ],
+          "B4": [
+            3162,
+            6323
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 9583,
+      "n_pos": 100,
+      "n_neg": 9483,
+      "sample_ids_sha256": "e10d48b04582dd8a9e09878645efa37c17de92f46b0d6d41e717adbf7be077e5"
+    },
+    "signal_loss_test_rows_excluded": 4,
+    "split_sha256": "5eae47813659d59b1558be68617790d0980bf5822fa3223ccab301bfa9102dd0"
+  },
+  {
+    "dataset": "ims_test3",
+    "fold_id": "origin40",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test3: per-bearing chronological split, train 40% / val 20% / test rest; positives = last 100 test snapshots of ['B3'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.4,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 10116,
+        "sample_ids_sha256": "e3ae3ecbc5e86818e3a649611dcc71371ac13014c40eced42c16a8ec0afdb861",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            2528
+          ],
+          "B2": [
+            0,
+            2528
+          ],
+          "B3": [
+            0,
+            2528
+          ],
+          "B4": [
+            0,
+            2528
+          ]
+        }
+      },
+      "val": {
+        "n": 5060,
+        "sample_ids_sha256": "3a42e8d46a204748e0065d235156e30a0346b51a88e6ccac843c093b57b0c510",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            2529,
+            3793
+          ],
+          "B2": [
+            2529,
+            3793
+          ],
+          "B3": [
+            2529,
+            3793
+          ],
+          "B4": [
+            2529,
+            3793
+          ]
+        }
+      },
+      "test": {
+        "n": 10120,
+        "sample_ids_sha256": "f86a7595ab2659a8d6cf2508c14da336b96cf0bc1bfc90ceda454477cd26176b",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            3794,
+            6323
+          ],
+          "B2": [
+            3794,
+            6323
+          ],
+          "B3": [
+            3794,
+            6323
+          ],
+          "B4": [
+            3794,
+            6323
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 7687,
+      "n_pos": 100,
+      "n_neg": 7587,
+      "sample_ids_sha256": "c286cb409e1153511987e2a7435d542cde7416d2ba74a6515f8daa26e4dfd1ab"
+    },
+    "signal_loss_test_rows_excluded": 4,
+    "split_sha256": "346f4174d1232cb39aaba5deac3f1c05848094bba115ea3d76c259405ff3c900"
+  },
+  {
+    "dataset": "ims_test3_readme",
+    "fold_id": "origin20",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test3_readme: per-bearing chronological split, train 20% / val 20% / test rest; positives = last 100 test snapshots of ['B3'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.2,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 3556,
+        "sample_ids_sha256": "7ac7f6d986f6308a3ec1a9508f25f1f875bf5fda1a8dd7ee73e37643088d17d7",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            888
+          ],
+          "B2": [
+            0,
+            888
+          ],
+          "B3": [
+            0,
+            888
+          ],
+          "B4": [
+            0,
+            888
+          ]
+        }
+      },
+      "val": {
+        "n": 3560,
+        "sample_ids_sha256": "2fdde39282deb0d1d3c58e436b6afe8b83306ceac652af42796f6def45f44758",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            889,
+            1778
+          ],
+          "B2": [
+            889,
+            1778
+          ],
+          "B3": [
+            889,
+            1778
+          ],
+          "B4": [
+            889,
+            1778
+          ]
+        }
+      },
+      "test": {
+        "n": 10676,
+        "sample_ids_sha256": "488a9d49b5dd8d3d86a47109e9922d613c42dc574b9564b7704a3b59be7566cd",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1779,
+            4447
+          ],
+          "B2": [
+            1779,
+            4447
+          ],
+          "B3": [
+            1779,
+            4447
+          ],
+          "B4": [
+            1779,
+            4447
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 8107,
+      "n_pos": 100,
+      "n_neg": 8007,
+      "sample_ids_sha256": "37e0af7ccbaf638b056770b8f14593ff0ff75f5728d363b5b804b6cb35fc4796"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "0fac5fc699028e8dc52a3a0a465276bbccab2859049c1a66be5b54fa51b8d7e6"
+  },
+  {
+    "dataset": "ims_test3_readme",
+    "fold_id": "origin30_production",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test3_readme: per-bearing chronological split, train 30% / val 20% / test rest; positives = last 100 test snapshots of ['B3'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.3,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 5336,
+        "sample_ids_sha256": "858e3ab99faa9f503f5c0fdbe075c3cc5ebd4a7ce5aae923b798dd9dbca5f709",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            1333
+          ],
+          "B2": [
+            0,
+            1333
+          ],
+          "B3": [
+            0,
+            1333
+          ],
+          "B4": [
+            0,
+            1333
+          ]
+        }
+      },
+      "val": {
+        "n": 3560,
+        "sample_ids_sha256": "ddde457c53bead8285a9f3ff7a12d0131a6a7746133deb4c937dc9184d27190e",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1334,
+            2223
+          ],
+          "B2": [
+            1334,
+            2223
+          ],
+          "B3": [
+            1334,
+            2223
+          ],
+          "B4": [
+            1334,
+            2223
+          ]
+        }
+      },
+      "test": {
+        "n": 8896,
+        "sample_ids_sha256": "b7c0cde4a61bc9bd666dd6fc0822c7b1bd9844226caa7b3f1b0f08c7ecd82e57",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            2224,
+            4447
+          ],
+          "B2": [
+            2224,
+            4447
+          ],
+          "B3": [
+            2224,
+            4447
+          ],
+          "B4": [
+            2224,
+            4447
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 6772,
+      "n_pos": 100,
+      "n_neg": 6672,
+      "sample_ids_sha256": "6de5e4ea1773035a6d029dc4eaf07dcb8d9978599f4d83e6d38ee5ac63a24769"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "25ac90dd1c83214ace04f7a831f7bece41be0474d28ba0ff6ef9d908a4e766aa"
+  },
+  {
+    "dataset": "ims_test3_readme",
+    "fold_id": "origin40",
+    "scheme": "forward-chaining chronological per bearing (origins 20/30/40 % train, 20 % val, rest test)",
+    "label_kind": "proxy",
+    "description": "ims_test3_readme: per-bearing chronological split, train 40% / val 20% / test rest; positives = last 100 test snapshots of ['B3'], negatives = test snapshots of the other bearings",
+    "group_col": "bearing_id",
+    "meta": {
+      "train_ratio": 0.4,
+      "val_ratio": 0.2,
+      "failed_bearings": [
+        "B3"
+      ]
+    },
+    "partitions": {
+      "train": {
+        "n": 7116,
+        "sample_ids_sha256": "9099ed63d4ac2dd216201881db21fbffbfd5e0f2f1704ab8afa82028d7d80e0b",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            0,
+            1778
+          ],
+          "B2": [
+            0,
+            1778
+          ],
+          "B3": [
+            0,
+            1778
+          ],
+          "B4": [
+            0,
+            1778
+          ]
+        }
+      },
+      "val": {
+        "n": 3556,
+        "sample_ids_sha256": "8d67b177eae5cb83163ca0ac2918754740a2710999de5c99b0b5fcefb318dd8d",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            1779,
+            2667
+          ],
+          "B2": [
+            1779,
+            2667
+          ],
+          "B3": [
+            1779,
+            2667
+          ],
+          "B4": [
+            1779,
+            2667
+          ]
+        }
+      },
+      "test": {
+        "n": 7120,
+        "sample_ids_sha256": "098dc7793ebd69086b372c61f8fe2ece023f0f555bf7965ba39be9953c27f948",
+        "runs": [
+          "B1",
+          "B2",
+          "B3",
+          "B4"
+        ],
+        "seq_index_range": {
+          "B1": [
+            2668,
+            4447
+          ],
+          "B2": [
+            2668,
+            4447
+          ],
+          "B3": [
+            2668,
+            4447
+          ],
+          "B4": [
+            2668,
+            4447
+          ]
+        }
+      }
+    },
+    "scored": {
+      "n": 5440,
+      "n_pos": 100,
+      "n_neg": 5340,
+      "sample_ids_sha256": "32d131a150013bb1535d7f8c6e101a54bd13e43cb68f8628cd99e9d14276efa4"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "96cc69b520a16c770323f62b07a6a06f7d47b9dc1017a5abfce306196b4afe2d"
+  },
+  {
+    "dataset": "cwru_normal12k",
+    "fold_id": "holdout_load0",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [2, 3], val normal load 1, test load 0 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 0,
+      "val_load": 1
+    },
+    "partitions": {
+      "train": {
+        "n": 473,
+        "sample_ids_sha256": "961738fb18ebaeb878f2f51e986018b656ff08aad04e9b059efecd37a1904507",
+        "runs": [
+          "100",
+          "99"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 236,
+        "sample_ids_sha256": "6e1e92dc913baf27f3a6e6d47c8783c66c68372720c36a3529779a8c05a1cd48",
+        "runs": [
+          "98"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 650,
+        "sample_ids_sha256": "5f51428be4b2b9d7fed03ceb4015e8e6695100b7093e1f785af226b4ee8a3e92",
+        "runs": [
+          "105",
+          "118",
+          "130",
+          "169",
+          "185",
+          "197",
+          "209",
+          "222",
+          "234",
+          "97"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 650,
+      "n_pos": 531,
+      "n_neg": 119,
+      "sample_ids_sha256": "5f51428be4b2b9d7fed03ceb4015e8e6695100b7093e1f785af226b4ee8a3e92"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "98332e0b3cfc5067cd0b058dfe239fa765b199acc01a0c66f6ab0b997f091c00"
+  },
+  {
+    "dataset": "cwru_normal12k",
+    "fold_id": "holdout_load1",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [0, 3], val normal load 2, test load 1 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 1,
+      "val_load": 2
+    },
+    "partitions": {
+      "train": {
+        "n": 356,
+        "sample_ids_sha256": "a8f84b1ef307725d25bd68e72cd3e4a16d1abf093f0e7178702fc57ec501dd62",
+        "runs": [
+          "100",
+          "97"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 236,
+        "sample_ids_sha256": "60b4d38450fa8ceebe6d98db84e10e4cc1c1f466bf5322da6000a7e3e767d316",
+        "runs": [
+          "99"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 767,
+        "sample_ids_sha256": "9e6b2522d33f7b5f34df8d89d6242c36e363115dee70c679de39c2e953f61adf",
+        "runs": [
+          "106",
+          "119",
+          "131",
+          "170",
+          "186",
+          "198",
+          "210",
+          "223",
+          "235",
+          "98"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 767,
+      "n_pos": 531,
+      "n_neg": 236,
+      "sample_ids_sha256": "9e6b2522d33f7b5f34df8d89d6242c36e363115dee70c679de39c2e953f61adf"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "2d74b56924f59fbdec3e722d40c3b20a12bfc6ae49b6b0f841ba804df4c7715c"
+  },
+  {
+    "dataset": "cwru_normal12k",
+    "fold_id": "holdout_load2",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [0, 1], val normal load 3, test load 2 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 2,
+      "val_load": 3
+    },
+    "partitions": {
+      "train": {
+        "n": 355,
+        "sample_ids_sha256": "26973e31e3a7f286e7f92e9b663f3a944a823c91c8cac49c06ba9f5080385066",
+        "runs": [
+          "97",
+          "98"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 237,
+        "sample_ids_sha256": "b58d17d46e0d38e050d0d618a92302e510d99b3f09c7fee85b1c71602e39aa23",
+        "runs": [
+          "100"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 767,
+        "sample_ids_sha256": "d5b9a2f1ec52b49ae19820c2eac67f8296bf0fc0ecd870e6d57fce2b2974faef",
+        "runs": [
+          "107",
+          "120",
+          "132",
+          "171",
+          "187",
+          "199",
+          "211",
+          "224",
+          "236",
+          "99"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 767,
+      "n_pos": 531,
+      "n_neg": 236,
+      "sample_ids_sha256": "d5b9a2f1ec52b49ae19820c2eac67f8296bf0fc0ecd870e6d57fce2b2974faef"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "0b0b6dde0dbb03da12d31eebb6c1099a94d96184d58f619b065f8d3c96f58ee0"
+  },
+  {
+    "dataset": "cwru_normal12k",
+    "fold_id": "holdout_load3",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [1, 2], val normal load 0, test load 3 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 3,
+      "val_load": 0
+    },
+    "partitions": {
+      "train": {
+        "n": 472,
+        "sample_ids_sha256": "01c5cc67c22472456e796336fce948b94aafeff3b6d64beefe2d82966ff4ff8e",
+        "runs": [
+          "98",
+          "99"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 119,
+        "sample_ids_sha256": "8db62d6d46e28476742e1b0fd34d6302c7e68c52c6deac06aff6eb17de8ba855",
+        "runs": [
+          "97"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 769,
+        "sample_ids_sha256": "ff8383258e0ef40156eaf12ec7ea2145a91cbb87793072ca6722889a50e070cb",
+        "runs": [
+          "100",
+          "108",
+          "121",
+          "133",
+          "172",
+          "188",
+          "200",
+          "212",
+          "225",
+          "237"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 769,
+      "n_pos": 532,
+      "n_neg": 237,
+      "sample_ids_sha256": "ff8383258e0ef40156eaf12ec7ea2145a91cbb87793072ca6722889a50e070cb"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "9dde619ab920b890cd44f689b9a16123d658e82c83c1ea5a718108b52d2100de"
+  },
+  {
+    "dataset": "cwru_normal48k",
+    "fold_id": "holdout_load0",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [2, 3], val normal load 1, test load 0 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 0,
+      "val_load": 1
+    },
+    "partitions": {
+      "train": {
+        "n": 118,
+        "sample_ids_sha256": "5286a3a73155fea8db35f23d4bc84f5c6b4a9a1d19c9891549687749097482d2",
+        "runs": [
+          "100",
+          "99"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 59,
+        "sample_ids_sha256": "b675f5b2d86d0df7a1376fbf1b5ce08b6d7dc0b60f7bb0973e1aa7745d4e948d",
+        "runs": [
+          "98"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 560,
+        "sample_ids_sha256": "fcb279d6e32312cb833d1e2b1ccdf742cc271fbda46f3c602fd678fc32be583a",
+        "runs": [
+          "105",
+          "118",
+          "130",
+          "169",
+          "185",
+          "197",
+          "209",
+          "222",
+          "234",
+          "97"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 560,
+      "n_pos": 531,
+      "n_neg": 29,
+      "sample_ids_sha256": "fcb279d6e32312cb833d1e2b1ccdf742cc271fbda46f3c602fd678fc32be583a"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "9571405095402ccc8f593db06ef0b7677d3f9166b71e090d4d25618749fcbcf8"
+  },
+  {
+    "dataset": "cwru_normal48k",
+    "fold_id": "holdout_load1",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [0, 3], val normal load 2, test load 1 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 1,
+      "val_load": 2
+    },
+    "partitions": {
+      "train": {
+        "n": 88,
+        "sample_ids_sha256": "62a33ba94ff3904b796c1973e78a75899ac55e43abe831be44e98e0e762fe917",
+        "runs": [
+          "100",
+          "97"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 59,
+        "sample_ids_sha256": "b4ffa78015b85543bc8b3abb5a8d67e6974d7eac45eef2f454e36d1976bf5a78",
+        "runs": [
+          "99"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 590,
+        "sample_ids_sha256": "b0bb65befdc5756906c80552fca543753b3e5a4224ed9b0f57181e08bbff9f92",
+        "runs": [
+          "106",
+          "119",
+          "131",
+          "170",
+          "186",
+          "198",
+          "210",
+          "223",
+          "235",
+          "98"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 590,
+      "n_pos": 531,
+      "n_neg": 59,
+      "sample_ids_sha256": "b0bb65befdc5756906c80552fca543753b3e5a4224ed9b0f57181e08bbff9f92"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "8ab5f372c63712f5fa78a848777591daa7394eb5d08448d638a38512a28431e1"
+  },
+  {
+    "dataset": "cwru_normal48k",
+    "fold_id": "holdout_load2",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [0, 1], val normal load 3, test load 2 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 2,
+      "val_load": 3
+    },
+    "partitions": {
+      "train": {
+        "n": 88,
+        "sample_ids_sha256": "8b5d0b7f53863294bbfe340583dc55f660f618443f944e21b428910c1285d611",
+        "runs": [
+          "97",
+          "98"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 59,
+        "sample_ids_sha256": "a7d9c2b45d5a31e72266811febc4767749caf9fca9caa0fee38cb8735cd4da79",
+        "runs": [
+          "100"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 590,
+        "sample_ids_sha256": "53f3fb8f7c6f716e2fe3c8a83f7d6c57901c0220b6f88b0bccf2d0871b995f52",
+        "runs": [
+          "107",
+          "120",
+          "132",
+          "171",
+          "187",
+          "199",
+          "211",
+          "224",
+          "236",
+          "99"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 590,
+      "n_pos": 531,
+      "n_neg": 59,
+      "sample_ids_sha256": "53f3fb8f7c6f716e2fe3c8a83f7d6c57901c0220b6f88b0bccf2d0871b995f52"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "273f14c7f66fbade86a99cc510e29ce376444bc5c9afeac1443ae1f33108f54f"
+  },
+  {
+    "dataset": "cwru_normal48k",
+    "fold_id": "holdout_load3",
+    "scheme": "leave-one-load-out by recording (val = normal recording of load (L+1) mod 4)",
+    "label_kind": "real",
+    "description": "CWRU leave-one-load-out: train normal loads [1, 2], val normal load 0, test load 3 (normal + IR/B/OR@6, 0.007-0.021 in)",
+    "group_col": "run_id",
+    "meta": {
+      "test_load": 3,
+      "val_load": 0
+    },
+    "partitions": {
+      "train": {
+        "n": 118,
+        "sample_ids_sha256": "05894b6d9dbe5c14dc57d3223469527b7a5a1732d02d26fce72b86ae1e5c8ae6",
+        "runs": [
+          "98",
+          "99"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 29,
+        "sample_ids_sha256": "ca27e1375d5c994bd11e1dd780f5ac6843671ec63ef2331202470a2c9bab2c24",
+        "runs": [
+          "97"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 591,
+        "sample_ids_sha256": "42cac0eaf2c7fdc9afb5ab10c4a70428cb86adccf2f806179ea73e67af46ee83",
+        "runs": [
+          "100",
+          "108",
+          "121",
+          "133",
+          "172",
+          "188",
+          "200",
+          "212",
+          "225",
+          "237"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 591,
+      "n_pos": 532,
+      "n_neg": 59,
+      "sample_ids_sha256": "42cac0eaf2c7fdc9afb5ab10c4a70428cb86adccf2f806179ea73e67af46ee83"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "b1cce08b6e5e11a26348d41eb62cc4e94e2651fc4ef8c46160ee495ce3df8811"
+  },
+  {
+    "dataset": "femto",
+    "fold_id": "c1_ref1_test2",
+    "scheme": "bearing-level holdout within each operating condition (both orderings)",
+    "label_kind": "proxy",
+    "description": "FEMTO condition 1: train/val on Bearing1_1 (30/20 %), test Bearing1_2 whole run; negatives first 50 % of life, positives last 10 %",
+    "group_col": "bearing_id",
+    "meta": {
+      "condition": 1,
+      "train_bearing": "Bearing1_1",
+      "test_bearing": "Bearing1_2"
+    },
+    "partitions": {
+      "train": {
+        "n": 840,
+        "sample_ids_sha256": "074ebbe74814ac3c5ffc4c87e19e36e727e4b3a24b0b8f04d6beebb3229ff08a",
+        "runs": [
+          "Bearing1_1"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 561,
+        "sample_ids_sha256": "d2b4562740a6fdc5d7b7fec8f517e1984c6dbf7693b8807b3baaeaed9a4be24a",
+        "runs": [
+          "Bearing1_1"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 871,
+        "sample_ids_sha256": "a592b2446c7d1c7bc37142791d2d2363587e6bc20f81e97607d10940fc4a2422",
+        "runs": [
+          "Bearing1_2"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 523,
+      "n_pos": 88,
+      "n_neg": 435,
+      "sample_ids_sha256": "697a69a037d74232e52191b5c32efdafde86ea94ca89d8a80bfb0bcbd5dcc4b0"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "707657f76f28c5a9b7732304979c963313d8a837209e5f08bfa0410439e7dad3"
+  },
+  {
+    "dataset": "femto",
+    "fold_id": "c1_ref2_test1",
+    "scheme": "bearing-level holdout within each operating condition (both orderings)",
+    "label_kind": "proxy",
+    "description": "FEMTO condition 1: train/val on Bearing1_2 (30/20 %), test Bearing1_1 whole run; negatives first 50 % of life, positives last 10 %",
+    "group_col": "bearing_id",
+    "meta": {
+      "condition": 1,
+      "train_bearing": "Bearing1_2",
+      "test_bearing": "Bearing1_1"
+    },
+    "partitions": {
+      "train": {
+        "n": 261,
+        "sample_ids_sha256": "591f5d35b2c1676492408baa3f236ec63bf0527b5da883a0390aea55d583f6e2",
+        "runs": [
+          "Bearing1_2"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 174,
+        "sample_ids_sha256": "21e73c65cc9600c5ed4e021f51ca8341f929eecbd23c8b17c43ef955fda3bd45",
+        "runs": [
+          "Bearing1_2"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 2803,
+        "sample_ids_sha256": "30b7af8d3f71b82a806846641727e6075bef6c0a80ef2b3f97d94ff4508d8ee1",
+        "runs": [
+          "Bearing1_1"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 1682,
+      "n_pos": 281,
+      "n_neg": 1401,
+      "sample_ids_sha256": "bfc095b60c428b1fbcca65a0d99cf30e01c0c044f8c188a951169d59f3b0df41"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "3e132bb0f00696c9cb50da3cb3917c426030e8eb4a7065d165a80d4c700d8057"
+  },
+  {
+    "dataset": "femto",
+    "fold_id": "c2_ref1_test2",
+    "scheme": "bearing-level holdout within each operating condition (both orderings)",
+    "label_kind": "proxy",
+    "description": "FEMTO condition 2: train/val on Bearing2_1 (30/20 %), test Bearing2_2 whole run; negatives first 50 % of life, positives last 10 %",
+    "group_col": "bearing_id",
+    "meta": {
+      "condition": 2,
+      "train_bearing": "Bearing2_1",
+      "test_bearing": "Bearing2_2"
+    },
+    "partitions": {
+      "train": {
+        "n": 273,
+        "sample_ids_sha256": "f603fdc04e09b6ad6062cbe98d39f09d44c385f46c84d4ae5c567264c7e33ce1",
+        "runs": [
+          "Bearing2_1"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 182,
+        "sample_ids_sha256": "0444059c616f367bb64349396f2baff2810fdc351cd70b704245c9dcff18d287",
+        "runs": [
+          "Bearing2_1"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 797,
+        "sample_ids_sha256": "a2c3f170fe631bc2cd09a944ba7b4e0540cdfe8389dc2c50b6634cb8cf325922",
+        "runs": [
+          "Bearing2_2"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 478,
+      "n_pos": 80,
+      "n_neg": 398,
+      "sample_ids_sha256": "097523e8fed94c72561e42c95b05629184fbc196e68a27eb08492c75541c622d"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "317f692c5433ef33e16ce46838632ea050856fd5cc55a2c6a6e17c3f6faa74ad"
+  },
+  {
+    "dataset": "femto",
+    "fold_id": "c2_ref2_test1",
+    "scheme": "bearing-level holdout within each operating condition (both orderings)",
+    "label_kind": "proxy",
+    "description": "FEMTO condition 2: train/val on Bearing2_2 (30/20 %), test Bearing2_1 whole run; negatives first 50 % of life, positives last 10 %",
+    "group_col": "bearing_id",
+    "meta": {
+      "condition": 2,
+      "train_bearing": "Bearing2_2",
+      "test_bearing": "Bearing2_1"
+    },
+    "partitions": {
+      "train": {
+        "n": 239,
+        "sample_ids_sha256": "f21282a1a3a6429cf49621566bb397dc819936e5140717d36cef0c7fcfd4af8c",
+        "runs": [
+          "Bearing2_2"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 159,
+        "sample_ids_sha256": "25aa5ccd2860bf6788d83a7c01fe75f9e3169489733bfb690b4b7cf92893488c",
+        "runs": [
+          "Bearing2_2"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 911,
+        "sample_ids_sha256": "3500e6536797c5c3a8ba6e0b6dfd1daea958bbe73d8923640184a5ecf4fcf707",
+        "runs": [
+          "Bearing2_1"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 547,
+      "n_pos": 92,
+      "n_neg": 455,
+      "sample_ids_sha256": "545ec0b56b0db1bf9b29415a1d66784e778ee5b12eacf67c1d52e607e4b39222"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "b5198833a84b7fc511e81a531c28b35d7649856f78eed0b71ec38aaab8f6f200"
+  },
+  {
+    "dataset": "femto",
+    "fold_id": "c3_ref1_test2",
+    "scheme": "bearing-level holdout within each operating condition (both orderings)",
+    "label_kind": "proxy",
+    "description": "FEMTO condition 3: train/val on Bearing3_1 (30/20 %), test Bearing3_2 whole run; negatives first 50 % of life, positives last 10 %",
+    "group_col": "bearing_id",
+    "meta": {
+      "condition": 3,
+      "train_bearing": "Bearing3_1",
+      "test_bearing": "Bearing3_2"
+    },
+    "partitions": {
+      "train": {
+        "n": 154,
+        "sample_ids_sha256": "0719da1f23c624c39d52678c3f1656fa8f057a3445f9a5237949ae2e6461f934",
+        "runs": [
+          "Bearing3_1"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 103,
+        "sample_ids_sha256": "cae772b2651818ac53832efdb2bfd40c66822f3280a6de431879bf47bf4bb794",
+        "runs": [
+          "Bearing3_1"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 1637,
+        "sample_ids_sha256": "9681c85496fec483fe9d59e9e1520bfa32cd372f3cc34e3f2806d1993c95634e",
+        "runs": [
+          "Bearing3_2"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 982,
+      "n_pos": 164,
+      "n_neg": 818,
+      "sample_ids_sha256": "1cdfdb8782c9daf1ade5d4c44fc07e9a144a651c8343fced0ee83585562ad8af"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "cdab240430d79abc1caace66105a11455d130498b78f77d438a2b61f5a39a89e"
+  },
+  {
+    "dataset": "femto",
+    "fold_id": "c3_ref2_test1",
+    "scheme": "bearing-level holdout within each operating condition (both orderings)",
+    "label_kind": "proxy",
+    "description": "FEMTO condition 3: train/val on Bearing3_2 (30/20 %), test Bearing3_1 whole run; negatives first 50 % of life, positives last 10 %",
+    "group_col": "bearing_id",
+    "meta": {
+      "condition": 3,
+      "train_bearing": "Bearing3_2",
+      "test_bearing": "Bearing3_1"
+    },
+    "partitions": {
+      "train": {
+        "n": 491,
+        "sample_ids_sha256": "70c27045b6f73c3d6ea739e894421ee560f3b3ba59e854cf0c771146643f8c04",
+        "runs": [
+          "Bearing3_2"
+        ],
+        "seq_index_range": null
+      },
+      "val": {
+        "n": 327,
+        "sample_ids_sha256": "85561910de55cf88dd60b0d6c09d054efe8e0f38c030cd75e5cf71e043c79321",
+        "runs": [
+          "Bearing3_2"
+        ],
+        "seq_index_range": null
+      },
+      "test": {
+        "n": 515,
+        "sample_ids_sha256": "6d72c8f8481f871fc2460e4cc9182dcef824f9a81ca9844bbe90ee4fce5855a1",
+        "runs": [
+          "Bearing3_1"
+        ],
+        "seq_index_range": null
+      }
+    },
+    "scored": {
+      "n": 309,
+      "n_pos": 52,
+      "n_neg": 257,
+      "sample_ids_sha256": "c1062fc104251fb06ab06024e017158f8dce9d834f7614742166de45aa17650f"
+    },
+    "signal_loss_test_rows_excluded": 0,
+    "split_sha256": "0525fb78e72e3ce72a8da7534591a397f0e4585079fbaa74b243384e50b930d5"
+  }
+]
