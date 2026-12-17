@@ -2,6 +2,7 @@ import { bearingsFor, requirePermission } from "@/lib/auth";
 import { Callout, Facts, ViewHeader, Section, Segmented, TechnicalDetails } from "@/components/app/Page";
 import { ReportDownloads } from "@/components/app/ReportDownloads";
 import { SignoffForm } from "@/components/app/SignoffForm";
+import { Checklist } from "@/components/report/Checklist";
 import { ErrorState } from "@/components/Notice";
 import { StatusChip } from "@/components/StatusChip";
 import { api, demoRequested, one, pickBearing, type Citation, type FullReport, type Series } from "@/lib/api";
@@ -271,25 +272,26 @@ export async function ReportView({ sp }: { sp: Record<string, string | string[] 
         </Section>
 
         <Section title="5. Technician checklist">
-          <ul className="panel divide-y divide-rule">
-            {rep.compliance_checklist.map((c, i) => (
-              <li key={i} className="flex gap-3 px-5 py-3 text-sm">
-                <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 rounded-[3px] border border-muted" />
-                <div>
-                  <p className="text-ink">{c.item}</p>
-                  <p className="mt-1 text-ink-2">{tidy(c.status)}</p>
-                  <p className="mt-1 text-ink-2">{c.directive}</p>
-                  {c.citation && <Cite>{c.citation}</Cite>}
-                </div>
-              </li>
-            ))}
-            {(rca.verification_required ?? []).map((v) => (
-              <li key={v} className="flex gap-3 px-5 py-3 text-sm">
-                <span aria-hidden="true" className="mt-0.5 inline-block h-4 w-4 shrink-0 rounded-[3px] border border-muted" />
-                <p className="text-ink-2">Check before closing: {v}</p>
-              </li>
-            ))}
-          </ul>
+          <Checklist
+            storageKey={`${bearing}@${ts}`}
+            items={[
+              ...rep.compliance_checklist.map((c, i) => ({
+                id: `c${i}:${c.item}`,
+                body: (
+                  <>
+                    <p className="text-ink">{c.item}</p>
+                    <p className="mt-1 text-ink-2">{tidy(c.status)}</p>
+                    <p className="mt-1 text-ink-2">{c.directive}</p>
+                    {c.citation && <Cite>{c.citation}</Cite>}
+                  </>
+                ),
+              })),
+              ...(rca.verification_required ?? []).map((v) => ({
+                id: `v:${v}`,
+                body: <p className="text-ink-2">Check before closing: {v}</p>,
+              })),
+            ]}
+          />
         </Section>
 
         <Section title="6. Human sign-off">

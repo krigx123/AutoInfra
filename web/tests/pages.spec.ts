@@ -154,6 +154,17 @@ test("report page writes a cited report and records a sign-off", async ({ page }
   expect(await sources.count()).toBeGreaterThan(0);
   await expect(page.getByRole("region", { name: "Sources" })).toContainText("page");
 
+  // The checklist can be ticked, and the ticks survive writing the report again.
+  const checks = page.getByRole("list").filter({ has: page.getByRole("checkbox") }).getByRole("checkbox");
+  expect(await checks.count()).toBeGreaterThan(1);
+  await checks.nth(0).check();
+  await expect(page.getByText(/^1 of \d+ checked/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(/^1 of \d+ checked/)).toBeVisible({ timeout: 90_000 });
+  await expect(checks.nth(0)).toBeChecked();
+  await checks.nth(0).uncheck();
+  await expect(page.getByText(/^0 of \d+ checked/)).toBeVisible();
+
   await page.getByLabel("Badge or employee ID (optional)").fill("E2E-TEST");
   await page.getByLabel("Fault confirmed").check();
   await page.getByLabel("What you did").fill("Automated end-to-end test of the sign-off form.");

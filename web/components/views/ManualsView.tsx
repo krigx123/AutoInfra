@@ -1,8 +1,9 @@
 import { requirePermission } from "@/lib/auth";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ViewHeader } from "@/components/app/Page";
 import { ErrorState } from "@/components/Notice";
-import { api, one } from "@/lib/api";
+import { api, one, type QAAnswer, type Result } from "@/lib/api";
 import { num, titleCase, trimFragment } from "@/lib/format";
 
 
@@ -18,17 +19,41 @@ function clamp(v: string | undefined, lo: number, hi: number, dflt: number) {
   return Number.isFinite(n) && v !== "" && v !== undefined ? Math.min(hi, Math.max(lo, n)) : dflt;
 }
 
+function AnswerPending() {
+  return (
+    <div className="panel mb-8 p-6" aria-busy="true">
+      <h2 className="text-lg">Answer</h2>
+      <p className="mt-3 text-sm text-muted">Writing an answer from the passages below…</p>
+    </div>
+  );
+}
+
+async function AnswerPanel({ answer }: { answer: Promise<Result<QAAnswer>> }) {
+  const ans = await answer;
+  if (!ans.ok) return null;
+  return (
+    <div className="panel mb-8 p-6">
+      <h2 className="text-lg">Answer</h2>
+      <p className="mt-3 max-w-prose leading-relaxed text-ink">{ans.data.answer}</p>
+      <p className="mt-3 text-xs text-muted">
+        {ans.data.mode === "llm" && <>Written by {ans.data.model} from the passages below only. Every number and citation was checked against them.</>}
+        {ans.data.mode === "extractive" && <>The sentences below that best match your question, quoted from the passages. {ans.data.rejected_reason ? <>The language model&apos;s answer was rejected: {ans.data.rejected_reason}.</> : <>Set an LLM provider to get a written answer.</>}</>}
+        {ans.data.mode === "insufficient" && <>The passages do not answer this question, so no answer is given.</>}
+      </p>
+    </div>
+  );
+}
+
 export async function ManualsView({ sp }: { sp: Record<string, string | string[] | undefined> }) {
   await requirePermission("rag:search");
   const q = (one(sp.q) ?? "").trim();
   const topK = Math.round(clamp(one(sp.top_k), 1, 8, 4));
   const minSim = clamp(one(sp.min), 0, 0.9, 0.25);
-  const [res, ans] = q.length >= 2
-    ? await Promise.all([
-        api<import("@/lib/api").Evidence>(`/evidence?q=${encodeURIComponent(q)}&top_k=${topK}&min_similarity=${minSim}`),
-        api<import("@/lib/api").QAAnswer>(`/ask?q=${encodeURIComponent(q)}&top_k=${topK}&min_similarity=${minSim}`),
-      ])
-    : [null, null];
+  const query = `q=${encodeURIComponent(q)}&top_k=${topK}&min_similarity=${minSim}`;
+  // The written answer can take seconds (an LLM call, when one is configured); the passages take
+  // milliseconds. Start both now, show the passages at once and stream the answer in when it is ready.
+  const answer = q.length >= 2 ? api<QAAnswer>(`/ask?${query}`) : null;
+  const res = q.length >= 2 ? await api<import("@/lib/api").Evidence>(`/evidence?${query}`) : null;
 
   return (
     <>
@@ -81,16 +106,10 @@ export async function ManualsView({ sp }: { sp: Record<string, string | string[]
           </div>
         ) : (
           <>
-            {ans?.ok && (
-              <div className="panel mb-8 p-6">
-                <h2 className="text-lg">Answer</h2>
-                <p className="mt-3 max-w-prose leading-relaxed text-ink">{ans.data.answer}</p>
-                <p className="mt-3 text-xs text-muted">
-                  {ans.data.mode === "llm" && <>Written by {ans.data.model} from the passages below only. Every number and citation was checked against them.</>}
-                  {ans.data.mode === "extractive" && <>The sentences below that best match your question, quoted from the passages. {ans.data.rejected_reason ? <>The language model&apos;s answer was rejected: {ans.data.rejected_reason}.</> : <>Set an LLM provider to get a written answer.</>}</>}
-                  {ans.data.mode === "insufficient" && <>The passages do not answer this question, so no answer is given.</>}
-                </p>
-              </div>
+            {answer && (
+              <Suspense fallback={<AnswerPending />}>
+                <AnswerPanel answer={answer} />
+              </Suspense>
             )}
             <p className="mb-3 text-sm text-muted">
               {res.data.results.length} {res.data.results.length === 1 ? "passage" : "passages"}, best match first
