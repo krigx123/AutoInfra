@@ -141,7 +141,7 @@ function ResultTable({ result }: { result: IngestResult }) {
       {result.snapshots.length > 200 && <p className="mt-2 text-xs text-muted">Showing the first 200 of {result.snapshots.length} readings.</p>}
       {result.notifications.length > 0 && (
         <p className="mt-3 text-sm text-ink-2">
-          Notifications changed: {result.notifications.map((n) => `${n.title}${n.change ? ` (${n.change})` : ""}`).join("; ")}. <a href="/app/notifications">Open notifications</a>
+          Notifications changed: {result.notifications.map((n) => `${n.title}${n.change ? ` (${n.change})` : ""}`).join("; ")}. <a href="/app/alerts">Open notifications</a>
         </p>
       )}
     </div>

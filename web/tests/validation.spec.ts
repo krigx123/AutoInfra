@@ -20,7 +20,8 @@ function watchErrors(page: Page) {
 test("generalization tab shows S1-S4 from the saved run and explains transfer versus retraining", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/app/validation?tab=Generalization&dataset=femto");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Validation Centre");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Model Evaluation");
+  await expect(page.getByRole("heading", { name: "Validation Centre" })).toBeVisible();
   await expect(page.getByText("Zero-shot transfer versus retraining")).toBeVisible();
   const table = page.getByRole("table", { name: /Scenarios S1 to S4/ });
   for (const s of ["S1_zero_shot", "S2_target_scaling", "S3_target_threshold", "S4_retrained"]) await expect(table).toContainText(s);

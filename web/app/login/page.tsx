@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Login({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await searchParams;
   const next = typeof sp.next === "string" ? sp.next : null;
-  if (await getMe()) redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/app/fleet");
+  if (await getMe()) redirect(next && next.startsWith("/") && !next.startsWith("//") ? next : "/app/overview");
   return (
     <>
       <SiteNav />

@@ -155,13 +155,13 @@ export function RunPanel({ selected, labels, defaultSeeds, blocked, canRun, init
                   {d.status === "completed" && <span className="measured text-xs text-muted">{d.run_folder}</span>}
                 </span>
                 <span className="text-right">
-                  {d.status === "completed" && <a href={`/app/fleet?${new URLSearchParams({ mode: "datasets", dataset: d.family, version: d.version })}`}>View results</a>}
+                  {d.status === "completed" && <a href={`/app/evaluation?${new URLSearchParams({ tab: "generalisation", view: "runs", dataset: d.family, version: d.version })}`}>View results</a>}
                 </span>
               </li>
             ))}
           </ul>
           {!ACTIVE.has(job.status) && job.counts.completed > 0 && (
-            <p className="mt-2 text-sm"><a href={`/app/fleet?${new URLSearchParams({ mode: "datasets", job: job.job_id })}#aggregate`}>Compare this run&apos;s datasets</a></p>
+            <p className="mt-2 text-sm"><a href={`/app/evaluation?${new URLSearchParams({ tab: "generalisation", view: "runs", job: job.job_id })}#aggregate`}>Compare this run&apos;s datasets</a></p>
           )}
         </div>
       )}

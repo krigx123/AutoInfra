@@ -27,6 +27,11 @@
   --color-unknown-soft: oklch(24% 0.01 250);
   --color-demo: oklch(85% 0.14 95);
   --color-demo-soft: oklch(27% 0.04 95);
+  /* ordered series (e.g. less to more target data): one hue, rising lightness */
+  --color-seq-1: oklch(52% 0.08 245);
+  --color-seq-2: oklch(64% 0.11 245);
+  --color-seq-3: oklch(76% 0.12 245);
+  --color-seq-4: oklch(90% 0.08 245);
 
   --font-*: initial;
   --font-body: "Host Grotesk Variable", "Host Grotesk", ui-sans-serif, system-ui, sans-serif;

@@ -13,7 +13,8 @@ test.describe("signed out", () => {
     await page.getByLabel("Password").fill(u.password);
     await page.getByRole("button", { name: "Sign in" }).click();
     await page.waitForURL("**/app/risk?bearing=BRG-01");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Risk assessment");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Alerts & Diagnosis");
+    await expect(page).toHaveURL(/tab=risk/);
   });
 
   test("a wrong password is refused with a message", async ({ page }) => {
@@ -31,7 +32,7 @@ test.describe("signed out", () => {
     await page.getByLabel("Email").fill(u.email);
     await page.getByLabel("Password").fill(u.password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/app/fleet");
+    await page.waitForURL("**/app/overview");
   });
 
   test("the API refuses data without a session", async ({ request }) => {
@@ -48,12 +49,19 @@ test.describe("technician", () => {
     await expect(page.getByRole("heading", { name: "BRG-01" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "BRG-02" })).toHaveCount(0);
     const nav = page.getByRole("navigation", { name: "App" }).first();
-    for (const shown of ["Fleet overview", "Notifications", "Incident report"]) await expect(nav.getByRole("link", { name: shown })).toBeVisible();
-    for (const hidden of ["Manual search", "Upload data", "Users", "ISO 10816-3 check", "Dataset generalization"]) await expect(nav.getByRole("link", { name: hidden })).toHaveCount(0);
+    for (const shown of ["Overview", "Machines", "Alerts & Diagnosis", "Maintenance"]) await expect(nav.getByRole("link", { name: shown })).toBeVisible();
+    for (const hidden of ["Model Evaluation", "Administration"]) await expect(nav.getByRole("link", { name: hidden })).toHaveCount(0);
+    // inside sections, tabs they may not open are not offered either
+    await page.goto("/app/alerts");
+    await expect(page.getByRole("navigation", { name: "Alert detail" }).getByRole("link", { name: "ISO & Recommendations" })).toHaveCount(0);
+    await page.goto("/app/maintenance");
+    await expect(page.getByRole("navigation", { name: "Maintenance" }).getByRole("link", { name: "Manuals & Procedures" })).toHaveCount(0);
+    await page.goto("/app/machines?tab=rig");
+    await expect(page.getByRole("link", { name: "Import data" })).toHaveCount(0);
   });
 
   test("gets the access-denied page for other roles' pages", async ({ page }) => {
-    for (const route of ["/app/manuals", "/app/upload", "/app/admin/users", "/app/datasets"]) {
+    for (const route of ["/app/manuals", "/app/upload", "/app/admin/users", "/app/datasets", "/app/iso", "/app/maintenance?tab=manuals", "/app/alerts?tab=iso", "/app/evaluation", "/app/admin"]) {
       await page.goto(route);
       await expect(page).toHaveURL(/\/access-denied/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Access denied");
@@ -62,8 +70,9 @@ test.describe("technician", () => {
 
   test("the bearing picker lists only assigned bearings", async ({ page }) => {
     await page.goto("/app/trends?bearing=BRG-03");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Telemetry trends");
-    await expect(page.getByRole("link", { name: "BRG-03" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Machines");
+    await expect(page.getByRole("link", { name: /BRG-03/ })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "BRG-01 health" })).toBeVisible();
   });
 });
 
@@ -72,9 +81,11 @@ test.describe("engineer", () => {
 
   test("has diagnosis tools but not administration", async ({ page }) => {
     await page.goto("/app/manuals");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Manual search");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Maintenance");
+    await expect(page.getByRole("heading", { name: "Manuals & Procedures" })).toBeVisible();
     const nav = page.getByRole("navigation", { name: "App" }).first();
-    await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
+    await expect(nav.getByRole("link", { name: "Model Evaluation" })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Administration" })).toHaveCount(0);
     await page.goto("/app/admin/users");
     await expect(page).toHaveURL(/\/access-denied/);
   });
@@ -85,7 +96,8 @@ test.describe("administrator", () => {
     const email = `e2e-made-${Date.now()}@autoinfra.test`;
     trackEmail(email);
     await page.goto("/app/admin/users");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Users");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Administration");
+    await expect(page.getByRole("heading", { name: "Users", exact: true })).toBeVisible();
     const form = page.getByRole("form", { name: "Create a user" });
     await form.getByLabel("Full name").fill("Made In Browser");
     await form.getByLabel("Email", { exact: true }).fill(email);
@@ -102,7 +114,7 @@ test.describe("administrator", () => {
     await p2.getByLabel("Email").fill(email);
     await p2.getByLabel("Password").fill("Handover-key-4417");
     await p2.getByRole("button", { name: "Sign in" }).click();
-    await p2.waitForURL("**/app/fleet");
+    await p2.waitForURL("**/app/overview");
     await expect(p2.getByRole("heading", { name: "BRG-02" })).toBeVisible();
     await expect(p2.getByRole("heading", { name: "BRG-01" })).toHaveCount(0);
     await ctx.close();
@@ -119,7 +131,7 @@ test.describe("sign out", () => {
     await page.getByLabel("Email").fill(u.email);
     await page.getByLabel("Password").fill(u.password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/app/fleet");
+    await page.waitForURL("**/app/overview");
     const cookie = (await ctx.cookies()).find((c) => c.name === "autoinfra_session");
     expect(cookie?.httpOnly).toBe(true);
     await page.getByRole("button", { name: /Account:/ }).click();

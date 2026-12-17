@@ -30,7 +30,7 @@ function AlertBadge({ counts }: { counts: Record<string, number> }) {
   const level = p1 ? "critical" : p2 ? "high" : total ? "advisory" : "ok";
   const text = total === 0 ? "No open alerts" : [p1 && `${p1} P1`, p2 && `${p2} P2`, total - p1 - p2 > 0 && `${total - p1 - p2} lower`].filter(Boolean).join(", ") + " open";
   return (
-    <Link href="/app/notifications" className="no-underline" aria-label={`Notifications: ${text}`}>
+    <Link href="/app/alerts" className="no-underline" aria-label={`Notifications: ${text}`}>
       <StatusChip level={level}>{text}</StatusChip>
     </Link>
   );

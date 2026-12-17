@@ -16,7 +16,7 @@ setup("create accounts and sign in", async ({ browser }) => {
     await page.getByLabel("Email").fill(users[role].email);
     await page.getByLabel("Password").fill(users[role].password);
     await page.getByRole("button", { name: "Sign in" }).click();
-    await page.waitForURL("**/app/fleet");
+    await page.waitForURL("**/app/overview");
     await expect(page.getByRole("button", { name: /Account:/ })).toBeVisible();
     await ctx.storageState({ path: stateFile(role) });
     await ctx.close();

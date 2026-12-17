@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * Industrial demonstration facility (/app/facility). Needs the facility seeded:
+ * Industrial demonstration plant (Machines → Industrial Demonstration Plant; the old /app/facility route redirects there). Needs the facility seeded:
  *   python -m database.seed_industrial
  */
 function watchErrors(page: Page) {
@@ -14,8 +14,9 @@ function watchErrors(page: Page) {
 test("facility shows three machines, is labelled a demonstration and counts data origins", async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto("/app/facility");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Industrial facility (demonstration)");
-  await expect(page.getByText("Demonstration, not a live plant")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Machines");
+  await expect(page.getByRole("heading", { name: "Industrial Demonstration Plant" })).toBeVisible();
+  await expect(page.getByText("Demonstration data: 3 sensors replay real public recordings, 25 are synthetic, 0 are live")).toBeVisible();
   await expect(page.getByText(/not connected to physical equipment/).first()).toBeVisible();
   await expect(page.getByText(/3 machines monitored/)).toBeVisible();
   const machines = page.getByRole("list", { name: "Machines" });
@@ -26,6 +27,7 @@ test("facility shows three machines, is labelled a demonstration and counts data
     await expect(drawing).toBeVisible();
     expect(await drawing.getByRole("link").count()).toBeGreaterThanOrEqual(4);
   }
+  await page.getByText("Event history, maintenance records and how status is decided").click();
   await expect(page.getByText("No sensor is connected to live equipment.")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -63,6 +65,7 @@ test("a replayed real sensor shows its dataset provenance; a synthetic one its l
 
 test("events and maintenance records are shown and simulated ones are marked", async ({ page }) => {
   await page.goto("/app/facility?machine=CMP-301");
+  await page.getByText("Event history, maintenance records and how status is decided").click();
   const history = page.getByRole("region", { name: "Event history" });
   // simulated and recorded clocks are separate timelines
   await expect(history.getByText("Simulated clock (synthetic telemetry)")).toBeVisible();

@@ -21,7 +21,7 @@ export default async function AccessDenied({ searchParams }: { searchParams: Pro
         </p>
         {need && <p className="mt-2 text-sm text-muted">It needs the permission <code className="measured">{need}</code>. An administrator can change your role.</p>}
         <div className="mt-6 flex gap-3">
-          {me ? <Link href="/app/fleet" className="btn btn-primary">Back to the dashboard</Link> : <Link href="/login" className="btn btn-primary">Sign in</Link>}
+          {me ? <Link href="/app/overview" className="btn btn-primary">Back to the dashboard</Link> : <Link href="/login" className="btn btn-primary">Sign in</Link>}
         </div>
       </main>
     </>

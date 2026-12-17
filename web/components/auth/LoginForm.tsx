@@ -6,7 +6,7 @@ type State = { kind: "idle" } | { kind: "sending" } | { kind: "error"; message: 
 
 /** Only same-site paths are followed after sign-in, so ?next= cannot send anyone to another site. */
 function safeNext(next: string | null): string {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app/fleet";
+  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app/overview";
 }
 
 export function LoginForm({ next }: { next: string | null }) {

@@ -24,8 +24,8 @@ const KIND_TEXT: Record<string, string> = {
 };
 
 function href(base: Record<string, string | undefined>, p: Record<string, string | undefined>): string {
-  const q = Object.fromEntries(Object.entries({ mode: "datasets", ...base, ...p }).filter(([, v]) => v !== undefined && v !== "")) as Record<string, string>;
-  return `/app/fleet?${new URLSearchParams(q)}`;
+  const q = Object.fromEntries(Object.entries({ tab: "generalisation", view: "runs", ...base, ...p }).filter(([, v]) => v !== undefined && v !== "")) as Record<string, string>;
+  return `/app/evaluation?${new URLSearchParams(q)}`;
 }
 
 function hz(v: number | null): string {

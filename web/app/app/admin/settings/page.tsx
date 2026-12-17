@@ -1,24 +1,7 @@
-import type { Metadata } from "next";
-import { PageHeader, Section } from "@/components/app/Page";
-import { SettingField, type Setting } from "@/components/auth/SettingsForm";
-import { ErrorState } from "@/components/Notice";
-import { api } from "@/lib/api";
-import { requirePermission } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { legacyTarget } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Settings" };
-export const dynamic = "force-dynamic";
-
-export default async function SettingsPage() {
-  await requirePermission("settings:manage");
-  const settings = await api<Record<string, Setting>>("/admin/settings");
-  return (
-    <>
-      <PageHeader title="Settings">Application-level settings. Only the keys listed here exist; each is validated by the API.</PageHeader>
-      <Section title="Application">
-        {settings.ok ? (
-          <ul className="grid gap-3">{Object.entries(settings.data).map(([k, v]) => <SettingField key={k} name={k} setting={v} />)}</ul>
-        ) : <ErrorState error={settings.error} what="settings" />}
-      </Section>
-    </>
-  );
+/** Old route, kept so bookmarks and links still work: opens the same view in its consolidated section. */
+export default async function Legacy({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  redirect(legacyTarget("settings", await searchParams));
 }

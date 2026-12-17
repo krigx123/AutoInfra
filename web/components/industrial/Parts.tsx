@@ -150,7 +150,7 @@ export function AlertCards({ events, lookup, current }: { events: IndEvent[]; lo
               {e.label_detail && <p className="text-xs text-muted">Dataset label at the peak: {e.label_detail}</p>}
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
                 <OriginTag origin={e.origin} />
-                <Link href={`/app/facility?${new URLSearchParams({ machine: e.machine_id, component: e.component_id, sensor: e.sensor_id })}#twin`}>Show on machine</Link>
+                <Link href={`/app/machines?tab=plant&${new URLSearchParams({ machine: e.machine_id, component: e.component_id, sensor: e.sensor_id })}#twin`}>Show on machine</Link>
               </div>
             </div>
           </li>

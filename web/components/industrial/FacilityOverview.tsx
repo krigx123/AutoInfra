@@ -9,7 +9,7 @@ const BAR: Record<IndStatus, string> = { ALARM: "bg-critical", ADVISORY: "bg-adv
 const RING: Record<IndStatus, string> = { ALARM: "border-critical", ADVISORY: "border-advisory", NO_SIGNAL: "border-unknown", NORMAL: "border-ok" };
 const ORDER: IndStatus[] = ["ALARM", "ADVISORY", "NO_SIGNAL", "NORMAL"];
 
-const href = (p: Record<string, string>, hash = "twin") => `/app/facility?${new URLSearchParams(p)}#${hash}`;
+const href = (p: Record<string, string>, hash = "twin") => `/app/machines?tab=plant&${new URLSearchParams(p)}#${hash}`;
 
 /** The top of the page: how many machines, which need attention, where the problems are, and what the data is. */
 export function FacilityOverview({ f, selected }: { f: Facility; selected: string }) {

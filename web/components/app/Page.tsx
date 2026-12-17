@@ -82,3 +82,56 @@ export function Segmented({ label, options, value, href }: { label: string; opti
     </nav>
   );
 }
+
+/** Heading of one tab inside a consolidated section: the section owns the h1, each view starts at h2. */
+export function ViewHeader({ title, children, actions }: { title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 className="text-xl">{title}</h2>
+        {children && <p className="mt-1 max-w-[68ch] text-sm text-muted">{children}</p>}
+      </div>
+      {actions}
+    </div>
+  );
+}
+
+/** Tabs of a consolidated section, as links so the chosen tab lives in the URL. */
+export function SectionTabs({ label, tabs, value }: { label: string; tabs: { id: string; label: string; href: string }[]; value: string }) {
+  return (
+    <nav aria-label={label} className="mt-5 flex gap-1 overflow-x-auto border-b border-rule">
+      {tabs.map((t) => (
+        <a key={t.id} href={t.href} aria-current={t.id === value ? "page" : undefined}
+          className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-3 py-2 text-sm no-underline ${t.id === value ? "border-cool text-ink" : "border-transparent text-muted hover:text-ink"}`}>
+          {t.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** Progressive disclosure: numbers, thresholds, methodology and provenance live behind this. */
+export function TechnicalDetails({ title = "Technical details", children, open = false }: { title?: string; children: React.ReactNode; open?: boolean }) {
+  return (
+    <details className="group mt-8 rounded-card border border-rule bg-paper-2" open={open}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 text-sm text-ink-2 hover:text-ink">
+        <span>{title}</span>
+        <span aria-hidden="true" className="text-muted transition-transform group-open:rotate-90">›</span>
+      </summary>
+      <div className="border-t border-rule px-5 pb-6">{children}</div>
+    </details>
+  );
+}
+
+/** One summary card: a figure, what it is, and one plain sentence. */
+export function SummaryCard({ label, value, note, tone = "neutral", href, plain = false }: { label: string; value: React.ReactNode; note?: React.ReactNode; tone?: "neutral" | "ok" | "advisory" | "high" | "critical" | "unknown"; href?: string; plain?: boolean }) {
+  const dot = { neutral: "", ok: "bg-ok", advisory: "bg-advisory", high: "bg-high", critical: "bg-critical", unknown: "bg-unknown" }[tone];
+  const body = (
+    <>
+      <dt className="flex items-center gap-2 text-sm text-muted">{tone !== "neutral" && <span aria-hidden="true" className={`inline-block h-2.5 w-2.5 rounded-full ${dot}`} />}{label}</dt>
+      <dd className={`mt-1.5 leading-tight text-ink ${plain ? "text-2xl" : "measured text-3xl"}`}>{value}</dd>
+      {note && <dd className="mt-1 text-xs text-muted">{note}</dd>}
+    </>
+  );
+  return <div className="panel px-5 py-4">{href ? <a href={href} className="block no-underline">{body}</a> : body}</div>;
+}

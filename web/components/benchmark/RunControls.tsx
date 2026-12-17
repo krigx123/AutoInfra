@@ -48,7 +48,7 @@ export function StartRunForm({ canStart }: { canStart: boolean }) {
         setState({ kind: "error", message: typeof d === "string" ? d : Array.isArray(d) ? d.map((x: { msg: string }) => x.msg).join("; ") : `The API answered ${res.status}.` });
         return;
       }
-      router.push(`/app/benchmark?run=${encodeURIComponent(data.run_id)}`);
+      router.push(`/app/evaluation?tab=comparison&view=detail&run=${encodeURIComponent(data.run_id)}`);
       router.refresh();
       setState({ kind: "idle" });
     } catch {
