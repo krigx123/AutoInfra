@@ -25,6 +25,16 @@ from database.models.models import (
 
 logger = logging.getLogger("AutoInfra.DBService")
 
+# The industrial demonstration facility (database/seed_industrial.py) lives in the same tables. The fleet
+# queries below describe the monitored bearing fleet, so they leave its machines out; the facility has
+# its own read models (services/industrial/service.py). Defined here to avoid importing the service.
+DEMO_FACTORY_ID = uuid.uuid5(uuid.NAMESPACE_DNS, "autoinfra.industrial.demonstration.facility")
+
+
+def _fleet_machine_ids():
+    """Subquery: machines outside the demonstration facility."""
+    return select(Machine.machine_id).where(Machine.factory_id != DEMO_FACTORY_ID)
+
 
 def check_database_health() -> Dict[str, Any]:
     """Check whether PostgreSQL is reachable and returns status metadata."""
@@ -79,7 +89,9 @@ def get_bearing_ids() -> List[str]:
     """Return sorted list of component/bearing IDs stored in PostgreSQL."""
     with get_session() as session:
         rows = session.scalars(
-            select(Component.component_id).order_by(Component.component_id)
+            select(Component.component_id)
+            .where(Component.machine_id.in_(_fleet_machine_ids()))
+            .order_by(Component.component_id)
         ).all()
         return list(rows)
 
@@ -307,8 +319,10 @@ def get_dashboard_summary() -> Dict[str, Any]:
 def get_fleet_summary() -> Dict[str, Any]:
     """Return fleet health KPIs and per-bearing summary backed by PostgreSQL."""
     with get_session() as session:
-        active_rigs = int(session.scalar(select(func.count()).select_from(Machine)) or 0)
-        monitored_bearings = int(session.scalar(select(func.count()).select_from(Component)) or 0)
+        active_rigs = int(session.scalar(
+            select(func.count()).select_from(Machine).where(Machine.factory_id != DEMO_FACTORY_ID)) or 0)
+        monitored_bearings = int(session.scalar(
+            select(func.count()).select_from(Component).where(Component.machine_id.in_(_fleet_machine_ids()))) or 0)
         total_samples = int(session.scalar(select(func.count()).select_from(AnomalyEvent)) or 0)
         flagged_anomalies = int(
             session.scalar(
@@ -328,7 +342,9 @@ def get_fleet_summary() -> Dict[str, Any]:
         )
 
         components = session.scalars(
-            select(Component).order_by(Component.component_id)
+            select(Component)
+            .where(Component.machine_id.in_(_fleet_machine_ids()))
+            .order_by(Component.component_id)
         ).all()
 
         bearing_status = []
@@ -403,10 +419,16 @@ def get_fleet_summary() -> Dict[str, Any]:
 def get_machine_hierarchy() -> Dict[str, Any]:
     """Return factory -> machine -> component -> sensor hierarchy from PostgreSQL."""
     with get_session() as session:
-        factory = session.scalars(select(Factory).limit(1)).first()
-        machine = session.scalars(select(Machine).limit(1)).first()
+        factory = session.scalars(
+            select(Factory).where(Factory.factory_id != DEMO_FACTORY_ID).order_by(Factory.created_at).limit(1)
+        ).first()
+        machine = session.scalars(
+            select(Machine).where(Machine.factory_id != DEMO_FACTORY_ID).order_by(Machine.created_at).limit(1)
+        ).first()
         components = session.scalars(
-            select(Component).order_by(Component.component_id)
+            select(Component)
+            .where(Component.machine_id.in_(_fleet_machine_ids()))
+            .order_by(Component.component_id)
         ).all()
         mappings = session.scalars(select(SensorMapping)).all()
         comp_to_sensor = {m.component_id: m.sensor_id for m in mappings}

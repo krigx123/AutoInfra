@@ -4,7 +4,7 @@ AutoInfra — cross-platform setup helper (Python equivalent of scripts/setup_lo
 Assumes the virtualenv is already active and requirements are installed. Runs:
   1. PostgreSQL connectivity check (with an attempt to start a local service on Linux)
   2. alembic upgrade head
-  3. services.db_ingest   (idempotent)
+  3. services.db_ingest   (idempotent), then database.seed_industrial (idempotent)
   4. rag.ingest_docs      (FAISS index + technical_documents / document_chunks rows)
 
 Optionally (--create-db) creates the role and database named in .env, connecting as a
@@ -145,6 +145,11 @@ def main() -> None:
     from services.db_ingest import ingest_data
 
     ingest_data()
+
+    _log("Seeding the industrial demonstration facility (idempotent)")
+    from database.seed_industrial import seed as seed_industrial
+
+    print(seed_industrial()["inserted"])
 
     _log("Model checkpoint (retrained from seed only if missing, then verified against the stored scores)")
     from ml import reproduce_checkpoint

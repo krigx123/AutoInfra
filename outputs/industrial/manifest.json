@@ -1,0 +1,235 @@
+{
+  "generator_version": "industrial-demo-v1",
+  "note": "Demonstration telemetry. Synthetic rows are generated; real rows are copied unaltered from the listed AutoInfra outputs on public bearing datasets and are measurements of those test rigs, not of the demonstration machines. No row is live telemetry.",
+  "synthetic": {
+    "start_utc": "2026-11-01T00:00:00+00:00",
+    "hours": 336,
+    "sampling": "hourly",
+    "formula": "base + daily*sin(2*pi*(h-8)/24) + drift*max(0,(t-drift_start)/(1-drift_start))**1.5 + noise*N(0,1)",
+    "couplings": {
+      "PMP-101-FT-DIS": "Q0*sqrt(p/4.2) from PMP-101-PT-DIS",
+      "CMP-301-TT-DIS": "+25 °C per bar of CMP-301-PT-DIS above 2.5 bar(g)"
+    },
+    "profiles": {
+      "PMP-101-TT-DE": {
+        "base": 58.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 11
+      },
+      "PMP-101-VV-NDE": {
+        "base": 1.1,
+        "noise": 0.066,
+        "daily": 0.044000000000000004,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 12
+      },
+      "PMP-101-TT-NDE": {
+        "base": 54.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 13
+      },
+      "PMP-101-XT-SH": {
+        "base": 32.0,
+        "noise": 1.5,
+        "daily": 0.8,
+        "seed": 14
+      },
+      "PMP-101-ST-SH": {
+        "base": 1480.0,
+        "noise": 2.0,
+        "daily": 0.0,
+        "seed": 15
+      },
+      "PMP-101-PT-DIS": {
+        "base": 4.2,
+        "noise": 0.03,
+        "daily": 0.04,
+        "drift": -0.55,
+        "drift_start": 0.43,
+        "seed": 16
+      },
+      "PMP-101-FT-DIS": {
+        "base": 120.0,
+        "noise": 1.0,
+        "daily": 1.5,
+        "follows": 1.0,
+        "seed": 17
+      },
+      "PMP-101-VV-AX": {
+        "base": 0.9,
+        "noise": 0.054,
+        "daily": 0.036000000000000004,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 18
+      },
+      "PMP-101-TT-CPL": {
+        "base": 41.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 19
+      },
+      "MTR-201-TT-DE": {
+        "base": 62.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 21
+      },
+      "MTR-201-VV-NDE": {
+        "base": 1.0,
+        "noise": 0.06,
+        "daily": 0.04,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 22
+      },
+      "MTR-201-TT-NDE": {
+        "base": 57.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 23
+      },
+      "MTR-201-ST-RT": {
+        "base": 1750.0,
+        "noise": 1.5,
+        "daily": -3.0,
+        "seed": 24
+      },
+      "MTR-201-VV-1X": {
+        "base": 0.8,
+        "noise": 0.048,
+        "daily": 0.032,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 25
+      },
+      "MTR-201-TT-WDG": {
+        "base": 96.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 27.0,
+        "drift_start": 0.55,
+        "seed": 26
+      },
+      "MTR-201-IT-PH": {
+        "base": 68.0,
+        "noise": 0.8,
+        "daily": 4.0,
+        "seed": 27
+      },
+      "CMP-301-TT-BRG": {
+        "base": 64.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 31
+      },
+      "CMP-301-XT-SH": {
+        "base": 24.0,
+        "noise": 1.2,
+        "daily": 0.6,
+        "seed": 32
+      },
+      "CMP-301-ST-SH": {
+        "base": 1790.0,
+        "noise": 1.5,
+        "daily": 0.0,
+        "seed": 33
+      },
+      "CMP-301-PT-DIS": {
+        "base": 2.5,
+        "noise": 0.015,
+        "daily": 0.04,
+        "seed": 34
+      },
+      "CMP-301-TT-DIS": {
+        "base": 182.0,
+        "noise": 0.8,
+        "daily": 3.5,
+        "follows": 1.0,
+        "seed": 35
+      },
+      "CMP-301-VV-AX": {
+        "base": 1.2,
+        "noise": 0.072,
+        "daily": 0.048,
+        "drift": 2.3,
+        "drift_start": 0.35,
+        "seed": 36
+      },
+      "CMP-301-TT-CPL": {
+        "base": 44.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 9.0,
+        "drift_start": 0.35,
+        "seed": 37
+      },
+      "CMP-301-IT-PH": {
+        "base": 138.0,
+        "noise": 1.2,
+        "daily": 6.0,
+        "seed": 38
+      },
+      "CMP-301-TT-WDG": {
+        "base": 101.0,
+        "noise": 0.35,
+        "daily": 2.0,
+        "drift": 0.0,
+        "drift_start": 0.0,
+        "seed": 39
+      }
+    }
+  },
+  "real_sources": {
+    "outputs/generalization/features/cwru_normal12k.csv.gz": "7f4cd7e33785303d96fe19c7cb29d1c6599c46d77723aac05fb810756ce196cc",
+    "outputs/generalization/features/femto.csv.gz": "6088ae3d8f7356d5b8ac9e57879746039c3201e91c027e78a2d75ad06715eb76",
+    "outputs/generalization/runs/v1/predictions.csv.gz": "10f27b314835b223fc2156e141efc32df499ef07a5f8aff20d5b863cdf805eef",
+    "outputs/predictions/anomaly_predictions_shared.csv": "9dd5049c89d4e205c8bf517161407f37238d0b3d64706c0e4c0053713e65b3de"
+  },
+  "rows": {
+    "PMP-101-VA-DE": 984,
+    "PMP-101-TT-DE": 336,
+    "PMP-101-VV-NDE": 336,
+    "PMP-101-TT-NDE": 336,
+    "PMP-101-XT-SH": 336,
+    "PMP-101-ST-SH": 336,
+    "PMP-101-PT-DIS": 336,
+    "PMP-101-FT-DIS": 336,
+    "PMP-101-VV-AX": 336,
+    "PMP-101-TT-CPL": 336,
+    "MTR-201-VA-DE": 413,
+    "MTR-201-TT-DE": 336,
+    "MTR-201-VV-NDE": 336,
+    "MTR-201-TT-NDE": 336,
+    "MTR-201-ST-RT": 336,
+    "MTR-201-VV-1X": 336,
+    "MTR-201-TT-WDG": 336,
+    "MTR-201-IT-PH": 336,
+    "CMP-301-VA-BRG": 2803,
+    "CMP-301-TT-BRG": 336,
+    "CMP-301-XT-SH": 336,
+    "CMP-301-ST-SH": 336,
+    "CMP-301-PT-DIS": 336,
+    "CMP-301-TT-DIS": 336,
+    "CMP-301-VV-AX": 336,
+    "CMP-301-TT-CPL": 336,
+    "CMP-301-IT-PH": 336,
+    "CMP-301-TT-WDG": 336
+  },
+  "telemetry_sha256": "293886c36a5a48bc18e8d6026b0292e25409dca06d4e4aed6360928c44ba2b30"
+}

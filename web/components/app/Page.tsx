@@ -12,10 +12,12 @@ export function PageHeader({ title, children, actions }: { title: string; childr
 }
 
 export function Section({ title, note, children, id }: { title: string; note?: React.ReactNode; children: React.ReactNode; id?: string }) {
+  // aria-labelledby takes a space-separated list of ids, so a multi-word title cannot be its own id.
+  const hid = id ?? `s-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
   return (
-    <section aria-labelledby={id ?? title} className="mt-10">
+    <section aria-labelledby={hid} className="mt-10">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h2 id={id ?? title} className="text-lg">{title}</h2>
+        <h2 id={hid} className="text-lg">{title}</h2>
         {note && <p className="text-sm text-muted">{note}</p>}
       </div>
       {children}
