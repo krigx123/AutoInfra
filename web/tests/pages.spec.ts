@@ -204,6 +204,21 @@ test("header links open alerts to the notification centre", async ({ page }) => 
   await expect(page.getByRole("button", { name: /^Acknowledge: / }).first()).toBeVisible();
 });
 
+test("an acknowledged alert can be put back to open", async ({ page }) => {
+  await page.goto("/app/alerts");
+  const badge = page.getByRole("link", { name: /^Notifications: / });
+  const before = await badge.innerText();
+  const ack = page.getByRole("button", { name: /^Acknowledge: / }).first();
+  const title = (await ack.getAttribute("aria-label"))!.replace(/^Acknowledge: /, "");
+  await ack.click();
+  const undo = page.getByRole("button", { name: `Undo acknowledge: ${title}` });
+  await expect(undo).toBeVisible();
+  await expect(badge).not.toHaveText(before);
+  await undo.click();
+  await expect(page.getByRole("button", { name: `Acknowledge: ${title}` }).first()).toBeVisible();
+  await expect(badge).toHaveText(before);   // counted as open again
+});
+
 test("upload page checks a raw snapshot without storing it", async ({ page }) => {
   await page.goto("/app/upload");
   const rows = Array.from({ length: 2048 }, (_, i) => [0, 1, 2, 3].map((c) => (0.07 * Math.sin(i * (c + 1) * 0.37)).toFixed(4)).join("\t")).join("\n");

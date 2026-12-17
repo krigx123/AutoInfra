@@ -48,6 +48,10 @@ export function NotificationActions({ id, status, title, canManage }: { id: stri
       {status !== "ACKNOWLEDGED" && (
         <button type="button" className="btn btn-primary" disabled={busy} onClick={() => send("acknowledge")} aria-label={`Acknowledge: ${title}`}>Acknowledge</button>
       )}
+      {canManage && (status === "ACKNOWLEDGED" || status === "SNOOZED") && (
+        // the API's reopen action: back to OPEN, so it counts in the header again
+        <button type="button" className="btn" disabled={busy} onClick={() => send("reopen")} aria-label={`${status === "SNOOZED" ? "Unsnooze" : "Undo acknowledge"}: ${title}`}>{status === "SNOOZED" ? "Unsnooze" : "Undo acknowledge"}</button>
+      )}
       {canManage && (
         <>
           <button type="button" className="btn" disabled={busy} onClick={() => send("snooze", { snooze_hours: 8 })} aria-label={`Snooze 8 hours: ${title}`}>Snooze 8 h</button>
