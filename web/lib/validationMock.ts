@@ -40,8 +40,8 @@ function predictionsFor(runId: string): Prediction[] {
   if (!run || !run.results_available || !run.n_samples) return [];
   const r = rng(runId.length * 7919 + run.n_samples);
   const out: Prediction[] = [];
-  const perFold = Math.floor(run.n_samples / run.protocol.n_folds);
-  for (let f = 0; f < run.protocol.n_folds; f++) {
+  const perFold = Math.floor(run.n_samples / (run.protocol.n_folds ?? 1));
+  for (let f = 0; f < (run.protocol.n_folds ?? 0); f++) {
     const threshold = Number((0.5 + 0.1 * r()).toFixed(4));
     for (let i = 0; i < perFold; i++) {
       const gt = (r() < 0.2 ? 1 : 0) as 0 | 1;
@@ -88,7 +88,7 @@ export function run(id: string): RunDetail | null {
   const r = RUNS.find((x) => x.run_id === id);
   if (!r) return null;
   const ps = predictionsFor(id);
-  const folds: Fold[] = Array.from({ length: r.results_available ? r.protocol.n_folds : 0 }, (_, f) => {
+  const folds: Fold[] = Array.from({ length: r.results_available ? (r.protocol.n_folds ?? 0) : 0 }, (_, f) => {
     const fp = ps.filter((p) => p.fold === f);
     return { fold: f, n_samples: fp.length, n_pos: fp.filter((p) => p.ground_truth === 1).length, n_neg: fp.filter((p) => p.ground_truth === 0).length,
       threshold: fp[0]?.threshold ?? null, metrics: metrics(fp), confusion: confusion(fp) };

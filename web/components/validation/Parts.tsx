@@ -36,8 +36,8 @@ export function FoldStrip({ folds, caption }: { folds: Fold[]; caption: string }
             <g key={k}>
               <text x={M.left - 12} y={y} dy="0.32em" textAnchor="end" className="fill-ink-2 text-[12px]">{label}</text>
               {folds.map((f) => f.metrics[k] === null ? null : (
-                <circle key={f.fold} cx={x(f.metrics[k] as number)} cy={y} r={5} className="fill-cool stroke-paper" strokeWidth="2">
-                  <title>{`${label}, fold ${f.fold}: ${num(f.metrics[k] as number, 3)}`}</title>
+                <circle key={`${f.fold}-${f.seed ?? ""}`} cx={x(f.metrics[k] as number)} cy={y} r={5} className="fill-cool stroke-paper" strokeWidth="2">
+                  <title>{`${label}, fold ${f.fold}${f.seed !== undefined ? ` seed ${f.seed}` : ""}: ${num(f.metrics[k] as number, 3)}`}</title>
                 </circle>
               ))}
               {mean !== null && <line x1={x(mean)} x2={x(mean)} y1={y - 10} y2={y + 10} className="stroke-ink" strokeWidth="2"><title>{`${label} mean: ${num(mean, 3)}`}</title></line>}

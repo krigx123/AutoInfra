@@ -35,7 +35,7 @@ function NotConnected({ what, endpoint }: { what: string; endpoint: string }) {
   return (
     <div role="status" className="panel flex flex-col gap-2 p-6">
       <div className="flex items-center gap-3"><StatusChip level="unknown">Not connected</StatusChip><h3 className="text-lg">No {what} yet</h3></div>
-      <p className="max-w-prose text-sm text-muted">The cross-validation backend does not serve <code className="measured">{endpoint}</code> yet. Results appear here once it does; nothing is estimated or filled in meanwhile. Contract: docs/VALIDATION_API_CONTRACT.md.</p>
+      <p className="max-w-prose text-sm text-muted">The API does not serve <code className="measured">{endpoint}</code> right now. Results appear here once it does; nothing is estimated or filled in meanwhile. Contract: docs/validation/API_CONTRACT.md.</p>
     </div>
   );
 }
@@ -55,8 +55,10 @@ export default async function ValidationPage({ searchParams }: { searchParams: P
   );
   const runsRes = await validationApi.listRuns();
   const runs = runsRes.ok ? runsRes.data.runs : [];
-  const withResults = runs.filter((r) => r.results_available);
-  const runId = withResults.some((r) => r.run_id === one(sp.run)) ? (one(sp.run) as string) : withResults[0]?.run_id;
+  // what the selector offers: one evaluation (run, dataset, model) of the real API, or a mock run
+  const withResults = runsRes.ok && runsRes.data.evaluations ? runsRes.data.evaluations : runs.filter((r) => r.results_available);
+  const keyOf = (r: ValidationRun) => r.key ?? r.run_id;
+  const runId = withResults.some((r) => keyOf(r) === one(sp.run)) ? (one(sp.run) as string) : keyOf(withResults.find((r) => r.preferred) ?? withResults[0] ?? { run_id: "" } as ValidationRun) || undefined;
   const base: Record<string, string> = { tab, ...(runId ? { run: runId } : {}) };
   const href = (p: Record<string, string | undefined>) => {
     const q = new URLSearchParams();
@@ -75,9 +77,9 @@ export default async function ValidationPage({ searchParams }: { searchParams: P
         <form method="get" action="/app/validation" className="mt-4 flex flex-wrap items-end gap-3 text-sm">
           <input type="hidden" name="tab" value={tab} />
           <label className="flex flex-col gap-1">
-            <span className="text-muted">Evaluation run</span>
+            <span className="text-muted">Evaluation</span>
             <select name="run" defaultValue={runId} className="rounded-control border border-rule-2 bg-paper-2 px-3 py-1.5 text-ink">
-              {withResults.map((r) => <option key={r.run_id} value={r.run_id}>{r.dataset_label ?? r.dataset} · {r.model} · {r.protocol.name}</option>)}
+              {withResults.map((r) => <option key={keyOf(r)} value={keyOf(r)}>{r.dataset_label ?? r.dataset} · {r.model} · {r.protocol.name}{r.key ? ` · ${r.run_id}` : ""}</option>)}
             </select>
           </label>
           <button type="submit" className="btn">Show</button>
@@ -113,7 +115,8 @@ function RunFacts({ r, d }: { r: ValidationRun; d: RunDetail }) {
       ["Dataset", <>{r.dataset_label ?? r.dataset} <span className="measured text-muted">{r.dataset}</span>{r.label_kind && <> <StatusChip level={r.label_kind === "real" ? "ok" : "advisory"}>{r.label_kind === "real" ? "Real labels" : "Proxy labels"}</StatusChip></>}</>],
       ["Model", r.model],
       ["Evaluation protocol", <>{r.protocol.name}<span className="block text-xs text-muted">{r.protocol.description}</span></>],
-      ["Folds", int(r.protocol.n_folds)],
+      ["Folds", r.protocol.n_folds !== null ? int(r.protocol.n_folds) : "set per dataset"],
+      ...(r.seeds?.length ? [["Seeds", <span key="seeds" className="measured">{r.seeds.join(", ")}</span>] as [string, React.ReactNode]] : []),
       ["Samples", r.n_samples !== null ? int(r.n_samples) : "not available"],
       ["Class distribution", `${int(d.class_distribution.positive)} anomalous · ${int(d.class_distribution.negative)} normal`],
       ["Split signature", <span key="s" className="measured">{r.protocol.split_signature}</span>],
@@ -127,21 +130,26 @@ function Overview({ d, href }: { d: RunDetail; href: (p: Record<string, string |
   return (
     <>
       <Section title="Run"><RunFacts r={d.run} d={d} /></Section>
-      <Section title="Metrics" note={`Mean ± standard deviation over ${d.folds.length} folds`}>
+      <Section title="Metrics" note={`Mean ± standard deviation over ${d.run.protocol.n_folds ?? d.folds.length} folds${d.run.seeds && d.run.seeds.length > 1 ? " (seeds averaged inside each fold first)" : ""}`}>
         <Stats items={METRICS.map(([k, label]) => ({
           label, value: fmt(d.aggregate[k]?.mean),
           note: d.aggregate[k]?.std !== null && d.aggregate[k]?.std !== undefined ? `± ${num(d.aggregate[k].std as number, 3)}` : "no spread available",
         }))} />
       </Section>
-      <Section title="Confusion matrix" note="Pooled over all folds">
+      <Section title="Confusion matrix" note={d.confusion_note ?? "Pooled over all folds"}>
         <ConfusionMatrix c={d.confusion} href={(o) => href({ tab: "Predictions", outcome: o, page: undefined, sample: undefined })} />
       </Section>
     </>
   );
 }
 
+const foldLabel = (f: { fold: number | string; seed?: number }) => (f.seed !== undefined ? `${f.fold} · seed ${f.seed}` : String(f.fold));
+
 function CrossValidation({ d }: { d: RunDetail }) {
   if (!d.folds.length) return <div className="mt-8"><Empty>This run has no fold results.</Empty></div>;
+  // a fold run with several seeds has one row per seed; sample counts are summed over distinct folds only
+  const distinct = d.folds.filter((f, i) => d.folds.findIndex((g) => g.fold === f.fold) === i);
+  const seeded = d.folds.some((f) => f.seed !== undefined);
   return (
     <>
       <Section title="Fold-wise metrics" note={`${d.run.protocol.name}: ${d.run.protocol.description}`}>
@@ -155,8 +163,8 @@ function CrossValidation({ d }: { d: RunDetail }) {
             </thead>
             <tbody>
               {d.folds.map((f) => (
-                <tr key={f.fold} className="border-b border-rule">
-                  <th scope="row" className="measured px-4 py-2.5 text-left font-normal">{f.fold}</th>
+                <tr key={foldLabel(f)} className="border-b border-rule">
+                  <th scope="row" className="measured px-4 py-2.5 text-left font-normal">{foldLabel(f)}{f.skip_reason && <span className="block text-xs text-muted">Skipped: {f.skip_reason}</span>}</th>
                   <td className="measured px-4 py-2.5 text-right">{int(f.n_samples)}</td>
                   <td className="measured px-4 py-2.5 text-right">{int(f.n_pos)}</td>
                   <td className="measured px-4 py-2.5 text-right">{int(f.n_neg)}</td>
@@ -166,22 +174,25 @@ function CrossValidation({ d }: { d: RunDetail }) {
               ))}
               <tr className="border-b border-rule bg-paper-3">
                 <th scope="row" className="px-4 py-2.5 text-left font-medium">Mean ± SD</th>
-                <td className="measured px-4 py-2.5 text-right">{int(d.folds.reduce((a, f) => a + f.n_samples, 0))}</td>
-                <td className="measured px-4 py-2.5 text-right">{int(d.folds.reduce((a, f) => a + f.n_pos, 0))}</td>
-                <td className="measured px-4 py-2.5 text-right">{int(d.folds.reduce((a, f) => a + f.n_neg, 0))}</td>
+                <td className="measured px-4 py-2.5 text-right">{int(distinct.reduce((a, f) => a + f.n_samples, 0))}</td>
+                <td className="measured px-4 py-2.5 text-right">{int(distinct.reduce((a, f) => a + f.n_pos, 0))}</td>
+                <td className="measured px-4 py-2.5 text-right">{int(distinct.reduce((a, f) => a + f.n_neg, 0))}</td>
                 <td />
                 {METRICS.map(([k]) => {
-                  const s = meanStd(d.folds.map((f) => f.metrics[k]));
+                  // with seeds, the backend's aggregate (seeds averaged inside each fold first); else computed from the rows
+                  const s = seeded ? { mean: d.aggregate[k]?.mean ?? null, std: d.aggregate[k]?.std ?? null } : meanStd(d.folds.map((f) => f.metrics[k]));
                   return <td key={k} className="measured px-4 py-2.5 text-right text-ink">{s.mean === null ? "not available" : `${num(s.mean, 3)}${s.std !== null ? ` ± ${num(s.std, 3)}` : ""}`}</td>;
                 })}
               </tr>
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-muted">Sums and mean ± sample standard deviation are computed here from the fold rows; a metric missing for a fold is left out of its mean and never counted as zero.</p>
+        <p className="mt-2 text-xs text-muted">{seeded
+          ? "One row per fold and seed. Sample counts sum each fold once. Mean ± sample standard deviation is the backend's aggregate over folds, with seeds averaged inside each fold first; a metric missing for a fold is left out of its mean and never counted as zero."
+          : "Sums and mean ± sample standard deviation are computed here from the fold rows; a metric missing for a fold is left out of its mean and never counted as zero."}</p>
       </Section>
       <Section title="Performance across folds">
-        <div className="panel p-5"><FoldStrip folds={d.folds} caption={`${d.run.model} on ${d.run.dataset_label ?? d.run.dataset}, ${d.folds.length} folds`} /></div>
+        <div className="panel p-5"><FoldStrip folds={d.folds} caption={`${d.run.model} on ${d.run.dataset_label ?? d.run.dataset}, ${seeded ? `${distinct.length} folds × ${d.run.seeds?.length ?? 1} seeds` : `${d.folds.length} folds`}`} /></div>
       </Section>
       <Section title="Class distribution per fold">
         <div className="panels overflow-x-auto">
@@ -189,8 +200,8 @@ function CrossValidation({ d }: { d: RunDetail }) {
             <caption className="sr-only">Anomalous and normal samples per fold</caption>
             <thead className="text-left text-muted"><tr className="border-b border-rule">{["Fold", "Anomalous", "Normal", "Anomalous share"].map((h, i) => <th key={h} scope="col" className={`px-4 py-2.5 font-medium ${i ? "text-right" : ""}`}>{h}</th>)}</tr></thead>
             <tbody>
-              {d.folds.map((f) => (
-                <tr key={f.fold} className="border-b border-rule last:border-b-0">
+              {distinct.map((f) => (
+                <tr key={String(f.fold)} className="border-b border-rule last:border-b-0">
                   <th scope="row" className="measured px-4 py-2.5 text-left font-normal">{f.fold}</th>
                   <td className="measured px-4 py-2.5 text-right">{int(f.n_pos)}</td>
                   <td className="measured px-4 py-2.5 text-right">{int(f.n_neg)}</td>
@@ -207,19 +218,25 @@ function CrossValidation({ d }: { d: RunDetail }) {
 
 async function Predictions({ d, sp, href }: { d: RunDetail; sp: Record<string, string | string[] | undefined>; href: (p: Record<string, string | undefined>) => string }) {
   const outcome = OUTCOMES.includes(one(sp.outcome) as Outcome) ? (one(sp.outcome) as Outcome) : undefined;
+  const foldIds = [...new Set(d.folds.map((f) => String(f.fold)))];
   const foldRaw = one(sp.fold);
-  const fold = foldRaw !== undefined && /^\d+$/.test(foldRaw) && d.folds.some((f) => f.fold === Number(foldRaw)) ? Number(foldRaw) : undefined;
+  const fold = foldRaw !== undefined && foldIds.includes(foldRaw) ? foldRaw : undefined;
+  const seed = d.run.seeds?.[0];   // as on the Model benchmark page: predictions of the first seed
   const page = Math.max(0, Number(one(sp.page) ?? 0) || 0);
-  const res = await validationApi.listPredictions(d.run.run_id, { outcome, fold, offset: page * PAGE, limit: PAGE });
+  const key = d.run.key ?? d.run.run_id;
+  const res = await validationApi.listPredictions(key, { outcome, fold, seed, offset: page * PAGE, limit: PAGE });
   if (!res.ok) return <div className="mt-8">{isNotConnected(res.error) ? <NotConnected what="prediction records" endpoint={VALIDATION_ENDPOINTS.predictions(d.run.run_id)} /> : <ErrorState error={res.error} what="predictions" />}</div>;
   const p = res.data;
   const sample = one(sp.sample);
-  const detail = sample ? await validationApi.getPrediction(d.run.run_id, sample) : null;
-  const keep = { outcome, fold: fold !== undefined ? String(fold) : undefined };
+  const rowOf = (x: { row_id?: string; sample_id: string }) => x.row_id ?? x.sample_id;
+  // real rows carry every field; only mock data has a per-sample endpoint
+  const found = sample ? p.items.find((x) => rowOf(x) === sample) : undefined;
+  const detail = !sample ? null : found && p.source !== "mock" ? { ok: true as const, data: found } : await validationApi.getPrediction(key, sample);
+  const keep = { outcome, fold };
   const pages = Math.max(1, Math.ceil(p.total / PAGE));
   return (
     <>
-      <Section title="Prediction verification" note="Each scored sample with its label, the model's call and the threshold it was judged against.">
+      <Section title="Prediction verification" note={`Each scored sample with its label, the model's call and the threshold it was judged against.${seed !== undefined ? ` ${d.run.model}, seed ${seed}.` : ""}`}>
         <div className="flex flex-wrap items-end gap-4">
           <nav aria-label="Filter by outcome" className="inline-flex flex-wrap rounded-control border border-rule-2 bg-paper-2 p-0.5">
             {[undefined, ...OUTCOMES].map((o) => (
@@ -230,8 +247,8 @@ async function Predictions({ d, sp, href }: { d: RunDetail; sp: Record<string, s
             ))}
           </nav>
           <nav aria-label="Filter by fold" className="inline-flex flex-wrap rounded-control border border-rule-2 bg-paper-2 p-0.5">
-            {[undefined, ...d.folds.map((f) => f.fold)].map((f) => (
-              <a key={f ?? "all"} href={href({ ...keep, fold: f === undefined ? undefined : String(f), page: undefined, sample: undefined })} aria-current={f === fold ? "true" : undefined}
+            {[undefined, ...foldIds].map((f) => (
+              <a key={f ?? "all"} href={href({ ...keep, fold: f, page: undefined, sample: undefined })} aria-current={f === fold ? "true" : undefined}
                 className={`measured whitespace-nowrap rounded-[4px] px-3 py-1.5 text-sm no-underline ${f === fold ? "bg-cool-soft text-ink" : "text-muted hover:text-ink"}`}>
                 {f === undefined ? "All folds" : `Fold ${f}`}
               </a>
@@ -247,7 +264,7 @@ async function Predictions({ d, sp, href }: { d: RunDetail; sp: Record<string, s
               </thead>
               <tbody>
                 {p.items.map((x) => (
-                  <tr key={x.sample_id} className={`border-b border-rule last:border-b-0 ${x.sample_id === sample ? "bg-paper-3" : ""}`}>
+                  <tr key={rowOf(x)} className={`border-b border-rule last:border-b-0 ${rowOf(x) === sample ? "bg-paper-3" : ""}`}>
                     <td className="measured px-4 py-2.5">{x.sample_id}</td>
                     <td className="measured px-4 py-2.5">{x.fold}</td>
                     <td className="px-4 py-2.5">{x.ground_truth ? "Anomalous" : "Normal"}</td>
@@ -255,7 +272,7 @@ async function Predictions({ d, sp, href }: { d: RunDetail; sp: Record<string, s
                     <td className="measured px-4 py-2.5 text-right">{num(x.score, 4)}</td>
                     <td className="measured px-4 py-2.5 text-right">{num(x.threshold, 4)}</td>
                     <td className="px-4 py-2.5"><StatusChip level={x.correct ? "ok" : "critical"}>{x.correct ? "Correct" : "Incorrect"} · {x.outcome}</StatusChip></td>
-                    <td className="px-4 py-2.5 text-right"><a href={href({ ...keep, page: String(page), sample: x.sample_id }) + "#detail"}>Details</a></td>
+                    <td className="px-4 py-2.5 text-right"><a href={href({ ...keep, page: String(page), sample: rowOf(x) }) + "#detail"}>Details</a></td>
                   </tr>
                 ))}
               </tbody>
@@ -269,7 +286,7 @@ async function Predictions({ d, sp, href }: { d: RunDetail; sp: Record<string, s
         </div>
       </Section>
       {detail && (
-        <Section title={`Sample ${sample}`} id="detail">
+        <Section title={`Sample ${found?.sample_id ?? sample}`} id="detail">
           {detail.ok ? (
             <Facts rows={[
               ["Ground truth", detail.data.ground_truth ? "Anomalous" : "Normal"],
@@ -301,12 +318,13 @@ async function BenchmarksTab({ sp, href }: { sp: Record<string, string | string[
         <span className="text-muted">Sort by</span>
         <Segmented label="Sort benchmark by metric" options={METRICS.map((m) => m[1])} value={label} href={(v) => href({ tab: "Benchmarks", sort: METRICS.find((m) => m[1] === v)?.[0] })} />
       </div>
+      {res.data.run_id && <p className="mt-3 text-xs text-muted">Run <span className="measured">{res.data.run_id}</span>{res.data.source_files?.length ? <>; source <span className="measured">{res.data.source_files.join(", ")}</span></> : null}. Mean over folds, seeds averaged inside each fold first. Full detail: <Link href="/app/benchmark">Model benchmark</Link>.</p>}
       {res.data.groups.length === 0 && <div className="mt-6"><Empty>No benchmark results yet.</Empty></div>}
       {res.data.groups.map((g) => {
         const rows = sortResults(g.results, key, higher);
         const missingModels = BENCHMARK_MODELS.filter((m) => !g.results.some((r) => r.model === m));
         return (
-          <Section key={`${g.dataset}-${g.protocol.split_signature}`} title={`${g.dataset} · ${g.protocol.name}`} note={<>split <span className="measured">{g.protocol.split_signature}</span> · {g.protocol.n_folds} folds</>}>
+          <Section key={`${g.dataset}-${g.protocol.split_signature}`} title={`${g.dataset} · ${g.protocol.name}`} note={<>split <span className="measured">{g.protocol.split_signature}</span> · {g.protocol.n_folds ?? "n/a"} folds</>}>
             <div className="panels overflow-x-auto">
               <table className="w-full min-w-[56rem] text-sm">
                 <caption className="sr-only">Benchmark on {g.dataset}, {g.protocol.name}, sorted by {label}</caption>
@@ -398,10 +416,10 @@ function RunHistory({ runs }: { runs: ValidationRun[] }) {
                 <td className="measured px-4 py-2.5">{r.run_id}</td>
                 <td className="px-4 py-2.5">{r.dataset_label ?? r.dataset}</td>
                 <td className="px-4 py-2.5">{r.model}</td>
-                <td className="px-4 py-2.5">{r.protocol.name} <span className="measured text-xs text-muted">({r.protocol.n_folds} folds)</span></td>
+                <td className="px-4 py-2.5">{r.protocol.name}{r.protocol.n_folds !== null && <span className="measured text-xs text-muted"> ({r.protocol.n_folds} folds)</span>}</td>
                 <td className="px-4 py-2.5"><RunStatusChip status={r.status} />{r.error && <span className="block text-xs text-muted">{r.error}</span>}</td>
                 <td className="px-4 py-2.5">{r.results_available ? "Available" : <span className="text-muted">Not available</span>}</td>
-                <td className="px-4 py-2.5 text-right">{r.results_available && <a href={`/app/validation?tab=Overview&run=${encodeURIComponent(r.run_id)}`}>Open</a>}</td>
+                <td className="px-4 py-2.5 text-right">{r.results_available && <a href={`/app/validation?tab=Overview&run=${encodeURIComponent(r.key ?? r.run_id)}`}>Open</a>}</td>
               </tr>
             ))}
           </tbody>
