@@ -72,3 +72,98 @@ Results
 - `tests/test_auth.py`: 18 passed. Full pytest: 211 passed + browser wrapper (1) passed with the Chromium path = 212.
 - Playwright: 30 passed (18 original page tests + 10 auth tests + setup + teardown).
 - `npx tsc --noEmit` clean, `npx eslint` clean.
+
+## Phase 3: dataset research and acquisition
+
+- **Sources** (details, licences and limitations are in `docs/datasets/README.md`):
+  - IMS: `https://data.nasa.gov/docs/legacy/IMS.zip`. The readme ships inside the archive.
+  - CWRU: the Bearing Data Center pages. 40 files: 4 normal, plus inner race, ball and outer race @6
+    faults at 0.007/0.014/0.021 in, loads 0–3 hp.
+  - FEMTO: the GitHub mirror `wkzs111/phm-ieee-2012-data-challenge-dataset`. The FEMTO-ST page is
+    defunct, and the mirror's licence is unknown.
+- **Network:** NASA S3 `phm-datasets/*` answered AccessDenied, and the first CWRU attempts were blocked
+  by the environment. The user approved adding data.nasa.gov, engineering.case.edu, api.crossref.org
+  and doi.org. RAR extraction needed `libarchive-tools` (bsdtar).
+- **IMS Test 3 discrepancy:** the readme gives 4,448 files ending 2004-04-04; the archive has 6,324 ending
+  2004-04-18 (1,876 extra). Both variants are evaluated.
+- **CWRU quirks:**
+  - The normal-baseline sampling rate is not stated, so both 12 kHz and 48 kHz (decimated) are run.
+  - `99.mat` also contains the X098 variables; variables are selected by file id.
+  - Files 98 and 99 have no RPM variable, stored as None.
+- **Reproducible acquisition:** `scripts/fetch_datasets.py` checks the IMS zip SHA-256, each CWRU file
+  against `docs/datasets/cwru_manifest.csv`, and the FEMTO file counts. It is idempotent: re-run on the
+  present data, it changed nothing.
+
+## Phase 4: loaders and preprocessing
+
+- **Layout:** `ml/generalization/adapters/{ims,cwru,femto}.py` produce a standard `SignalRecord` in
+  `records.py`. `extract.py` builds the feature tables with `services.ingest_service.compute_features`,
+  unchanged.
+- **Parity:** IMS Test 2 features equal the production `data/processed/*_features.csv` on all 3,936 rows
+  (max abs diff 7e-15).
+- **Channels:** IMS-1 uses the x channel per bearing; CWRU the DE channel, 2048-sample non-overlapping
+  windows at 12 kHz; FEMTO the horizontal channel.
+- **Data quality:** no malformed files. Signal-loss rows (RMS < 0.01): 8 (IMS-2), 4 (IMS-3).
+- **Committed outputs:** feature tables plus provenance JSON in `outputs/generalization/features/`
+  (about 3.3 MB). Raw data stay in the gitignored `data/raw/`.
+
+## Phase 5: experiments
+
+- **Protocol:** `ml/generalization/protocol.py`. IMS per-bearing chronological 30/20/50 (production);
+  CWRU leave-one-load-out by recording; FEMTO bearing-level per condition, both orders. A structural
+  leakage check runs on every build.
+- **Scenarios:** S1 zero-shot (IMS2 GLOBAL scaler, model and τ), S2 target scaling, S3 target Q99
+  threshold, S4 retrained with seeds 42–46. Models are trained with the production
+  `train_single_model` into the run folder.
+- **Run v1:** 17 units, 85 trainings, about 25 min on 4 CPUs. Output in `outputs/generalization/runs/v1/`.
+  The production checkpoint, scalers and thresholds have the same SHA-256 before and after.
+- **Reproductions:**
+  - S2 on IMS-2 reproduces the Phase 6 evaluation exactly (P 0.3846, R 1, FPR 0.1088, AUC 0.9873,
+    lead time 56.7 h).
+  - `summarize.py` reloads all S4 checkpoints; the seed-42 errors are identical (max deviation 0).
+- **Restart:** the first v1 run was stopped and its partial output deleted, to add the IMS-3 readme-period
+  variant before any result was used.
+- **Tests:** `tests/test_generalization.py` has 12 tests covering adapters on synthetic files, parity,
+  leakage, metrics and artifact hashes.
+
+## Phase 6: dashboard
+
+- **API:** `api/datasets_router.py` adds `/datasets` and `/datasets/results`, both requiring
+  `evaluation:read`. Results are served exactly as written; the version is validated.
+- **Page:** `/app/datasets` shows a dataset picker, scenario metrics with the seed spread, the error
+  distribution with threshold, CWRU recall by fault, a cross-dataset table, dataset facts and the
+  protocol. Label kind (real or proxy) is stated per dataset.
+- **Tests:** an RBAC API test (401 / technician 403 / engineer 200 / bad version 404); Playwright tests
+  for the render and for technician access denial.
+
+## Phases 7–8: figures, tables and paper
+
+- **Figures and tables:** `research/ieee_paper/make_figures.py` generates all figures and tables from
+  run v1. The colours are the validated categorical slots 1–4.
+- **References:** DOI entries checked against Crossref. NeurIPS, PHM and ICLR entries checked by web
+  search against papers.nips.cc, HAL and arXiv. The Crossref record shows the old paper's SBERT pages
+  were wrong; the correct pages are 3980–3990.
+- **Build:** TeX Live (with IEEEtran) was installed with apt. `pdflatex` + `bibtex` give **6 pages**,
+  with no errors, undefined references or overfull boxes.
+- **Fixes during review:**
+  - The `\input` + `\bottomrule` clash was fixed with `\@@input`.
+  - Two wide tables and one equation were fixed.
+  - Four numeric statements were corrected after checking against `tables/numbers.json`.
+  - FEMTO "lead time" was replaced by early/late alarm counts, because zero-shot alarms fire at the
+    start of life.
+
+## Phase 9: regression (final)
+
+- `pytest`: **225 passed** (with `PLAYWRIGHT_CHROMIUM_PATH=/opt/pw-browsers/chromium`; includes the
+  browser wrapper).
+- Playwright: 33 passed (31 app/auth tests plus setup/teardown) after one test-expectation fix.
+- `tsc --noEmit` and `eslint` are clean.
+- `alembic current` = `f4a9c2d71e08 (head)`. `anomaly_events` = 3,936 rows. No test users are left.
+- Production checkpoint SHA-256 is unchanged (`503a1bc2…`).
+- Known noise: the RAG embedder tries `huggingface.co`, which the network blocks, and falls back to its
+  hashed projection. This behaviour predates this work.
+
+## Phase 10: commits
+
+`17c80ce` auth, `c8fbf33` auth tests, `6d98e0a` data, `eb423dd` ml, `af70b91` dashboard,
+`c34ce29` paper, plus the docs commit. All were pushed to `origin/feature/auth-dataset-generalization`.

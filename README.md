@@ -368,6 +368,28 @@ The web app also needs **Node.js 20 or newer** (`node --version`). `scripts/run_
 
 On Windows: `.venv\Scripts\python.exe scripts\run_app.py`. Open http://localhost:3000.
 
+### Sign-in and the first administrator
+
+The API and the web app require a signed-in user with one of three roles: administrator,
+engineer or technician. There are no default accounts, no default passwords and no public
+registration.
+
+1. Set the token signing key in `.env`:
+   `AUTOINFRA_JWT_SECRET=<at least 32 random characters>`. You can generate one with
+   `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+2. Apply the migrations (`.venv/bin/alembic upgrade head`).
+3. Create the first administrator. The command prompts twice for a password that meets the policy
+   (12 or more characters, letters and digits). It refuses to run if an administrator already
+   exists.
+
+```bash
+.venv/bin/python -m auth.bootstrap_admin --email you@example.com --name "Your Name"
+```
+
+4. Sign in at http://localhost:3000/login. Create the other accounts under **Users**.
+
+Roles, permissions, session settings and status codes are documented in `docs/AUTHENTICATION.md`.
+
 ### One-command local setup
 
 With PostgreSQL 16 installed, `scripts/setup_local.sh` does the whole setup:
@@ -475,6 +497,40 @@ To reproduce the ML results offline, run
 
 ---
 
+### Multi-dataset generalization study
+
+The production model is trained on IMS Test 2. `ml/generalization/` evaluates the same approach on
+IMS Tests 1–3, CWRU and FEMTO/PRONOSTIA, under four scenarios: zero-shot, target scaling, target
+threshold and retrained. Results appear in the web app under **Dataset generalization** (engineers and
+administrators) and in `research/ieee_paper/`. The derived feature tables and run `v1` are committed;
+the raw data are not.
+
+Download the raw data:
+
+```bash
+.venv/bin/python -m scripts.fetch_datasets --dataset all
+```
+
+Build the feature tables:
+
+```bash
+.venv/bin/python -m ml.generalization.extract --dataset all
+```
+
+Run the experiments under a new version name (runs are never overwritten):
+
+```bash
+.venv/bin/python -m ml.generalization.run --version v2
+```
+
+Summarize the run for the API and the paper:
+
+```bash
+.venv/bin/python -m ml.generalization.summarize --version v2
+```
+
+Dataset sources, licences and known issues are in `docs/datasets/README.md`.
+
 ## 21. Verified Demo Output
 
 These come from `scripts/run_demo.py`, run on BRG-01 at 2004-02-19 06:02:39 UTC: the last flagged
@@ -522,4 +578,3 @@ Progress against the master plan: [`docs/PROGRESS.md`](docs/PROGRESS.md).
   - Cross-channel attribution of shared vibration.
   - Streaming ingestion with Kafka or Spark Structured Streaming.
   - Real OEM documentation and a MiniLM-based retrieval evaluation.
-  - Role-based authentication for sign-off.
