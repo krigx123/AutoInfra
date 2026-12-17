@@ -26,6 +26,7 @@ every payload carries `source` so demo data is always labelled):
   GET  /iso/{id}/timeline          estimated velocity per snapshot
   POST /reports/render             Markdown for an incident report JSON
   GET  /evaluation/lead-time       detection lead time from the Phase 6 evaluation output
+  GET  /datasets, /datasets/results  multi-dataset generalisation study (api/datasets_router.py)
 """
 
 from __future__ import annotations
@@ -71,6 +72,10 @@ app.add_middleware(
 # Authentication: every route below except /health and /evaluation/lead-time needs a signed-in user
 # with the permission named in its Depends(require(...)) (matrix: auth/permissions.py).
 app.include_router(auth_router)
+
+from api.datasets_router import router as datasets_router  # noqa: E402
+
+app.include_router(datasets_router)
 
 _orchestrator = None
 

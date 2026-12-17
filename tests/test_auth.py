@@ -392,3 +392,21 @@ def test_bootstrap_admin_cli(users):
     conftest._TEST_USERS.append(created.user_id)
     assert created.role == "ADMIN" and "Initial-key-48291" not in r.stdout
     assert login(email, "Initial-key-48291").status_code == 200
+
+
+# --------------------------------------------------------------------------- dataset generalisation
+def test_dataset_results_need_evaluation_read(users):
+    c = client()
+    assert c.get("/datasets/results").status_code == 401
+    assert c.get("/datasets/results", headers=h(users, "technician")).status_code == 403
+    eng = h(users, "engineer")
+    r = c.get("/datasets/results", headers=eng)
+    if r.status_code == 404:
+        pytest.skip("no summarised generalisation run")
+    assert r.status_code == 200
+    body = r.json()
+    assert {"ims_test1", "ims_test2", "femto"} <= set(body["summary"]["families"])
+    assert body["run"]["protected_artifacts_unchanged"] is True
+    assert c.get("/datasets", headers=h(users, "admin")).status_code == 200
+    for bad in ("../../etc", "nope"):
+        assert c.get("/datasets/results", params={"version": bad}, headers=eng).status_code == 404

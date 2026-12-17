@@ -13,6 +13,7 @@ const ROUTES: [string, string][] = [
   ["/app/report", "Incident report"],
   ["/app/notifications", "Notifications"],
   ["/app/upload", "Upload data"],
+  ["/app/datasets", "Dataset generalization"],
 ];
 
 function watchErrors(page: Page) {
@@ -92,4 +93,14 @@ test("upload page checks a raw snapshot without storing it", async ({ page }) =>
   await page.getByRole("button", { name: "Score readings" }).click();
   await expect(page.getByText("Checked, nothing stored.")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByRole("cell", { name: "BRG-04" })).toBeVisible();
+});
+
+test("dataset generalization shows each dataset separately with its label kind", async ({ page }) => {
+  await page.goto("/app/datasets?dataset=cwru_normal12k&scenario=S1_zero_shot");
+  await expect(page.getByText("CWRU (normal @ 12 kHz): real fault labels")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Recall by fault type and diameter" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Dataset" }).getByRole("link", { name: "femto" }).click();
+  await expect(page.getByText("FEMTO / PRONOSTIA: proxy labels")).toBeVisible();
+  await expect(page.getByRole("table", { name: "Recall by fault type and diameter" })).toHaveCount(0);
+  await expect(page.getByRole("img", { name: /FEMTO \/ PRONOSTIA, Zero-shot/ })).toBeVisible();
 });

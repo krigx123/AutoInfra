@@ -53,7 +53,7 @@ test.describe("technician", () => {
   });
 
   test("gets the access-denied page for other roles' pages", async ({ page }) => {
-    for (const route of ["/app/manuals", "/app/upload", "/app/admin/users"]) {
+    for (const route of ["/app/manuals", "/app/upload", "/app/admin/users", "/app/datasets"]) {
       await page.goto(route);
       await expect(page).toHaveURL(/\/access-denied/);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("Access denied");
