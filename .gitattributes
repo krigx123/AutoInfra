@@ -1,0 +1,7 @@
+# Files that run inside Linux containers must keep LF line endings, even in a Windows checkout
+# (a CRLF entrypoint fails with "set: Illegal option -").
+*.sh text eol=lf
+Dockerfile* text eol=lf
+web/Dockerfile text eol=lf
+*.dockerignore text eol=lf
+.dockerignore text eol=lf

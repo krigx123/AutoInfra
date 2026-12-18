@@ -28,6 +28,8 @@ RUN chown node:node /app
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --chown=node:node web/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+# Strip CR in case the file was checked out with Windows line endings.
+RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
