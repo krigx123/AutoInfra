@@ -1,0 +1,46 @@
+{
+  "dataset": "femto",
+  "rows": 7534,
+  "malformed_files_skipped": [],
+  "signal_loss_rows": 0,
+  "generated_utc": "2026-12-17T04:48:11+00:00",
+  "adapter_metadata": {
+    "source": "Nectoux et al., PHM 2012 (PRONOSTIA); files from GitHub mirror wkzs111/phm-ieee-2012-data-challenge-dataset (licence unknown)",
+    "fs_hz": 25600.0,
+    "snapshot_samples": 2560,
+    "snapshot_period_s": 10.0,
+    "conditions": {
+      "condition1": {
+        "rpm": 1800.0,
+        "load_N": 4000.0
+      },
+      "condition2": {
+        "rpm": 1650.0,
+        "load_N": 4200.0
+      },
+      "condition3": {
+        "rpm": 1500.0,
+        "load_N": 5000.0
+      }
+    },
+    "bearings": [
+      "Bearing1_1",
+      "Bearing1_2",
+      "Bearing2_1",
+      "Bearing2_2",
+      "Bearing3_1",
+      "Bearing3_2"
+    ],
+    "unit": "g",
+    "channel": "horizontal",
+    "labels": "run to failure (stop at 20 g), no failure mode; proxy labels",
+    "files_found": {
+      "Bearing1_1": 2803,
+      "Bearing1_2": 871,
+      "Bearing2_1": 911,
+      "Bearing2_2": 797,
+      "Bearing3_1": 515,
+      "Bearing3_2": 1637
+    }
+  }
+}

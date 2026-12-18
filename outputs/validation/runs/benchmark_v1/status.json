@@ -1,0 +1,16 @@
+{
+  "run_id": "benchmark_v1",
+  "kind": "benchmark",
+  "status": "completed",
+  "started_utc": "2026-12-17T10:59:38+00:00",
+  "updated_utc": "2026-12-17T11:05:34+00:00",
+  "progress": {
+    "done": 442,
+    "total": 442,
+    "unit": "fold x model x seed"
+  },
+  "current": null,
+  "error": null,
+  "last_completed": "femto/c3_ref2_test1",
+  "finished_utc": "2026-12-17T11:05:34+00:00"
+}

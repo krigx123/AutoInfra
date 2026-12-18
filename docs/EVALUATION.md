@@ -10,6 +10,7 @@ python -m evaluation.bench_spark
 python -m evaluation.eval_rag
 python -m evaluation.eval_agents
 python -m evaluation.eval_comparison
+AUTOINFRA_AGENT_PROVIDER=gemini python -m evaluation.eval_llm   # needs GEMINI_API_KEY (section 5b)
 ```
 
 **Read this first: conditions of this run.**
@@ -18,7 +19,7 @@ python -m evaluation.eval_comparison
 |---|---|
 | No raw IMS files and no HDFS in the environment | The Spark benchmark ran on **synthetic** files in the raw IMS format, in Spark local mode (section 2). |
 | `huggingface.co` unreachable | `all-MiniLM-L6-v2` could not be downloaded. The index and every RAG number use the offline **hashed-projection fallback** embedder (`rag/embedder.py`). |
-| No OpenAI / Gemini API key | The LLM variants of the comparison did not run. Deterministic stand-ins were compared instead; the LLM path is implemented and runs when a key is set (section 5). |
+| No LLM key in the overnight run | Section 5 compares deterministic stand-ins. **The real-LLM comparison was run on 16 Dec 2026 with Gemini (`gemini-3.5-flash-lite`) and is in section 5b.** |
 | No ground-truth fault labels in IMS | ML metrics use a stated **proxy label** (section 1). They measure agreement with that proxy, not true accuracy. |
 
 ---
@@ -40,20 +41,23 @@ other three bearings did not fail.
 
 **Results.** Primary protocol, signal loss excluded, 1,470 control snapshots:
 
-| Model | K | Precision | Recall | F1 | False-positive rate on controls |
-|---|---:|---:|---:|---:|---:|
-| Shared autoencoder (deployed) | 50 | 0.238 | 1.000 | 0.385 | 0.109 |
-| Shared autoencoder (deployed) | 100 | 0.385 | 1.000 | 0.556 | 0.109 |
-| Shared autoencoder (deployed) | 200 | 0.556 | 1.000 | 0.714 | 0.109 |
-| Shared autoencoder (deployed) | 300 | 0.652 | 1.000 | 0.789 | 0.109 |
-| Bearing-wise autoencoders | 50 | 0.095 | 1.000 | 0.174 | 0.324 |
-| Bearing-wise autoencoders | 100 | 0.174 | 1.000 | 0.296 | 0.324 |
-| Bearing-wise autoencoders | 200 | 0.296 | 1.000 | 0.457 | 0.324 |
-| Bearing-wise autoencoders | 300 | 0.387 | 1.000 | 0.558 | 0.324 |
+| Model | K | Precision | Recall | F1 | False-negative rate | ROC-AUC | False-positive rate on controls |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shared autoencoder (deployed) | 50 | 0.238 | 1.000 | 0.385 | 0.000 | 0.992 | 0.109 |
+| Shared autoencoder (deployed) | 100 | 0.385 | 1.000 | 0.556 | 0.000 | 0.987 | 0.109 |
+| Shared autoencoder (deployed) | 200 | 0.556 | 1.000 | 0.714 | 0.000 | 0.981 | 0.109 |
+| Shared autoencoder (deployed) | 300 | 0.652 | 1.000 | 0.789 | 0.000 | 0.981 | 0.109 |
+| Bearing-wise autoencoders | 50 | 0.095 | 1.000 | 0.174 | 0.000 | 1.000 | 0.324 |
+| Bearing-wise autoencoders | 100 | 0.174 | 1.000 | 0.296 | 0.000 | 0.999 | 0.324 |
+| Bearing-wise autoencoders | 200 | 0.296 | 1.000 | 0.457 | 0.000 | 0.991 | 0.324 |
+| Bearing-wise autoencoders | 300 | 0.387 | 1.000 | 0.558 | 0.000 | 0.989 | 0.324 |
 
 How to read this:
 
-* Recall is 1.0 at every K up to 300. Every one of BRG-01's last 300 usable snapshots is above
+* ROC-AUC ranks the raw reconstruction error with no threshold: how often a faulty snapshot
+  scores above a healthy one. It is 0.98 to 0.99 for the shared model. Added 16 Dec; the other
+  columns are unchanged by that rerun.
+* Recall is 1.0 at every K up to 300 (false-negative rate 0). Every one of BRG-01's last 300 usable snapshots is above
   the threshold.
 * The false positives are the same at every K (160 control snapshots for the shared model), so
   precision and F1 rise with K only because the number of positives grows. The informative
@@ -141,13 +145,13 @@ is what was checked.
 
 | Check | Result |
 |---|---|
-| Maintenance directives and compliance items that cite an existing chunk | **64 / 64 (100 %)**. All 64 chunk ids are also present in PostgreSQL `document_chunks`. |
+| Maintenance directives and compliance items that cite an existing chunk | **54 / 55 (98 %)**. All 54 chunk ids are also present in PostgreSQL `document_chunks`. The one other item is an explicit "Insufficient evidence" directive (BRG-01, 02-18 01:02, incipient raceway defect): with the offline fallback embedder no maintenance passage passed the similarity cut-off, so the agent says so instead of issuing a fixed instruction. Rerun on 16 Dec after the maintenance agent began building its query from the diagnosis; the previous run, with three fixed queries, measured 64 / 64. |
 | Document citations that point to the right document and page | 100 % |
 | Document citation excerpts that occur verbatim in the cited chunk | 100 % |
-| Numbers with units (mm/s, Hz, g, deg C, days, hours, RPM, kW, V, %) checked | 72 |
+| Numbers with units (mm/s, Hz, g, deg C, days, hours, RPM, kW, V, %) checked | 58 |
 | Numbers with units found in neither retrieved text nor the system's own measurements or calculations | **0** |
-| End-to-end latency per report | 117.8 ms median warm; 5.7 s for the first, cold report (index and model loading). Rerun after the fleet-context rule was added; the previous run measured 79.2 ms and 3.9 s |
-| Median latency by node | history 48.7 ms, diagnostic 45.3 ms, compliance 15.4 ms, report 5.0 ms, maintenance 2.7 ms, risk 1.4 ms |
+| End-to-end latency per report | 124.6 ms median warm; 4.7 s for the first, cold report (index and model loading) |
+| Median latency by node | history 48.0 ms, diagnostic 44.3 ms, compliance 21.7 ms, report 6.1 ms, maintenance 5.5 ms, risk 1.6 ms |
 
 The checker is tested in `tests/test_evaluation_grounding.py`. That test adds a forged directive
 with an invented "11.7 mm/s" limit, an invented "37 hours" and a fake chunk id; the checker flags
@@ -189,10 +193,12 @@ that contain it.
 | Variant | Latency, median (ms) | Actionable items | Items citing a valid chunk | Document citations per report | Numbers with units not grounded | Diagnosis with confidence | ISO zone from acceleration | Risk score | Asset history | RCA | Source list |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | A. template (no RAG) | 0.02 | 1.0 | 0 % | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| B. RAG | 1.7 | 4.6 | 100 % | 0* | 0 | 0 | 1.0 | 0 | 0 | 0 | 0 |
-| C. full AutoInfra | 91.7 | 4.6 | 100 % | 6.4 | 0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
+| B. RAG | 24.6 | 3.8 | 89 %† | 0* | 0 | 0 | 1.0 | 0 | 0 | 0 | 0 |
+| C. full AutoInfra | 150.3 | 3.9 | 96 %† | 5.6 | 0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 | 1.0 |
 
 \* B cites chunks inside its directives but produces no separate source list.
+
+† The items that do not cite a chunk are explicit "Insufficient evidence" directives, issued when retrieval finds no passage above the cut-off (rerun 16 Dec; with the earlier fixed queries both B and C scored 100 %).
 
 A cited ISO action requirement is present in 2 of the 14 reports (14 %) for both B and C. Those
 are the only events that are in Zone C, are in Zone D or have clipping; the other events need no
@@ -217,10 +223,104 @@ last 100 BRG-01 snapshots fall short of HIGH.
 |---|---:|
 | Extractive RAG, top-1 chunk | 0.750 |
 | Extractive RAG, top-3 chunks | 0.975 |
-| LLM-only | not run: no API key |
-| LLM + RAG | not run: no API key |
+| LLM-only, LLM + RAG | superseded by section 5b, which runs them on a real model |
 
 ![report elements](../outputs/evaluation_phase6/comparison/report_elements.png)
+
+## 5b. Real LLM: LLM only vs LLM + RAG vs full AutoInfra
+
+Script: `evaluation/eval_llm.py`. Outputs: `outputs/evaluation_phase6/llm/` (every answer and
+report text is in the CSVs). Run on 16 Dec 2026 with Google Gemini `gemini-3.5-flash-lite` through
+its OpenAI-compatible API, temperature 0, with the offline fallback embedder for retrieval.
+
+This is the implementation plan's research question (§14.2), on the same inputs for each system:
+
+* **LLM only:** the model answers from its own knowledge.
+* **LLM + RAG:** the model gets the retrieved manual passages and an evidence-only instruction.
+* **AutoInfra:** for questions, what `GET /ask` returns (the LLM + RAG answer after the number and
+  citation check). For incidents, the LangGraph workflow: deterministic diagnosis, risk and ISO
+  estimate, retrieved directives, with the LLM writing only the narrative, which is checked.
+
+**Part 1: 20 manual questions** (`evaluation/rag_questions.json`, written before any run, with the
+expected page and the facts a correct answer must contain).
+
+| | LLM only | LLM + RAG | AutoInfra |
+|---|---:|---:|---:|
+| Answers given | 20 | 19 | 20 (1 "Insufficient evidence") |
+| Answers containing every expected fact | 5 | 18 | 18 |
+| Mean share of expected facts present | 0.48 | 0.97 | 0.93 |
+| Answers citing the page that holds the answer | 0 | 19 | 19 |
+| Numbers with units not found on the page that holds the answer | 19 | 0 | 0 |
+| Citations to pages that do not exist | 0 | 0 | 0 |
+| Median latency | 1.24 s | 0.84 s | 0.83 s |
+
+The one question with no LLM + RAG answer (Q20, the technician sign-off checklist) retrieved no
+passage above the cut-off, so no model was called and AutoInfra answered "Insufficient evidence";
+the expected page was retrieved for the other 19 (95 %). The 19 answers are the same in both
+columns; AutoInfra's mean is lower only because its refusal on Q20 counts as 0 out of 20. The
+check rejected no LLM answer in this run.
+
+What the LLM alone got wrong, from `llm_questions.csv`:
+
+* **Q01**, Zone C for a group 2 machine on a rigid support: "1.8 mm/s to 4.5 mm/s". The manual,
+  and the published standard, say 2.8 to 4.5 mm/s.
+* **Q14**, the ZA-2115's dynamic load rating: "approximately 34,100 lbs". The manual says
+  64,500 lbf.
+* **Q13**, when a bearing must be locked out: it gave a temperature rule of its own (85 °C); the
+  manual's rule is replacement within 48 operating hours.
+
+Two caveats. The manuals are project-written, so for plant-specific values such as Q14 the
+model cannot know the "right" number; that is the point of retrieval, since a real plant's
+values are in its own documents. And the facts check is substring matching, so a correct answer
+worded differently ("Lithium Complex" for "lithium-complex") counts as a miss; this affects the
+LLM-only column most.
+
+**Part 2: 14 incident events** (the set of section 4: early, middle and late alarms on every
+bearing, BRG-01's first clipped snapshot and its final signal-loss snapshot). Each LLM variant
+receives the rig description and the snapshot's RMS, kurtosis, peak-to-peak, min/max voltage,
+reconstruction error and threshold, and returns a JSON diagnosis. Proxy labels as in section 1
+(K = 100): 2 of the events are proxy-faulty, 9 are on healthy control bearings.
+
+| | LLM only | LLM + RAG | AutoInfra |
+|---|---:|---:|---:|
+| Proxy-faulty events escalated to HIGH or CRITICAL | 2 of 2 | 1 of 2 | 2 of 2 |
+| Healthy-bearing events escalated to HIGH or CRITICAL | 4 of 9 (3 CRITICAL) | 0 of 9 | 2 of 9 |
+| Dead-sensor snapshot (BRG-01, 02-19 06:22, RMS 0.0015 g) | "no fault", LOW | "normal", LOW | **signal loss**, HIGH |
+| ISO zone matching the acceleration-based estimate | 2 of 14 | 1 of 14 (13 "unknown") | 14 of 14 (by construction) |
+| Recommended actions | 23 | 9 | 55 |
+| Actions citing an existing manual passage | 0 | 7 | 54 |
+| Numbers with units not in the variant's inputs | 0 | 0 | 0 |
+| LLM narratives accepted by the check | n/a | n/a | 14 of 14 |
+| Median latency per report | 1.41 s | 1.06 s | 1.71 s |
+
+How to read it:
+
+* **The dead sensor is the clearest difference.** Both LLM variants read a near-zero signal as a
+  healthy bearing. AutoInfra measures the RMS against a floor, calls it signal loss and keeps the
+  risk HIGH until someone checks the sensor.
+* **The LLM alone over-escalates.** It put 3 healthy-bearing snapshots at CRITICAL and guessed
+  ISO zones (C or D for healthy bearings) that the acceleration estimate does not support.
+* **LLM + RAG becomes cautious rather than right.** It escalated no healthy bearing but missed one
+  of the two faulty events, and left the ISO zone "unknown" in 13 of 14 because the passages give
+  velocity limits and the model has no way to convert acceleration.
+* **AutoInfra's escalations are the risk engine's**, so its 2 healthy-bearing escalations are the
+  late-run BRG-02 and BRG-04 snapshots already discussed in sections 1 and 6.
+* With only 2 proxy-faulty events, the escalation rows are illustrations, not rates.
+
+**Development note.** The script ran three times. Run 1 lost one answer to a rate-limit error
+(HTTP 429) after three retries; the client now retries rate limits and busy responses with
+backoff (`AUTOINFRA_LLM_RETRIES`). Run 2 showed the narrative check wrongly rejecting a narrative
+that quoted a risk factor's points ("trend (4.54 pts)"), because those points were missing from
+the values a narrative may quote; that is fixed and tested
+(`tests/test_llm_and_qa.py::test_narrative_may_quote_risk_factor_points`). The tables are from
+run 3. LLM output varies between runs even at temperature 0, so individual answers differ. Across the
+three runs: the LLM alone included 0.38 to 0.48 of the expected facts, against 0.97 to 1.0 for
+LLM + RAG, and gave 18 to 20 numbers not on the answering page, against 0; it escalated 3 or 4 of
+the 9 healthy-bearing events, against 0 or 1 for LLM + RAG; LLM + RAG escalated 1 of the 2
+proxy-faulty events each time; and both LLM variants called the dead-sensor snapshot healthy in
+every run.
+
+![unsupported numbers](../outputs/evaluation_phase6/llm/llm_unsupported_numbers.png)
 
 ## 6. Fleet context and time-to-Zone-C forecast
 

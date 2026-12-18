@@ -173,6 +173,7 @@ def report_from_dict(d: Dict[str, Any]) -> AgentReportPayload:
 
     d = dict(d)
     d.pop("markdown", None)
+    d.pop("report_id", None)  # storage id, not part of the payload contract
     if d.get("diagnosis"):
         dg = dict(d["diagnosis"])
         dg["evidence"] = [EvidenceCitation(**e) for e in dg.get("evidence", [])]

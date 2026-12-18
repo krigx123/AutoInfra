@@ -108,7 +108,7 @@ not a date, and it is tested on one bearing.
 | Model uses 3 time-domain features | Cannot tell outer race from inner race or ball faults; the diagnosis uses rules on RMS and kurtosis. | Envelope spectrum at the bearing defect frequencies (BPFO 236.4 Hz, BPFI, BSF). |
 | Forecast is optimistic | See section 4. | A model that allows accelerating growth, trained on more failures. |
 | RAG corpus is three short project-written manuals (23 chunks) | Retrieval is easy; scores will not carry over to real OEM manuals. The overnight numbers used the offline fallback embedder; MiniLM was not measured in this sandbox. | Real OEM manuals; re-run `python -m evaluation.eval_rag` with MiniLM. |
-| No LLM was run | Reports are deterministic templates filled with computed values and retrieved passages. The LLM narrative path exists but is untested with a real key. | Set an API key and re-run `python -m evaluation.eval_comparison`. |
+| One LLM, small test set | The LLM path was run against Gemini `gemini-3.5-flash-lite` on 20 questions and 14 incidents (`docs/EVALUATION.md` § 5b). Other models are untested, answers vary between runs, and only 2 of the 14 incidents are proxy-faulty. | More models and more events; re-run `python -m evaluation.eval_llm`. |
 | Spark timed on synthetic data in local mode | Not cluster or HDFS numbers. | Run `spark/feature_engineering.py` on a cluster with the raw files. |
 | Uploads assume the IMS rig | 4 bearings, 20 kHz snapshots, the same healthy baseline. Another machine needs its own scaler and threshold. | Per-asset onboarding: fit scalers and threshold on its first healthy days. |
 | No authentication | Anyone who can reach the API can upload, acknowledge and sign off. | Login and roles before any shared deployment. |

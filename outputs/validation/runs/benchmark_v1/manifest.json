@@ -1,0 +1,251 @@
+{
+  "run_id": "benchmark_v1",
+  "kind": "benchmark",
+  "status": "completed",
+  "created_utc": "2026-12-17T10:59:38+00:00",
+  "finished_utc": "2026-12-17T11:05:34+00:00",
+  "config": {
+    "kind": "benchmark",
+    "datasets": [
+      "ims_test1",
+      "ims_test2",
+      "ims_test3",
+      "ims_test3_readme",
+      "cwru_normal12k",
+      "cwru_normal48k",
+      "femto"
+    ],
+    "models": [
+      "autoinfra_autoencoder",
+      "isolation_forest",
+      "one_class_svm",
+      "lof",
+      "deep_svdd",
+      "lstm_autoencoder",
+      "usad"
+    ],
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "threshold_method": "val_quantile",
+    "threshold_params": {
+      "quantile": 99.0
+    },
+    "hyperparameters": {},
+    "run_id": "benchmark_v1",
+    "workers": 4
+  },
+  "git_commit": "dcdbd2a79a4828be503db4d1c1b39c6f6d7810b4",
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "sklearn": "1.10.0",
+    "torch": "2.15.0+cu132",
+    "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
+  },
+  "models": {
+    "autoinfra_autoencoder": {
+      "name": "autoinfra_autoencoder",
+      "display_name": "AutoInfra Autoencoder (production architecture)",
+      "reference": "ml/autoencoder.py, ml/model_config.py, ml/train_autoencoder.py",
+      "input": "3 scaled features per snapshot",
+      "input_kind": "point",
+      "stochastic": true,
+      "hyperparameters": {
+        "input_dim": 3,
+        "hidden_dim": 6,
+        "latent_dim": 2,
+        "output_dim": 3,
+        "activation": "leaky_relu",
+        "negative_slope": 0.1,
+        "dropout_rate": 0.0,
+        "learning_rate": 0.001,
+        "batch_size": 16,
+        "epochs": 150,
+        "early_stopping_patience": 15,
+        "weight_decay": 1e-05
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "Production architecture (3-6-2-6-3, LeakyReLU 0.1) and hyper-parameters, production training loop, retrained on each fold's training partition and early-stopped on its validation partition (= generalisation scenario S4). Score = per-snapshot reconstruction MSE (ml/anomaly_detector.py). The production checkpoint is not used or modified."
+    },
+    "isolation_forest": {
+      "name": "isolation_forest",
+      "display_name": "Isolation Forest",
+      "reference": "Liu, Ting & Zhou, ICDM 2008",
+      "input": "3 scaled features per snapshot",
+      "input_kind": "point",
+      "stochastic": true,
+      "hyperparameters": {
+        "n_estimators": 200,
+        "max_samples": "auto",
+        "max_features": 1.0
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "score = -score_samples (path-length based); contamination does not affect the score."
+    },
+    "one_class_svm": {
+      "name": "one_class_svm",
+      "display_name": "One-Class SVM",
+      "reference": "Sch\u00f6lkopf et al., Neural Computation 2001",
+      "input": "3 scaled features per snapshot",
+      "input_kind": "point",
+      "stochastic": false,
+      "hyperparameters": {
+        "kernel": "rbf",
+        "gamma": "scale",
+        "nu": 0.05
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "RBF kernel; score = -decision_function. Deterministic, so it is run once (first seed)."
+    },
+    "lof": {
+      "name": "lof",
+      "display_name": "Local Outlier Factor (novelty)",
+      "reference": "Breunig et al., SIGMOD 2000",
+      "input": "3 scaled features per snapshot",
+      "input_kind": "point",
+      "stochastic": false,
+      "hyperparameters": {
+        "n_neighbors": 20,
+        "metric": "minkowski",
+        "p": 2
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "novelty=True: fitted on training rows, applied to unseen rows; score = -score_samples. Deterministic."
+    },
+    "deep_svdd": {
+      "name": "deep_svdd",
+      "display_name": "Deep SVDD (one-class)",
+      "reference": "Ruff et al., ICML 2018",
+      "input": "3 scaled features per snapshot",
+      "input_kind": "point",
+      "stochastic": true,
+      "hyperparameters": {
+        "hidden": [
+          32,
+          16
+        ],
+        "rep_dim": 8,
+        "learning_rate": 0.001,
+        "weight_decay": 1e-06,
+        "batch_size": 64,
+        "max_epochs": 100,
+        "patience": 10
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "One-class objective, bias-free network, centre c = mean initial representation of the training rows (|c_i| < 0.1 pushed to +/-0.1). No autoencoder pre-training (a simplification of the paper). Score = squared distance to c."
+    },
+    "lstm_autoencoder": {
+      "name": "lstm_autoencoder",
+      "display_name": "LSTM Autoencoder",
+      "reference": "Malhotra et al., ICML Anomaly Detection Workshop 2016",
+      "input": "trailing window of 10 snapshots x 3 features",
+      "input_kind": "window",
+      "stochastic": true,
+      "hyperparameters": {
+        "hidden": 16,
+        "window": 10,
+        "learning_rate": 0.001,
+        "weight_decay": 1e-06,
+        "batch_size": 64,
+        "max_epochs": 100,
+        "patience": 10
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "Encoder-decoder LSTM on trailing windows of 10 snapshots; score of a snapshot = mean squared reconstruction error of the window that ends at it."
+    },
+    "usad": {
+      "name": "usad",
+      "display_name": "USAD",
+      "reference": "Audibert et al., KDD 2020",
+      "input": "trailing window of 10 snapshots x 3 features",
+      "input_kind": "window",
+      "stochastic": true,
+      "hyperparameters": {
+        "latent": 5,
+        "window": 10,
+        "epochs": 50,
+        "batch_size": 64,
+        "learning_rate": 0.001,
+        "alpha": 0.5,
+        "beta": 0.5
+      },
+      "score_orientation": "higher = more anomalous",
+      "notes": "Flattened windows of 10 snapshots; encoder E and decoders D1, D2 trained adversarially with the paper's epoch-weighted losses for a fixed number of epochs (validation is not used for training). As in the paper, windows are min-max scaled to [0, 1] (minimum and maximum of the TRAINING windows only) and the decoders end in a sigmoid, which keeps the adversarial term bounded. Score = alpha*||W-D1(E(W))||^2 + beta*||W-D2(E(D1(E(W))))||^2."
+    }
+  },
+  "threshold": {
+    "method": "val_quantile",
+    "params": {
+      "quantile": 99.0
+    },
+    "description": "threshold = q-th percentile of validation (normal) scores; default q = 99, as in production",
+    "selected_on": "validation partition only"
+  },
+  "features": [
+    "rms",
+    "kurtosis",
+    "peak_to_peak"
+  ],
+  "feature_selection": "none (fixed production inputs)",
+  "scaling": "RobustScaler per scaler group, fitted on training rows only",
+  "feature_tables_sha256": {
+    "cwru_normal12k.csv.gz": "7f4cd7e33785303d96fe19c7cb29d1c6599c46d77723aac05fb810756ce196cc",
+    "cwru_normal48k.csv.gz": "c92c92aad88241ef1fa62a2d1214f6cd31d7d2517cedf78e780f5b3bfa60ba00",
+    "femto.csv.gz": "6088ae3d8f7356d5b8ac9e57879746039c3201e91c027e78a2d75ad06715eb76",
+    "ims_test1.csv.gz": "1118e32785c23f2c8e9acf25bbba73ae3ce2f5172ec5703a23de01e660e631f0",
+    "ims_test2.csv.gz": "86bb0549c109caf8b5ac322854bd78f02b79d12a7a104b646ab3084cfe16e1c2",
+    "ims_test3.csv.gz": "9a64012cd16ad3df26815a225c084dea4b8dd5e16de9fbdcc11ba4f73fd65613"
+  },
+  "leakage_rules": [
+    "Partitions are fixed per fold before any model sees data; every model of a run uses the same folds.",
+    "IMS: per-bearing chronological order - every training and validation snapshot precedes every test snapshot.",
+    "CWRU: whole recordings per partition; the test load is never used for fitting; train and val use different recordings.",
+    "FEMTO: the test bearing is never used for fitting; train and val come from the other bearing of the same condition.",
+    "Training and validation partitions hold normal data only and carry no labels.",
+    "Scalers are fitted on training rows only (per scaler group) and applied unchanged to val and test.",
+    "Feature selection: none - the three production features are fixed in advance.",
+    "Sequence windows are built inside one sequence of one partition; no window contains a future or cross-partition row.",
+    "Thresholds are selected from validation scores only; test labels and test scores are never used for tuning.",
+    "Test labels are used once, after thresholding, to compute metrics and prediction records."
+  ],
+  "error": null,
+  "protected_artifacts_sha256": {
+    "outputs/models/autoencoder_SHARED.pt": null,
+    "data/processed/bearing_scalers.joblib": "7519c02472f033bf9221755f35775205b9c2cbeb178297f26d7886028e723648",
+    "outputs/predictions/threshold_definitions.json": "3b7070057700227c5b74a2393d2fc90b0da6a5b451eb976299a735d7dc5dc229"
+  },
+  "protected_artifacts_unchanged": true,
+  "generalization_runs_unchanged": true,
+  "fold_split_sha256": {
+    "ims_test1/origin20": "6f0dfd1cc7d7ca907262bc7c57af3ae6693a59de82ca6ae0f315e0ae943dfd4d",
+    "ims_test1/origin30_production": "f56850ff0fd7fe0ee6334c9912940c6dab11fc05f3819e3f77465677c1b9deeb",
+    "ims_test1/origin40": "d5e9a50a9be8500675a3ff61cb375545a4fde0c4339affa50c42204bcdc06104",
+    "ims_test2/origin20": "f10fdf8d30ae1ffd15072cca3608232fd5aad39acc9692a918636d422bf44e5a",
+    "ims_test2/origin30_production": "a60c896e3f26bd2fa12798a643cd0cc70f6c4d0b768b30f6e11575249e755f69",
+    "ims_test2/origin40": "f419e082605f601884e71e50e36df68d0dd91ca264dedaedc802f1bb5107f7f7",
+    "ims_test3/origin20": "7a4c288bc7ac4a44eb325bddfd1f0c898d86321ac27bc10551e84509eb52b29c",
+    "ims_test3/origin30_production": "5eae47813659d59b1558be68617790d0980bf5822fa3223ccab301bfa9102dd0",
+    "ims_test3/origin40": "346f4174d1232cb39aaba5deac3f1c05848094bba115ea3d76c259405ff3c900",
+    "ims_test3_readme/origin20": "0fac5fc699028e8dc52a3a0a465276bbccab2859049c1a66be5b54fa51b8d7e6",
+    "ims_test3_readme/origin30_production": "25ac90dd1c83214ace04f7a831f7bece41be0474d28ba0ff6ef9d908a4e766aa",
+    "ims_test3_readme/origin40": "96cc69b520a16c770323f62b07a6a06f7d47b9dc1017a5abfce306196b4afe2d",
+    "cwru_normal12k/holdout_load0": "98332e0b3cfc5067cd0b058dfe239fa765b199acc01a0c66f6ab0b997f091c00",
+    "cwru_normal12k/holdout_load1": "2d74b56924f59fbdec3e722d40c3b20a12bfc6ae49b6b0f841ba804df4c7715c",
+    "cwru_normal12k/holdout_load2": "0b0b6dde0dbb03da12d31eebb6c1099a94d96184d58f619b065f8d3c96f58ee0",
+    "cwru_normal12k/holdout_load3": "9dde619ab920b890cd44f689b9a16123d658e82c83c1ea5a718108b52d2100de",
+    "cwru_normal48k/holdout_load0": "9571405095402ccc8f593db06ef0b7677d3f9166b71e090d4d25618749fcbcf8",
+    "cwru_normal48k/holdout_load1": "8ab5f372c63712f5fa78a848777591daa7394eb5d08448d638a38512a28431e1",
+    "cwru_normal48k/holdout_load2": "273f14c7f66fbade86a99cc510e29ce376444bc5c9afeac1443ae1f33108f54f",
+    "cwru_normal48k/holdout_load3": "b1cce08b6e5e11a26348d41eb62cc4e94e2651fc4ef8c46160ee495ce3df8811",
+    "femto/c1_ref1_test2": "707657f76f28c5a9b7732304979c963313d8a837209e5f08bfa0410439e7dad3",
+    "femto/c1_ref2_test1": "3e132bb0f00696c9cb50da3cb3917c426030e8eb4a7065d165a80d4c700d8057",
+    "femto/c2_ref1_test2": "317f692c5433ef33e16ce46838632ea050856fd5cc55a2c6a6e17c3f6faa74ad",
+    "femto/c2_ref2_test1": "b5198833a84b7fc511e81a531c28b35d7649856f78eed0b71ec38aaab8f6f200",
+    "femto/c3_ref1_test2": "cdab240430d79abc1caace66105a11455d130498b78f77d438a2b61f5a39a89e",
+    "femto/c3_ref2_test1": "0525fb78e72e3ce72a8da7534591a397f0e4585079fbaa74b243384e50b930d5"
+  }
+}

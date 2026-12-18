@@ -51,8 +51,10 @@ risk and report nodes retrieves passages from reference manuals and cites one fo
 indicative ISO~10816-3 zone is estimated from acceleration with $v = a/(2\pi f)$. On the IMS second test, the
 first persistent alarm on the failed bearing came 56.7~h before the end of the run; escalating at a HIGH risk
 level reduced the false-positive rate on the three healthy bearings from 10.9\% to 3.1\%, at a recall of
-71\%; and all 64 recommendations in 14 generated reports cited an existing manual passage, with no
-unsupported number. We report the system's limits as measured, including an optimistic time-to-Zone-C
+71\%; and 54 of 55 recommendations in 14 generated reports cited an existing manual passage (the other
+stated that evidence was insufficient), with no unsupported number. With a real LLM, retrieval cut
+the numbers absent from the answering manual page from 19 to 0 over 20 questions, and only the full system
+recognised a dead sensor rather than calling the bearing healthy. We report the system's limits as measured, including an optimistic time-to-Zone-C
 forecast and the fact that every result comes from a single run-to-failure.
 \end{abstract}
 
@@ -355,19 +357,52 @@ retrieval latency of 0.28~ms over 23 chunks. The corpus is small and project-wri
 these numbers should not be read as performance on real manuals.
 
 \subsection{Grounding and Latency of Reports}
-For 14 events covering early, late, clipped and signal-loss snapshots, every one of the 64 maintenance and
-compliance directives cited a chunk that exists in the index with a matching page and excerpt. A number
-check found that all 72 numbers with units in the reports appear in the retrieved text or the computed
+For 14 events covering early, late, clipped and signal-loss snapshots, 54 of the 55 maintenance and
+compliance directives cited a chunk that exists in the index with a matching page and excerpt; the remaining
+one was an explicit ``insufficient evidence'' directive, issued because no passage passed the similarity
+cut-off. A number check found that all 58 numbers with units in the reports appear in the retrieved text or the computed
 telemetry; the check tolerates rounding, so it gives a lower bound on hallucinations rather than a proof
-of their absence. The median end-to-end report latency was 117.8~ms warm and 5.7~s for the first, cold
+of their absence. The median end-to-end report latency was 124.6~ms warm and 4.7~s for the first, cold
 report.
 
 \subsection{Contribution of Each Layer}
 On the same 14 events, a template baseline without retrieval produced one generic action per report and no
-citations; adding retrieval produced 4.6 actionable items per report, all citing a valid chunk; and the full
-workflow added a diagnosis with confidence, risk score, asset history, root-cause section and a source list
-(6.4 document citations per report) in every report. No LLM was run because no API key was available, so the
-LLM-only and LLM-plus-RAG variants remain unevaluated.
+citations; adding retrieval produced 3.8 actionable items per report, 89\% of them citing a valid chunk (the
+rest stating that evidence was insufficient); and the full workflow added a diagnosis with confidence, risk
+score, asset history, root-cause section and a source list (5.6 document citations per report) in every report.
+
+\subsection{Real LLM: LLM Only, LLM with RAG, and AutoInfra}
+We repeated the comparison with a real model, Gemini \texttt{gemini-3.5-flash-lite} at temperature 0
+(Table~\ref{tab:llm}). On 20 labelled manual questions, the model alone included 0.48 of the expected facts,
+cited no source and gave 19 numbers with units that are not on the page holding the answer; for example, it
+gave Zone~C for a group~2 machine as 1.8--4.5~mm/s instead of 2.8--4.5~mm/s. With retrieved passages and an
+evidence-only prompt it included 0.97 of the facts, cited the right page in 19 answers and gave no such number.
+On 14 incident events, the model alone escalated 4 of 9 healthy-bearing events to HIGH or CRITICAL and guessed
+ISO zones the acceleration estimate does not support; with retrieval it escalated none but missed one of two
+proxy-faulty events. Both LLM variants called a dead-sensor snapshot (RMS 0.0015~g) healthy, which AutoInfra
+flags as signal loss. All 14 AutoInfra narratives passed the number check. Over three runs the LLM-only fact
+share ranged from 0.38 to 0.48 and its escalated healthy events from 3 to 4 of 9.
+
+\begin{table}[t]
+\caption{Real-LLM comparison (Gemini \texttt{gemini-3.5-flash-lite}).}
+\label{tab:llm}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & LLM only & LLM+RAG & AutoInfra \\
+\midrule
+Q: share of expected facts & 0.48 & 0.97 & 0.93 \\
+Q: right page cited (of 20) & 0 & 19 & 19 \\
+Q: numbers not on answer page & 19 & 0 & 0 \\
+I: healthy events escalated (of 9) & 4 & 0 & 2 \\
+I: faulty events escalated (of 2) & 2 & 1 & 2 \\
+I: dead sensor called & healthy & healthy & signal loss \\
+I: actions citing a passage & 0/23 & 7/9 & 54/55 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\scriptsize Q: 20 manual questions. I: 14 incident events.}
+\end{table}
 
 \subsection{Time-to-Zone-C Forecast}
 At each BRG-01 snapshot from its alarm onset to its first indicative Zone~C reading (19~Feb 04:22), a
@@ -389,7 +424,7 @@ shows the backtest beside it.
 \subsection{Feature Pipeline and Software}
 The PySpark feature job was timed in local mode on 984 synthetic IMS-format files (524~MB) because the raw
 files were not available in the evaluation environment: 2.84~s, 4.77~s and 8.86~s for 25\%, 50\% and 100\%
-of the data (86.7 to 111.0 files/s). These are not cluster or HDFS figures. The automated suite of 133 tests,
+of the data (86.7 to 111.0 files/s). These are not cluster or HDFS figures. The automated suite of 168 tests,
 including browser tests of every page, passes.
 
 \begin{figure}[!htb]
@@ -411,8 +446,8 @@ spectrum, so it is indicative only.
 \textbf{Simple features.} Three time-domain features cannot distinguish outer-race, inner-race and
 rolling-element faults; envelope analysis at the defect frequencies~\cite{randall2011rolling} would.
 
-\textbf{Small corpus and no LLM evaluation.} The manuals are project-written and the retrieval figures use a
-fallback embedder. The LLM path is implemented but untested with a real model.
+\textbf{Small corpus and one LLM.} The manuals are project-written and the retrieval figures use a
+fallback embedder. Only one LLM was tested, on 20 questions and 14 events, and its answers vary between runs.
 
 \textbf{Deployment.} The system has no authentication, and a new machine would need its own scalers and
 threshold fitted on its healthy period.

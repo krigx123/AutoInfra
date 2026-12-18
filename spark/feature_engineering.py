@@ -24,13 +24,14 @@ or locally:  python -m spark.feature_engineering --master "local[*]" --input dat
 """
 from __future__ import annotations
 
+import re
+
 import argparse
 import json
 import math
 import os
 from datetime import datetime
 from math import fsum
-from pathlib import PurePosixPath
 from typing import Dict, List, Tuple
 
 from pyspark.sql.types import (
@@ -105,7 +106,7 @@ def extract_features(file_record, channel_map: List[Tuple[str, str]] | None = No
     cmap = channel_map or CHANNEL_MAP
     mid = machine_id or MACHINE_ID
     file_path, contents = file_record
-    filename = PurePosixPath(file_path).name
+    filename = re.split(r"[\\/]", file_path.rstrip("/\\"))[-1]  # "/" in URIs, "\\" in Windows paths
     timestamp = datetime.strptime(filename, "%Y.%m.%d.%H.%M.%S")
 
     n_ch = len(cmap)

@@ -21,6 +21,7 @@ class ProviderResult:
     provider_used: str
     summary_text: str
     fallback_reason: Optional[str] = None
+    rejected_text: Optional[str] = None  # the LLM text the guard refused, kept for audit
 
 
 _NUM_RE = re.compile(r"(?<![A-Za-z])[-+]?\d+(?:[.,]\d+)?")
@@ -61,6 +62,8 @@ def build_grounding_text(report: AgentReportPayload) -> str:
         parts += [report.diagnosis.rationale, report.diagnosis.fault_hypothesis]
     if report.risk_assessment is not None:
         parts += [report.risk_assessment.summary] + [f.explanation for f in report.risk_assessment.factors]
+        # The prompt shows each factor's points; the narrative may quote them.
+        parts += [f"{f.name} {f.raw_value} {f.normalized} {f.weight} {f.contribution}" for f in report.risk_assessment.factors]
         parts.append(str(report.risk_assessment.score))
     for c in getattr(report, "citations", []) or []:
         parts += [c.claim, c.excerpt or "", c.document_code or "", str(c.page_number or "")]
@@ -94,6 +97,7 @@ def guard_llm_text(text: str, report: AgentReportPayload, model_label: str) -> "
             provider_used="deterministic",
             summary_text=report.incident_summary,
             fallback_reason=f"{model_label} narrative rejected: ungrounded numbers {bad[:5]}",
+            rejected_text=text,
         )
     return ProviderResult(provider_used=model_label, summary_text=f"[LLM Summary — {model_label}] {text}")
 
@@ -113,77 +117,27 @@ class AgentProvider:
 
 class OptionalLLMProvider(AgentProvider):
     """
-    Optional LLM summary enhancer.
-    Never required for core operation; falls back cleanly to deterministic mode
-    when API keys or SDK packages are missing or calls fail.
+    Optional LLM narrative for the report, through any OpenAI-compatible API (agents/llm_client.py).
+    The narrative is accepted only if every number in it is already in the deterministic report;
+    otherwise, or when no key/model is configured or the call fails, the deterministic text is kept.
     """
 
     def __init__(self, backend: str):
         self.name = backend.lower().strip()
 
     def enhance_summary(self, report: AgentReportPayload) -> ProviderResult:
-        if self.name == "openai":
-            api_key = os.getenv("OPENAI_API_KEY")
-            if not api_key:
-                return ProviderResult(
-                    provider_used="deterministic",
-                    summary_text=report.incident_summary,
-                    fallback_reason="OPENAI_API_KEY not configured",
-                )
-            try:
-                from openai import OpenAI  # type: ignore
+        from agents.llm_client import chat, missing_config, resolve_config
 
-                client = OpenAI(api_key=api_key)
-                model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-                prompt = build_llm_prompt(report)
-                resp = client.chat.completions.create(
-                    model=model,
-                    messages=[{"role": "user", "content": prompt}],
-                    max_tokens=220,
-                    temperature=0.0,
-                )
-                text = (resp.choices[0].message.content or "").strip()
-                if text:
-                    return guard_llm_text(text, report, f"openai:{model}")
-            except Exception as exc:
-                logger.warning("OpenAI provider fallback to deterministic: %s", exc)
-                return ProviderResult(
-                    provider_used="deterministic",
-                    summary_text=report.incident_summary,
-                    fallback_reason=f"OpenAI unavailable: {exc}",
-                )
-
-        if self.name == "gemini":
-            api_key = os.getenv("GEMINI_API_KEY")
-            if not api_key:
-                return ProviderResult(
-                    provider_used="deterministic",
-                    summary_text=report.incident_summary,
-                    fallback_reason="GEMINI_API_KEY not configured",
-                )
-            try:
-                from google import genai  # type: ignore
-
-                client = genai.Client(api_key=api_key)
-                model = os.getenv("GEMINI_MODEL", "gemini-2.0-flash")
-                prompt = build_llm_prompt(report)
-                resp = client.models.generate_content(model=model, contents=prompt)
-                text = (getattr(resp, "text", "") or "").strip()
-                if text:
-                    return guard_llm_text(text, report, f"gemini:{model}")
-            except Exception as exc:
-                logger.warning("Gemini provider fallback to deterministic: %s", exc)
-                return ProviderResult(
-                    provider_used="deterministic",
-                    summary_text=report.incident_summary,
-                    fallback_reason=f"Gemini unavailable: {exc}",
-                )
-
-        return ProviderResult(
-            provider_used="deterministic",
-            summary_text=report.incident_summary,
-            fallback_reason=f"Unsupported provider '{self.name}'; using deterministic default",
-        )
+        if resolve_config(self.name) is None:
+            return ProviderResult(
+                provider_used="deterministic", summary_text=report.incident_summary,
+                fallback_reason=f"LLM provider '{self.name}' not configured: {missing_config(self.name)}",
+            )
+        reply = chat(build_llm_prompt(report), provider=self.name, max_tokens=220)
+        if reply is None:
+            return ProviderResult(provider_used="deterministic", summary_text=report.incident_summary,
+                                  fallback_reason=f"LLM provider '{self.name}' call failed")
+        return guard_llm_text(reply.text, report, f"{reply.provider}:{reply.model}")
 
 
 def resolve_agent_provider(provider_name: Optional[str] = None) -> AgentProvider:
@@ -199,23 +153,11 @@ def llm_complete(prompt: str, backend: Optional[str] = None, max_tokens: int = 3
     Raw single-turn completion used by the evaluation scripts (LLM-only vs LLM+RAG comparison).
     Returns None when no backend/key is configured or the call fails, so callers can fall back.
     """
-    name = (backend or os.getenv("AUTOINFRA_AGENT_PROVIDER", "")).lower().strip()
-    if not name:
-        name = "openai" if os.getenv("OPENAI_API_KEY") else ("gemini" if os.getenv("GEMINI_API_KEY") else "")
-    try:
-        if name == "openai" and os.getenv("OPENAI_API_KEY"):
-            from openai import OpenAI  # type: ignore
+    from agents.llm_client import chat
 
-            resp = OpenAI(api_key=os.getenv("OPENAI_API_KEY")).chat.completions.create(
-                model=os.getenv("OPENAI_MODEL", "gpt-4o-mini"), messages=[{"role": "user", "content": prompt}],
-                max_tokens=max_tokens, temperature=0.0)
-            return (resp.choices[0].message.content or "").strip() or None
-        if name == "gemini" and os.getenv("GEMINI_API_KEY"):
-            from google import genai  # type: ignore
-
-            resp = genai.Client(api_key=os.getenv("GEMINI_API_KEY")).models.generate_content(
-                model=os.getenv("GEMINI_MODEL", "gemini-2.0-flash"), contents=prompt)
-            return (getattr(resp, "text", "") or "").strip() or None
-    except Exception as exc:  # pragma: no cover - network path
-        logger.warning("llm_complete failed (%s): %s", name, exc)
-    return None
+    name = backend or os.getenv("AUTOINFRA_AGENT_PROVIDER", "")
+    if not name or name == "deterministic":
+        name = next((p for p, v in (("openai", "OPENAI_API_KEY"), ("gemini", "GEMINI_API_KEY"), ("groq", "GROQ_API_KEY"))
+                     if os.getenv(v)), "")
+    reply = chat(prompt, provider=name or None, max_tokens=max_tokens)
+    return reply.text if reply else None

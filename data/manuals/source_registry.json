@@ -1,0 +1,324 @@
+{
+  "description": "Source and provenance registry for the AutoInfra RAG knowledge base. One entry per indexed document. rag.chunker attaches these fields to every chunk of the document. source_type is one of: manufacturer_documentation, standards_reference, engineering_reference, nasa_research, autoinfra_illustrative. authority_rank orders sources for maintenance guidance (1 = most authoritative). Entries with source_type nasa_research are downloaded by `python -m rag.fetch_research` into data/manuals/research/ (git-ignored) and are only indexed when the file is present.",
+  "version": 2,
+  "authority_ranks": {
+    "manufacturer_documentation": 1,
+    "standards_reference": 2,
+    "engineering_reference": 3,
+    "nasa_research": 4,
+    "autoinfra_illustrative": 5
+  },
+  "documents": [
+    {
+      "file": "rexnord_za2115_bearing_manual.pdf",
+      "document_code": "REF-REX-ZA2115-R3",
+      "document_title": "Rexnord ZA-2115 Spherical Roller Bearing Technical Reference",
+      "source_type": "engineering_reference",
+      "source_name": "AutoInfra project (compiled reference; not a Rexnord publication)",
+      "document_type": "engineering reference",
+      "publication_date": "2026-12",
+      "document_url": null,
+      "equipment_type": "double-row spherical roller bearing",
+      "bearing_type": "spherical roller bearing (Rexnord ZA-2115, IMS rig)",
+      "verification_status": "compiled; geometry from IMS documentation, other values labelled Illustrative or Unverified",
+      "provenance": {
+        "generated_by": "data/manuals/generate_manuals.py",
+        "content_module": "data/manuals/manualgen/content_rexnord.py",
+        "primary_sources": [
+          "IMS bearing data set documentation (Lee, Qiu, Yu, Lin, 2007)",
+          "Qiu et al., J. Sound Vib. 289 (2006)",
+          "Randall and Antoni, MSSP 25 (2011)"
+        ],
+        "replaces": "OEM-REX-ZA2115-REV2 (earlier synthetic draft with untraceable values; withdrawn)",
+        "license": "Project document"
+      }
+    },
+    {
+      "file": "nsk_bearing_maintenance_guide.pdf",
+      "document_code": "REF-NSK-INSPECT-R5",
+      "document_title": "NSK Bearing Inspection and Maintenance Reference",
+      "source_type": "engineering_reference",
+      "source_name": "AutoInfra project (compiled reference; not an NSK publication)",
+      "document_type": "engineering reference",
+      "publication_date": "2026-12",
+      "document_url": null,
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (general)",
+      "verification_status": "compiled from published condition-monitoring literature; AutoInfra screening rules labelled",
+      "provenance": {
+        "generated_by": "data/manuals/generate_manuals.py",
+        "content_module": "data/manuals/manualgen/content_nsk.py",
+        "primary_sources": [
+          "Randall and Antoni, MSSP 25 (2011)",
+          "Harris and Kotzalas, Rolling Bearing Analysis (2006)",
+          "ISO 15243:2017",
+          "29 CFR 1910.147"
+        ],
+        "replaces": "OEM-NSK-GUIDE-REV4 (earlier synthetic draft; withdrawn)",
+        "license": "Project document"
+      }
+    },
+    {
+      "file": "iso_10816_3_vibration_severity.pdf",
+      "document_code": "REF-VIB-ISO10816-R2",
+      "document_title": "Industrial Vibration and ISO Reference",
+      "source_type": "standards_reference",
+      "source_name": "AutoInfra project (summary of ISO 10816-3 / ISO 20816-3; not an ISO standard)",
+      "document_type": "standards reference",
+      "publication_date": "2026-12",
+      "document_url": null,
+      "equipment_type": "industrial rotating machinery",
+      "bearing_type": null,
+      "verification_status": "ISO zone boundaries from public secondary sources (labelled); site practices labelled Illustrative",
+      "provenance": {
+        "generated_by": "data/manuals/generate_manuals.py",
+        "content_module": "data/manuals/manualgen/content_iso.py",
+        "primary_sources": [
+          "ISO 10816-3:2009 (withdrawn) and ISO 20816-3:2022, via secondary sources: Beckhoff TwinCAT 3 Condition Monitoring documentation, Fabrico, Tractian"
+        ],
+        "replaces": "STD-ISO-10816-3-2009 (earlier synthetic draft that presented site practices as ISO requirements; withdrawn)",
+        "license": "Project document; ISO text not reproduced"
+      }
+    },
+    {
+      "file": "research/20170009563.pdf",
+      "document_code": "NASA-TM-2017-219545",
+      "document_title": "Rolling-Bearing Service Life Based on Probable Cause for Removal: A Tutorial",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Technical Memorandum (TM)",
+      "publication_date": "2017-09-01",
+      "document_url": "https://ntrs.nasa.gov/citations/20170009563",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Zaretsky, Erwin V.",
+          "Branzai, Emanuel V."
+        ],
+        "ntrs_id": "20170009563",
+        "report_numbers": [
+          "GRC-E-DAA-TN34871",
+          "E-19399",
+          "NASA/TM-2017-219545"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20170009563/downloads/20170009563.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "Causes for removing rolling bearings from service (fatigue is a small share); service-life reasoning for root cause analysis.",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    },
+    {
+      "file": "research/20160013905.pdf",
+      "document_code": "NASA-TP-2013-215305-REV1",
+      "document_title": "Rolling Bearing Life Prediction, Theory, and Application",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Technical Publication (TP)",
+      "publication_date": "2016-11-01",
+      "document_url": "https://ntrs.nasa.gov/citations/20160013905",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Zaretsky, Erwin V."
+        ],
+        "ntrs_id": "20160013905",
+        "report_numbers": [
+          "GRC-E-DAA-TN26137",
+          "NASA/TP-2013-215305/REV1"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20160013905/downloads/20160013905.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "GOV_PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: GOV_PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "Rolling-bearing life prediction theory (Lundberg-Palmgren, Ioannides-Harris, Zaretsky) and how life factors are applied.",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    },
+    {
+      "file": "research/20040191330.pdf",
+      "document_code": "NASA-TM-2004-213382",
+      "document_title": "Transmission Bearing Damage Detection Using Decision Fusion Analysis",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Technical Memorandum (TM)",
+      "publication_date": "2004-11-01",
+      "document_url": "https://ntrs.nasa.gov/citations/20040191330",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Dempsey, Paula J.",
+          "Lewicki, David G.",
+          "Decker, Harry J."
+        ],
+        "ntrs_id": "20040191330",
+        "report_numbers": [
+          "E-14890",
+          "NASA/TM-2004-213382",
+          "ARL-TR-3328"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20040191330/downloads/20040191330.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "GOV_PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: GOV_PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "Detecting rolling-element bearing fatigue damage by fusing vibration and oil-debris features (OH-58 transmission tests).",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    },
+    {
+      "file": "research/20060045866.pdf",
+      "document_code": "NASA-TM-2006-214380",
+      "document_title": "Tapered Roller Bearing Damage Detection Using Decision Fusion Analysis",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Technical Memorandum (TM)",
+      "publication_date": "2006-07-01",
+      "document_url": "https://ntrs.nasa.gov/citations/20060045866",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Dempsey, Paula J.",
+          "Kreider, Gary",
+          "Fichter, Thomas"
+        ],
+        "ntrs_id": "20060045866",
+        "report_numbers": [
+          "NASA/TM-2006-214380",
+          "E-15658"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20060045866/downloads/20060045866.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "Tapered roller bearing damage detection with vibration and oil-debris decision fusion.",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    },
+    {
+      "file": "research/20110023753.pdf",
+      "document_code": "NASA-TM-2011-217117",
+      "document_title": "Investigation of Bearing Fatigue Damage Life Prediction Using Oil Debris Monitoring",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Technical Memorandum (TM)",
+      "publication_date": "2011-11-01",
+      "document_url": "https://ntrs.nasa.gov/citations/20110023753",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Dempsey, Paula J.",
+          "Bolander, Nathan",
+          "Haynes, Chris",
+          "Toms, Allison M."
+        ],
+        "ntrs_id": "20110023753",
+        "report_numbers": [
+          "NASA/TM-2011-217117",
+          "E-17804"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20110023753/downloads/20110023753.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "Using oil-debris monitoring of bearing fatigue damage to estimate remaining useful life (UH-60 tail gearbox bearings).",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    },
+    {
+      "file": "research/20050207437.pdf",
+      "document_code": "NASA-TM-2005-213597",
+      "document_title": "Hybrid Bearing Prognostic Test Rig",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Preprint (Draft being sent to journal)",
+      "publication_date": "2005-08-01",
+      "document_url": "https://ntrs.nasa.gov/citations/20050207437",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Dempsey, Paula J.",
+          "Certo, Joseph M.",
+          "Handschuh, Robert F.",
+          "Dimofte, Florin"
+        ],
+        "ntrs_id": "20050207437",
+        "report_numbers": [
+          "ARL-TR-3454",
+          "E-15065",
+          "NASA/TM-2005-213597"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20050207437/downloads/20050207437.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "GOV_PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: GOV_PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "NASA Glenn bearing prognostic test rig: failure progression of rolling element bearings and sensor evaluation.",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    },
+    {
+      "file": "research/20150002701.pdf",
+      "document_code": "NTRS-20150002701",
+      "document_title": "Accelerated Testing of UH-60 Viscous Bearings for Degraded Grease Fault",
+      "source_type": "nasa_research",
+      "source_name": "NASA Glenn Research Center",
+      "document_type": "Conference Paper",
+      "publication_date": "2015-02-23",
+      "document_url": "https://ntrs.nasa.gov/citations/20150002701",
+      "equipment_type": "rolling element bearings",
+      "bearing_type": "rolling element bearings (research test articles; not the IMS rig)",
+      "verification_status": "Research finding",
+      "provenance": {
+        "authors": [
+          "Dykas, Brian",
+          "Hood, Adrian",
+          "Krantz, Timothy",
+          "Klemmer, Marko"
+        ],
+        "ntrs_id": "20150002701",
+        "report_numbers": [
+          "GRC-E-DAA-TN19830"
+        ],
+        "source_organization": "National Aeronautics and Space Administration (NASA)",
+        "nasa_center": "Glenn Research Center",
+        "pdf_url": "https://ntrs.nasa.gov/api/citations/20150002701/downloads/20150002701.pdf",
+        "downloaded_on": "2026-12-16",
+        "distribution": "PUBLIC",
+        "copyright_determination": "PUBLIC_USE_PERMITTED",
+        "license": "NTRS copyright determination: PUBLIC_USE_PERMITTED (public use permitted). Cite the authors and report number when quoting.",
+        "why_included": "Accelerated testing of grease degradation and loss of lubrication in aviation rolling bearings.",
+        "note": "NASA research report: findings are from the specific tests described and are not manufacturer instructions or industrial alarm limits."
+      }
+    }
+  ]
+}

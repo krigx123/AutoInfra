@@ -1,0 +1,409 @@
+[
+ {
+  "question": "What causes outer race spalling?",
+  "answer": "Outer race spalling is caused by sub-surface fatigue from load cycles at the end of life, overload, inadequate lubrication film, contamination dents that start cracks, and a distorted housing concentrating load [REF-REX-ZA2115-R3 p.7].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 7,
+    "section_title": "8.1 Outer race spalling",
+    "chunk_id": "04a306a1-9646-59ca-a0e1-388dfb76a93d",
+    "similarity_score": 0.6503,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-VIB-ISO10816-R2",
+    "page_number": 8,
+    "section_title": "16.1 Late-stage outer race damage",
+    "chunk_id": "16b93cae-0548-556f-b653-78a24284bf52",
+    "similarity_score": 0.6074,
+    "source_type": "standards_reference",
+    "verification_status": "contains_illustrative_or_autoinfra_content",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 10,
+    "section_title": "14 Glossary",
+    "chunk_id": "26da732b-1488-5bd4-a632-30bc0dca42d1",
+    "similarity_score": 0.404,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 8,
+    "section_title": "8.2 Inner race damage",
+    "chunk_id": "eca865c6-1cd7-5f92-a3c8-e9f5e1a45b71",
+    "similarity_score": 0.3864,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "Outer race spalling is caused by sub-surface fatigue from load cycles at the end of life, overload, inadequate lubrication film, contamination dents that start cracks, and a distorted housing concentrating load [REF-REX-ZA2115-R3 p.7].",
+  "retrieval_ms": 4083.54,
+  "generation_ms": 6553.7
+ },
+ {
+  "question": "What is the difference between BPFO and BPFI?",
+  "answer": "BPFO concerns the outer race, whereas BPFI concerns the inner race [REF-NSK-INSPECT-R5 p.5]. Because the inner ring rotates, a point on it meets rollers more often, making BPFI higher than BPFO, and BPFO + BPFI = n × shaft frequency [REF-NSK-INSPECT-R5 p.5]. Additionally, an inner race defect passes in and out of the load zone once per revolution, which adds shaft-speed sidebands, while an outer race defect in a stationary ring stays in the load zone [REF-NSK-INSPECT-R5 p.5]. BPFO is the rate at which rollers pass a point on the outer race with harmonics of BPFO and little modulation for a stationary outer ring, whereas BPFI is the rate at which rollers pass a point on the inner race with BPFI and harmonics with sidebands at shaft speed [REF-NSK-INSPECT-R5 p.5].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 5,
+    "section_title": "6.1 BPFO, BPFI, BSF and FTF",
+    "chunk_id": "2f278470-4e3d-5e7a-9bec-3c55a265f87d",
+    "similarity_score": 0.6467,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 4,
+    "section_title": "4.2 Peak-to-peak amplitude",
+    "chunk_id": "2b1c3529-0ca9-5599-a564-3da161d07690",
+    "similarity_score": 0.4447,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 10,
+    "section_title": "14 Glossary",
+    "chunk_id": "26da732b-1488-5bd4-a632-30bc0dca42d1",
+    "similarity_score": 0.4059,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 5,
+    "section_title": "6.1 BPFO, BPFI, BSF and FTF",
+    "chunk_id": "6b2d62db-93ec-5273-ad1a-03a29a2a758b",
+    "similarity_score": 0.3771,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "BPFO concerns the outer race, whereas BPFI concerns the inner race [REF-NSK-INSPECT-R5 p.5]. Because the inner ring rotates, a point on it meets rollers more often, making BPFI higher than BPFO, and BPFO + BPFI = n × shaft frequency [REF-NSK-INSPECT-R5 p.5]. Additionally, an inner race defect passes in and out of the load zone once per revolution, which adds shaft-speed sidebands, while an outer race defect in a stationary ring stays in the load zone [REF-NSK-INSPECT-R5 p.5]. BPFO is the rate at which rollers pass a point on the outer race with harmonics of BPFO and little modulation for a stationary outer ring, whereas BPFI is the rate at which rollers pass a point on the inner race with BPFI and harmonics with sidebands at shaft speed [REF-NSK-INSPECT-R5 p.5].",
+  "retrieval_ms": 9.16,
+  "generation_ms": 5566.0
+ },
+ {
+  "question": "What does elevated kurtosis with normal RMS indicate?",
+  "answer": "Elevated kurtosis with normal RMS indicates impulsive impacts from a small, localised defect (early micro-spalling) or, less often, intermittent rubbing or electrical spikes [REF-NSK-INSPECT-R5 p.6]. It can also indicate early localised raceway defect [REF-REX-ZA2115-R3 p.9].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 6,
+    "section_title": "7 Bearing fault identification",
+    "chunk_id": "dae3eb50-019d-582b-9a30-b3063f1e01a1",
+    "similarity_score": 0.6844,
+    "source_type": "engineering_reference",
+    "verification_status": "contains_illustrative_or_autoinfra_content",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 8,
+    "section_title": "13 Troubleshooting matrix",
+    "chunk_id": "2e76bbda-940d-57a0-94c6-df2051399e80",
+    "similarity_score": 0.6834,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 4,
+    "section_title": "4.3 Kurtosis and crest factor",
+    "chunk_id": "e039fb13-ea5d-5238-aee8-030fcca2f932",
+    "similarity_score": 0.587,
+    "source_type": "engineering_reference",
+    "verification_status": "contains_illustrative_or_autoinfra_content",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 9,
+    "section_title": "10 Diagnostic symptoms",
+    "chunk_id": "f0c0bbc1-9d4d-5935-bc0e-92fe3b61ff2c",
+    "similarity_score": 0.5018,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "Elevated kurtosis with normal RMS indicates impulsive impacts from a small, localised defect (early micro-spalling) or, less often, intermittent rubbing or electrical spikes [REF-NSK-INSPECT-R5 p.6]. It can also indicate early localised raceway defect [REF-REX-ZA2115-R3 p.9].",
+  "retrieval_ms": 1.74,
+  "generation_ms": 4937.3
+ },
+ {
+  "question": "What causes bearing overheating?",
+  "answer": "Bearing overheating can be caused by over-greasing, lubricant starvation, or the wrong viscosity [REF-NSK-INSPECT-R5 p.7]. Other causes include insufficient clearance or excessive fit, misalignment, excessive load or speed, and cage or advanced raceway damage [REF-NSK-INSPECT-R5 p.7].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 7,
+    "section_title": "8 Bearing failure modes",
+    "chunk_id": "acfedf7d-8205-537e-8168-5f051dc869f5",
+    "similarity_score": 0.5609,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 7,
+    "section_title": "9.1 Causes of bearing overheating",
+    "chunk_id": "2cf666ff-ea67-5f22-9bed-dc69f2e708d4",
+    "similarity_score": 0.5525,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 3,
+    "section_title": "2 Rolling element bearing fundamentals",
+    "chunk_id": "a3d0895e-3264-5abb-9fc7-a821a7e0dcea",
+    "similarity_score": 0.5418,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "NTRS-20150002701",
+    "page_number": 10,
+    "section_title": "Results",
+    "chunk_id": "182359ea-de53-5bb2-a46b-7973f8e289f2",
+    "similarity_score": 0.5772,
+    "source_type": "nasa_research",
+    "verification_status": "published_research",
+    "document_url": "https://ntrs.nasa.gov/citations/20150002701"
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "Bearing overheating can be caused by over-greasing, lubricant starvation, or the wrong viscosity [REF-NSK-INSPECT-R5 p.7]. Other causes include insufficient clearance or excessive fit, misalignment, excessive load or speed, and cage or advanced raceway damage [REF-NSK-INSPECT-R5 p.7].",
+  "retrieval_ms": 1.74,
+  "generation_ms": 1000.2
+ },
+ {
+  "question": "What are the possible symptoms of lubrication starvation?",
+  "answer": "Symptoms of lubrication starvation include a housing temperature rising steadily at constant load and speed, broadband high-frequency noise (a \"hiss\"), and a rising acceleration noise floor before any defect frequency appears [REF-NSK-INSPECT-R5 p.6]. Other symptoms are squealing at start-up, as well as dry, dark, or hardened grease at the seals [REF-NSK-INSPECT-R5 p.6]. Upon inspection, symptoms include glazed or discoloured raceways, smearing, and cage pocket wear [REF-NSK-INSPECT-R5 p.6]. Additionally, lubricant starvation can cause cage damage, which presents symptoms such as energy at FTF (14.8 Hz) or modulation of the roller frequency by FTF, an irregular rattle, a sudden temperature rise, and in late stages, broken cage pieces [REF-REX-ZA2115-R3 p.8].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 6,
+    "section_title": "8.1 Symptoms of lubrication starvation",
+    "chunk_id": "e799fa59-4cd1-5f08-b10c-ee91691620e2",
+    "similarity_score": 0.633,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 8,
+    "section_title": "8.5 Lubrication failure",
+    "chunk_id": "b3924b59-e9e9-54be-a296-9439d7231d72",
+    "similarity_score": 0.4979,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 8,
+    "section_title": "8.4 Cage damage",
+    "chunk_id": "f5a97ea4-aa5b-5f2d-83ea-6ba1f2c53339",
+    "similarity_score": 0.4784,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 6,
+    "section_title": "6.2 Lubrication intervals",
+    "chunk_id": "b120bd50-c547-5356-b6b6-3ec94d50490b",
+    "similarity_score": 0.4053,
+    "source_type": "engineering_reference",
+    "verification_status": "contains_unverified_values",
+    "document_url": null
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "Symptoms of lubrication starvation include a housing temperature rising steadily at constant load and speed, broadband high-frequency noise (a \"hiss\"), and a rising acceleration noise floor before any defect frequency appears [REF-NSK-INSPECT-R5 p.6]. Other symptoms are squealing at start-up, as well as dry, dark, or hardened grease at the seals [REF-NSK-INSPECT-R5 p.6]. Upon inspection, symptoms include glazed or discoloured raceways, smearing, and cage pocket wear [REF-NSK-INSPECT-R5 p.6]. Additionally, lubricant starvation can cause cage damage, which presents symptoms such as energy at FTF (14.8 Hz) or modulation of the roller frequency by FTF, an irregular rattle, a sudden temperature rise, and in late stages, broken cage pieces [REF-REX-ZA2115-R3 p.8].",
+  "retrieval_ms": 1.73,
+  "generation_ms": 1045.2
+ },
+ {
+  "question": "How should bearing contamination be investigated?",
+  "answer": "To investigate bearing contamination:\n1. Take a lubricant sample from the bearing before opening or flushing anything [REF-NSK-INSPECT-R5 p.7].\n2. Analyse particles by count, size, and type such as ferrous wear metal, non-ferrous, sand or dirt, and water [REF-NSK-INSPECT-R5 p.7]. \n3. A magnetic plug or filter shows ferrous debris trends [REF-NSK-INSPECT-R5 p.7].\n4. Inspect seals, breathers and housing joints for the ingress path [REF-NSK-INSPECT-R5 p.7].\n5. On a dismounted bearing, look for dents caused by hard particles and dull, abraded raceways caused by fine abrasives [REF-NSK-INSPECT-R5 p.7].\n6. Correct the source, flush and refill, and resample to confirm the system is clean [REF-NSK-INSPECT-R5 p.7].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 7,
+    "section_title": "11.1 How to investigate bearing contamination",
+    "chunk_id": "f8f8fb0a-8e0f-587e-818c-18a993d58515",
+    "similarity_score": 0.5833,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 3,
+    "section_title": "2 Rolling element bearing fundamentals",
+    "chunk_id": "a3d0895e-3264-5abb-9fc7-a821a7e0dcea",
+    "similarity_score": 0.5251,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 5,
+    "section_title": "6 Bearing defect frequencies",
+    "chunk_id": "8af10b28-73a9-595f-ac61-e551dc469e2d",
+    "similarity_score": 0.4383,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "NASA-TM-2005-213597",
+    "page_number": 5,
+    "section_title": "Introduction",
+    "chunk_id": "fc15563a-3254-52c4-9e86-8d032a8e8379",
+    "similarity_score": 0.5854,
+    "source_type": "nasa_research",
+    "verification_status": "published_research",
+    "document_url": "https://ntrs.nasa.gov/citations/20050207437"
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "To investigate bearing contamination:\n1. Take a lubricant sample from the bearing before opening or flushing anything [REF-NSK-INSPECT-R5 p.7].\n2. Analyse particles by count, size, and type such as ferrous wear metal, non-ferrous, sand or dirt, and water [REF-NSK-INSPECT-R5 p.7]. \n3. A magnetic plug or filter shows ferrous debris trends [REF-NSK-INSPECT-R5 p.7].\n4. Inspect seals, breathers and housing joints for the ingress path [REF-NSK-INSPECT-R5 p.7].\n5. On a dismounted bearing, look for dents caused by hard particles and dull, abraded raceways caused by fine abrasives [REF-NSK-INSPECT-R5 p.7].\n6. Correct the source, flush and refill, and resample to confirm the system is clean [REF-NSK-INSPECT-R5 p.7].",
+  "retrieval_ms": 2.21,
+  "generation_ms": 8172.5
+ },
+ {
+  "question": "What does sensor saturation mean?",
+  "answer": "Sensor saturation means the signal reached the limit of the measurement chain and the recorded samples stop at that limit instead of following the real motion [REF-VIB-ISO10816-R2 p.7]. It is also defined as a signal limited by the range of the measurement chain [REF-VIB-ISO10816-R2 p.9].",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-VIB-ISO10816-R2",
+    "page_number": 7,
+    "section_title": "13 Signal clipping and saturation",
+    "chunk_id": "1d621581-6b4d-5812-9036-a331d73753c8",
+    "similarity_score": 0.3858,
+    "source_type": "standards_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-VIB-ISO10816-R2",
+    "page_number": 9,
+    "section_title": "17 Glossary",
+    "chunk_id": "9cc85822-7b20-57e3-8ce4-3ea0a533591c",
+    "similarity_score": 0.2761,
+    "source_type": "standards_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-VIB-ISO10816-R2",
+    "page_number": 7,
+    "section_title": "13 Signal clipping and saturation",
+    "chunk_id": "f2504838-553a-5b3f-abf9-525d31678369",
+    "similarity_score": 0.2537,
+    "source_type": "standards_reference",
+    "verification_status": "contains_illustrative_or_autoinfra_content",
+    "document_url": null
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "Sensor saturation means the signal reached the limit of the measurement chain and the recorded samples stop at that limit instead of following the real motion [REF-VIB-ISO10816-R2 p.7]. It is also defined as a signal limited by the range of the measurement chain [REF-VIB-ISO10816-R2 p.9].",
+  "retrieval_ms": 1.56,
+  "generation_ms": 643.7
+ },
+ {
+  "question": "Which technical reference supports a maintenance recommendation?",
+  "answer": "[REF-REX-ZA2115-R3 p.3] supports the AutoInfra maintenance assistant.",
+  "mode": "llm",
+  "citations": [
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 3,
+    "section_title": "3.1 Preventive maintenance",
+    "chunk_id": "54e06f60-1022-5848-9185-82b75e747753",
+    "similarity_score": 0.4684,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-NSK-INSPECT-R5",
+    "page_number": 3,
+    "section_title": "3.2 Predictive maintenance",
+    "chunk_id": "eaa2d0db-ae0f-52e1-9094-87689b6204b5",
+    "similarity_score": 0.4175,
+    "source_type": "engineering_reference",
+    "verification_status": "as_documented",
+    "document_url": null
+   },
+   {
+    "document_code": "REF-REX-ZA2115-R3",
+    "page_number": 3,
+    "section_title": "1 About this reference",
+    "chunk_id": "221326f2-ccd3-538a-a125-58acd3767c54",
+    "similarity_score": 0.3147,
+    "source_type": "engineering_reference",
+    "verification_status": "contains_unverified_values",
+    "document_url": null
+   }
+  ],
+  "model": "gemini:gemini-3.5-flash-lite",
+  "rejected_reason": null,
+  "llm_text": "[REF-REX-ZA2115-R3 p.3] supports the AutoInfra maintenance assistant.",
+  "retrieval_ms": 3.29,
+  "generation_ms": 594.1
+ },
+ {
+  "question": "What is the boiling point of mercury in kelvin?",
+  "answer": "Insufficient evidence",
+  "mode": "insufficient",
+  "citations": [],
+  "model": null,
+  "rejected_reason": null,
+  "llm_text": null,
+  "retrieval_ms": 2.3,
+  "generation_ms": 0.0
+ }
+]

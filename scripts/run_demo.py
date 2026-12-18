@@ -107,8 +107,8 @@ def main(argv=None) -> dict:
     args.out.mkdir(parents=True, exist_ok=True)
     stem = f"incident_{event.component_id}_{pd.Timestamp(row['timestamp']):%Y%m%dT%H%M%S}"
     md_path, json_path = args.out / f"{stem}.md", args.out / f"{stem}.json"
-    md_path.write_text(render_report_markdown(report))
-    json_path.write_text(json.dumps(report_to_dict(report), indent=2, default=str))
+    md_path.write_text(render_report_markdown(report), encoding="utf-8")
+    json_path.write_text(json.dumps(report_to_dict(report), indent=2, default=str), encoding="utf-8")
     rule("7. Report saved")
     def show(p: Path) -> str:
         return str(p.relative_to(REPO_ROOT)) if p.is_relative_to(REPO_ROOT) else str(p)

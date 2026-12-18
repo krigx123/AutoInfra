@@ -31,3 +31,15 @@ def test_first_persistent_alarm_needs_consecutive_windows():
                       "is_anomaly": [True, False, True, True, True, False]})
     assert first_persistent_alarm(g, 3) == g.timestamp[2]
     assert first_persistent_alarm(g, 4) is None
+
+
+def test_roc_auc_and_fnr():
+    import pandas as pd
+
+    from evaluation.eval_ml import FAILED, scores
+
+    s = pd.DataFrame({"bearing_id": [FAILED, FAILED, "BRG-02", "BRG-03"], "label": [1, 1, 0, 0],
+                      "is_anomaly": [True, False, False, True], "reconstruction_error": [5.0, 0.9, 0.1, 1.0]})
+    r = scores(s)
+    assert r["fnr"] == 0.5
+    assert r["roc_auc"] == 0.75  # 3 of the 4 positive/negative pairs are ranked correctly

@@ -8,16 +8,19 @@ export function ErrorState({ error, what, nested = false }: { error: ApiError; w
     db_down: { title: "The database is unreachable", body: "Start PostgreSQL, then reload. Or switch to demo data from the predictions file.", cmd: "python scripts/setup_local.py" },
     schema_old: { title: "The database needs updating", body: "This version adds tables your database does not have yet. Apply the migrations and rebuild the alerts, then reload:", cmd: "alembic upgrade head; python -m services.notification_service" },
     not_found: { title: `No ${what} yet`, body: "Load the predictions into the database:", cmd: "python -m services.db_ingest" },
+    unauthorized: { title: "Sign in to see this", body: error.message, cmd: null },
+    forbidden: { title: `No access to ${what}`, body: error.message, cmd: null },
     error: { title: `Could not load ${what}`, body: error.message, cmd: null },
   }[error.kind];
   return (
     <div role="status" className={`flex flex-col gap-3 ${nested ? "px-2 py-4" : "panel p-6"}`}>
       <div className="flex items-center gap-3">
-        <StatusChip level="unknown">{error.kind === "db_down" ? "Database down" : error.kind === "api_down" ? "API down" : error.kind === "schema_old" ? "Update needed" : "No data"}</StatusChip>
+        <StatusChip level="unknown">{error.kind === "db_down" ? "Database down" : error.kind === "api_down" ? "API down" : error.kind === "schema_old" ? "Update needed" : error.kind === "unauthorized" ? "Signed out" : error.kind === "forbidden" ? "No access" : "No data"}</StatusChip>
         <h3 className="text-lg">{fix.title}</h3>
       </div>
       <p className="max-w-prose text-sm text-muted">{fix.body}</p>
       {fix.cmd && <code className="w-fit rounded-control border border-rule bg-paper-3 px-3 py-2 text-ink">{fix.cmd}</code>}
+      {error.kind === "unauthorized" && <a href="/login" className="btn btn-primary w-fit">Sign in</a>}
       {error.kind === "db_down" && (
         <form action="/demo" method="post">
           <input type="hidden" name="on" value="1" />

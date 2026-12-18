@@ -305,10 +305,23 @@ def evaluate_new_snapshots(snapshots: Iterable[Any]) -> List[Dict[str, Any]]:
     return saved
 
 
+def _webhook_paused() -> bool:
+    """Administrator setting (auth/service.py SETTINGS_SCHEMA); False if it cannot be read."""
+    try:
+        from auth.service import get_setting
+
+        return bool(get_setting("notification_webhook_paused"))
+    except Exception:
+        return False
+
+
 def deliver(row: Dict[str, Any]) -> List[str]:
     """Send to the webhook if one is configured. Returns the channels used."""
     channels = ["in_app"]
     url = os.environ.get("AUTOINFRA_NOTIFY_WEBHOOK")
+    if url and _webhook_paused():
+        channels.append("webhook_paused")
+        url = None
     if url:
         payload = {"text": f"[AutoInfra] {row['title']}. {row['message']}", "notification": {k: (v.isoformat() if isinstance(v, datetime) else v) for k, v in row.items()}}
         try:
@@ -391,7 +404,9 @@ def _public(n, now: datetime) -> Dict[str, Any]:
     }
 
 
-def list_notifications(status: Optional[str] = "active", priority: Optional[str] = None, bearing_id: Optional[str] = None, limit: int = 100) -> Dict[str, Any]:
+def list_notifications(status: Optional[str] = "active", priority: Optional[str] = None, bearing_id: Optional[str] = None, limit: int = 100,
+                       bearing_ids: Optional[List[str]] = None) -> Dict[str, Any]:
+    """bearing_ids (optional) limits items and counts to those bearings: a technician's assigned assets."""
     from sqlalchemy import desc, func, select
 
     from database.connection import get_session
@@ -412,12 +427,28 @@ def list_notifications(status: Optional[str] = "active", priority: Optional[str]
             stmt = stmt.where(Notification.priority == priority.upper())
         if bearing_id:
             stmt = stmt.where(Notification.component_id == bearing_id)
+        scope = [Notification.component_id.in_(bearing_ids)] if bearing_ids is not None else []
+        stmt = stmt.where(*scope)
         items = session.scalars(stmt.order_by(Notification.priority.asc(), desc(Notification.last_event_at)).limit(limit)).all()
         counts = {p: 0 for p in PRIORITIES}
-        for p, c in session.execute(select(Notification.priority, func.count()).where(Notification.status == "OPEN").group_by(Notification.priority)).all():
+        for p, c in session.execute(select(Notification.priority, func.count()).where(Notification.status == "OPEN", *scope).group_by(Notification.priority)).all():
             counts[p] = int(c)
-        total = int(session.scalar(select(func.count()).select_from(Notification)) or 0)
+        total = int(session.scalar(select(func.count()).select_from(Notification).where(*scope)) or 0)
         return {"items": [_public(n, now) for n in items], "open_by_priority": counts, "total": total, "priorities": PRIORITIES}
+
+
+def notification_component(notification_id: str) -> Optional[str]:
+    """The bearing a notification is about (None if there is no such notification)."""
+    from database.connection import get_session
+    from database.models.models import Notification
+
+    try:
+        nid = uuid.UUID(str(notification_id))
+    except ValueError:
+        return None
+    with get_session() as session:
+        n = session.get(Notification, nid)
+        return n.component_id if n else None
 
 
 def act(notification_id: str, action: str, user: Optional[str] = None, snooze_hours: Optional[float] = None, note: Optional[str] = None) -> Dict[str, Any]:

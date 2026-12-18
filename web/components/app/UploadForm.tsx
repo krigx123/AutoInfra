@@ -1,5 +1,6 @@
 "use client";
 
+import { CSRF_HEADERS } from "@/lib/csrf";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { IngestResult } from "@/lib/api";
@@ -42,7 +43,7 @@ export function UploadForm() {
     if (kind === "raw" && ts) body.set("timestamp", ts);
     setState({ kind: "sending" });
     try {
-      const res = await fetch(`/api/ingest/${kind}`, { method: "POST", body });
+      const res = await fetch(`/api/ingest/${kind}`, { method: "POST", body, headers: CSRF_HEADERS });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         const detail = typeof data.detail === "string" ? data.detail
@@ -140,7 +141,7 @@ function ResultTable({ result }: { result: IngestResult }) {
       {result.snapshots.length > 200 && <p className="mt-2 text-xs text-muted">Showing the first 200 of {result.snapshots.length} readings.</p>}
       {result.notifications.length > 0 && (
         <p className="mt-3 text-sm text-ink-2">
-          Notifications changed: {result.notifications.map((n) => `${n.title}${n.change ? ` (${n.change})` : ""}`).join("; ")}. <a href="/app/notifications">Open notifications</a>
+          Notifications changed: {result.notifications.map((n) => `${n.title}${n.change ? ` (${n.change})` : ""}`).join("; ")}. <a href="/app/alerts">Open notifications</a>
         </p>
       )}
     </div>

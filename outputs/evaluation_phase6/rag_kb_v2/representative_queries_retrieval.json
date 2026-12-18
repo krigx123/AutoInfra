@@ -1,0 +1,252 @@
+[
+ {
+  "query": "What causes outer race spalling?",
+  "results": [
+   {
+    "score": 0.65,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 7,
+    "section": "8.1 Outer race spalling",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.607,
+    "code": "REF-VIB-ISO10816-R2",
+    "page": 8,
+    "section": "16.1 Late-stage outer race damage",
+    "source_type": "standards_reference"
+   },
+   {
+    "score": 0.404,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 10,
+    "section": "14 Glossary",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.386,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 8,
+    "section": "8.2 Inner race damage",
+    "source_type": "engineering_reference"
+   }
+  ]
+ },
+ {
+  "query": "What is the difference between BPFO and BPFI?",
+  "results": [
+   {
+    "score": 0.647,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 5,
+    "section": "6.1 BPFO, BPFI, BSF and FTF",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.445,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 4,
+    "section": "4.2 Peak-to-peak amplitude",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.406,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 10,
+    "section": "14 Glossary",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.377,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 5,
+    "section": "6.1 BPFO, BPFI, BSF and FTF",
+    "source_type": "engineering_reference"
+   }
+  ]
+ },
+ {
+  "query": "What does elevated kurtosis with normal RMS indicate?",
+  "results": [
+   {
+    "score": 0.684,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 6,
+    "section": "7 Bearing fault identification",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.683,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 8,
+    "section": "13 Troubleshooting matrix",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.587,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 4,
+    "section": "4.3 Kurtosis and crest factor",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.502,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 9,
+    "section": "10 Diagnostic symptoms",
+    "source_type": "engineering_reference"
+   }
+  ]
+ },
+ {
+  "query": "What causes bearing overheating?",
+  "results": [
+   {
+    "score": 0.561,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 7,
+    "section": "8 Bearing failure modes",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.552,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 7,
+    "section": "9.1 Causes of bearing overheating",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.542,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 3,
+    "section": "2 Rolling element bearing fundamentals",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.577,
+    "code": "NTRS-20150002701",
+    "page": 10,
+    "section": "Results",
+    "source_type": "nasa_research"
+   }
+  ]
+ },
+ {
+  "query": "What are the possible symptoms of lubrication starvation?",
+  "results": [
+   {
+    "score": 0.633,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 6,
+    "section": "8.1 Symptoms of lubrication starvation",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.498,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 8,
+    "section": "8.5 Lubrication failure",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.478,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 8,
+    "section": "8.4 Cage damage",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.405,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 6,
+    "section": "6.2 Lubrication intervals",
+    "source_type": "engineering_reference"
+   }
+  ]
+ },
+ {
+  "query": "How should bearing contamination be investigated?",
+  "results": [
+   {
+    "score": 0.583,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 7,
+    "section": "11.1 How to investigate bearing contamination",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.525,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 3,
+    "section": "2 Rolling element bearing fundamentals",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.438,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 5,
+    "section": "6 Bearing defect frequencies",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.585,
+    "code": "NASA-TM-2005-213597",
+    "page": 5,
+    "section": "Introduction",
+    "source_type": "nasa_research"
+   }
+  ]
+ },
+ {
+  "query": "What does sensor saturation mean?",
+  "results": [
+   {
+    "score": 0.386,
+    "code": "REF-VIB-ISO10816-R2",
+    "page": 7,
+    "section": "13 Signal clipping and saturation",
+    "source_type": "standards_reference"
+   },
+   {
+    "score": 0.276,
+    "code": "REF-VIB-ISO10816-R2",
+    "page": 9,
+    "section": "17 Glossary",
+    "source_type": "standards_reference"
+   },
+   {
+    "score": 0.254,
+    "code": "REF-VIB-ISO10816-R2",
+    "page": 7,
+    "section": "13 Signal clipping and saturation",
+    "source_type": "standards_reference"
+   }
+  ]
+ },
+ {
+  "query": "Which technical reference supports a maintenance recommendation?",
+  "results": [
+   {
+    "score": 0.468,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 3,
+    "section": "3.1 Preventive maintenance",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.417,
+    "code": "REF-NSK-INSPECT-R5",
+    "page": 3,
+    "section": "3.2 Predictive maintenance",
+    "source_type": "engineering_reference"
+   },
+   {
+    "score": 0.315,
+    "code": "REF-REX-ZA2115-R3",
+    "page": 3,
+    "section": "1 About this reference",
+    "source_type": "engineering_reference"
+   }
+  ]
+ }
+]

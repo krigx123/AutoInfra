@@ -194,3 +194,21 @@ Scripts in `evaluation/`, results in `outputs/evaluation_phase6/`, write-up in `
 - Replaced the old "06:22 → Zone D" showcase: that snapshot is signal loss; the README now says so.
 - Re-captured the after-screenshots once more so the report screenshot shows the corrected
   Zone C directive wording from Task 9.
+
+## 2026-12-16: Windows test fixes and the MiniLM similarity cut-off
+
+- **What:** the first Windows run of the suite (8 failed, 160 passed) exposed four environment issues, all fixed: text files are now read and written as UTF-8 (Windows defaults to cp1252); the Spark job takes the snapshot file name from both `/` and `\` paths; the Spark test builds `file:` URIs with `Path.as_uri()` and is skipped on Windows without `HADOOP_HOME`/winutils; `tests/conftest.py` forces the deterministic provider so a developer's `.env` (e.g. Gemini) does not change test results (opt in with `AUTOINFRA_TEST_LLM=1`).
+- **Decision:** the MiniLM retrieval cut-off moves from 0.45 to 0.30 and is configurable with `AUTOINFRA_MIN_SIMILARITY`. The 0.45 in the master plan was never calibrated on MiniLM (this sandbox cannot download it), and on the team's laptop it rejected a plain on-topic query ("outer ring spalling kurtosis"). 0.30 is a conventional starting value, not a measured one.
+- **How to settle it:** `python -m evaluation.calibrate_similarity` prints the best expected-page score for each of the 20 labelled questions and the best score of 8 off-topic questions, and suggests a cut-off between them. On the fallback engine here it suggests 0.23 (fallback keeps its 0.25). Run it on MiniLM and set the value it prints.
+- **Alternatives:** keep 0.45 and loosen the test (rejected: that weakens a test); drop the cut-off (rejected: off-topic questions would then return unrelated passages instead of "Insufficient evidence").
+
+## 2026-12-16: Technical manuals and RAG knowledge base upgrade
+
+- **What:** the three manuals were rewritten as labelled engineering references (`REF-REX-ZA2115-R3`, `REF-NSK-INSPECT-R5`, `REF-VIB-ISO10816-R2`), generated from content modules in `data/manuals/manualgen/`. Seven NASA Glenn technical reports were added through `rag/fetch_research.py`, which reads their metadata from the NTRS API. The release also adds section-aware chunking, a source registry, provenance columns and hybrid retrieval. Details and results: `docs/RAG_KNOWLEDGE_BASE.md`.
+- **Decision: document codes changed.** The old `OEM-…` and `STD-…` codes implied manufacturer or ISO authorship. The ISO reference keeps "ISO" in its code because the compliance agent filters on it.
+- **Decision: the manuals keep the wording the agents parse.** These are `Root Cause:` and `Corrective Action:` under `8.x` headings, plus `mm/s`, `LOTO`, `14 days` and `DAQ` in the ISO reference. The agents are out of scope and unchanged.
+- **Decision: hybrid score instead of dense only.** Dense retrieval (and the offline fallback embedder especially) missed exact technical terms: "sensor saturation" returned nothing. The blend is 0.65 × cosine + 0.35 × IDF-weighted term coverage. It keeps the `similarity_score` field, its 0..1 scale and its sort order, so the API contract and the existing sort test are unchanged. Alternative rejected: reciprocal rank fusion, which would break the "sorted by similarity" contract.
+- **Decision: off-topic guard.** Adding long NASA reports raised the background cosine, and "boiling point of mercury" started returning passages. A passage with under 20 % term coverage now needs a cosine of at least 0.5. The guard is skipped when the cut-off is 0 or below, which evaluation and calibration use.
+- **Decision: NASA research is opt-in for the agents and on for `/evidence` and `/ask`.** Research is always ranked after the references.
+- **Decision: the RAG question set was relabelled.** The old set pointed at withdrawn documents and untraceable values. The previous set is in git history. New results go to `outputs/evaluation_phase6/rag_kb_v2*`, so the outputs that `docs/EVALUATION.md` cites are not overwritten.
+- **Left out:** NTRS 20090028815, a scanned PDF whose text layer is garbled.

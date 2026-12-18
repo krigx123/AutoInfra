@@ -1,0 +1,322 @@
+{
+  "version": "v1",
+  "generated_utc": "2026-12-17T05:00:00+00:00",
+  "git_commit": "c8fbf33359d600c40bbca3d0edd78df8a1c13372",
+  "python": "3.13.18",
+  "torch": "2.15.0+cu132",
+  "sklearn": "1.10.0",
+  "seeds": [
+    42,
+    43,
+    44,
+    45,
+    46
+  ],
+  "scenarios": [
+    "S1_zero_shot",
+    "S2_target_scaling",
+    "S3_target_threshold",
+    "S4_retrained"
+  ],
+  "threshold_quantile": 99.0,
+  "source_model": {
+    "checkpoint": "outputs/models/autoencoder_SHARED.pt",
+    "scaler": "GLOBAL",
+    "threshold": 0.5896557643391341
+  },
+  "model_config": {
+    "input_dim": 3,
+    "hidden_dim": 6,
+    "latent_dim": 2,
+    "output_dim": 3,
+    "activation": "leaky_relu",
+    "negative_slope": 0.1,
+    "dropout_rate": 0.0,
+    "learning_rate": 0.001,
+    "batch_size": 16,
+    "epochs": 150,
+    "early_stopping_patience": 15,
+    "weight_decay": 1e-05
+  },
+  "features": [
+    "rms",
+    "kurtosis",
+    "peak_to_peak"
+  ],
+  "persistence_windows": 3,
+  "units": [
+    {
+      "name": "ims_test1",
+      "family": "ims_test1",
+      "label_kind": "proxy",
+      "protocol": "ims_test1: chronological 30/20/50 per bearing; positives = last 100 test snapshots of ['B3', 'B4']; negatives = test snapshots of the other bearings",
+      "n_rows": 8624,
+      "splits": {
+        "test": 4312,
+        "train": 2584,
+        "val": 1728
+      },
+      "scored_pos": 200,
+      "scored_neg": 2156
+    },
+    {
+      "name": "ims_test2",
+      "family": "ims_test2",
+      "label_kind": "proxy",
+      "protocol": "ims_test2: chronological 30/20/50 per bearing; positives = last 100 test snapshots of ['B1']; negatives = test snapshots of the other bearings",
+      "n_rows": 3936,
+      "splits": {
+        "test": 1968,
+        "train": 1180,
+        "val": 788
+      },
+      "scored_pos": 100,
+      "scored_neg": 1470
+    },
+    {
+      "name": "ims_test3",
+      "family": "ims_test3",
+      "label_kind": "proxy",
+      "protocol": "ims_test3: chronological 30/20/50 per bearing; positives = last 100 test snapshots of ['B3']; negatives = test snapshots of the other bearings",
+      "n_rows": 25296,
+      "splits": {
+        "test": 12648,
+        "train": 7588,
+        "val": 5060
+      },
+      "scored_pos": 100,
+      "scored_neg": 9483
+    },
+    {
+      "name": "ims_test3_readme",
+      "family": "ims_test3_readme",
+      "label_kind": "proxy",
+      "protocol": "ims_test3_readme: chronological 30/20/50 per bearing; positives = last 100 test snapshots of ['B3']; negatives = test snapshots of the other bearings",
+      "n_rows": 17792,
+      "splits": {
+        "test": 8896,
+        "train": 5336,
+        "val": 3560
+      },
+      "scored_pos": 100,
+      "scored_neg": 6672
+    },
+    {
+      "name": "cwru_normal12k_test_load0",
+      "family": "cwru_normal12k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [2, 3], val normal load 1, test load 0 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 1359,
+      "splits": {
+        "test": 650,
+        "train": 473,
+        "val": 236
+      },
+      "scored_pos": 531,
+      "scored_neg": 119
+    },
+    {
+      "name": "cwru_normal12k_test_load1",
+      "family": "cwru_normal12k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [0, 3], val normal load 2, test load 1 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 1359,
+      "splits": {
+        "test": 767,
+        "train": 356,
+        "val": 236
+      },
+      "scored_pos": 531,
+      "scored_neg": 236
+    },
+    {
+      "name": "cwru_normal12k_test_load2",
+      "family": "cwru_normal12k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [0, 1], val normal load 3, test load 2 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 1359,
+      "splits": {
+        "test": 767,
+        "train": 355,
+        "val": 237
+      },
+      "scored_pos": 531,
+      "scored_neg": 236
+    },
+    {
+      "name": "cwru_normal12k_test_load3",
+      "family": "cwru_normal12k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [1, 2], val normal load 0, test load 3 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 1360,
+      "splits": {
+        "test": 769,
+        "train": 472,
+        "val": 119
+      },
+      "scored_pos": 532,
+      "scored_neg": 237
+    },
+    {
+      "name": "cwru_normal48k_test_load0",
+      "family": "cwru_normal48k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [2, 3], val normal load 1, test load 0 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 737,
+      "splits": {
+        "test": 560,
+        "train": 118,
+        "val": 59
+      },
+      "scored_pos": 531,
+      "scored_neg": 29
+    },
+    {
+      "name": "cwru_normal48k_test_load1",
+      "family": "cwru_normal48k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [0, 3], val normal load 2, test load 1 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 737,
+      "splits": {
+        "test": 590,
+        "train": 88,
+        "val": 59
+      },
+      "scored_pos": 531,
+      "scored_neg": 59
+    },
+    {
+      "name": "cwru_normal48k_test_load2",
+      "family": "cwru_normal48k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [0, 1], val normal load 3, test load 2 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 737,
+      "splits": {
+        "test": 590,
+        "train": 88,
+        "val": 59
+      },
+      "scored_pos": 531,
+      "scored_neg": 59
+    },
+    {
+      "name": "cwru_normal48k_test_load3",
+      "family": "cwru_normal48k",
+      "label_kind": "real",
+      "protocol": "CWRU leave-one-load-out: train normal loads [1, 2], val normal load 0, test load 3 (normal + IR/B/OR@6, 0.007-0.021 in)",
+      "n_rows": 738,
+      "splits": {
+        "test": 591,
+        "train": 118,
+        "val": 29
+      },
+      "scored_pos": 532,
+      "scored_neg": 59
+    },
+    {
+      "name": "femto_c1_ref1_test2",
+      "family": "femto",
+      "label_kind": "proxy",
+      "protocol": "FEMTO condition 1: train/val on Bearing1_1 (30/20 %), test Bearing1_2 whole run; negatives first 50 % of life, positives last 10 %",
+      "n_rows": 3674,
+      "splits": {
+        "unused": 1402,
+        "test": 871,
+        "train": 840,
+        "val": 561
+      },
+      "scored_pos": 88,
+      "scored_neg": 435
+    },
+    {
+      "name": "femto_c1_ref2_test1",
+      "family": "femto",
+      "label_kind": "proxy",
+      "protocol": "FEMTO condition 1: train/val on Bearing1_2 (30/20 %), test Bearing1_1 whole run; negatives first 50 % of life, positives last 10 %",
+      "n_rows": 3674,
+      "splits": {
+        "test": 2803,
+        "unused": 436,
+        "train": 261,
+        "val": 174
+      },
+      "scored_pos": 281,
+      "scored_neg": 1401
+    },
+    {
+      "name": "femto_c2_ref1_test2",
+      "family": "femto",
+      "label_kind": "proxy",
+      "protocol": "FEMTO condition 2: train/val on Bearing2_1 (30/20 %), test Bearing2_2 whole run; negatives first 50 % of life, positives last 10 %",
+      "n_rows": 1708,
+      "splits": {
+        "test": 797,
+        "unused": 456,
+        "train": 273,
+        "val": 182
+      },
+      "scored_pos": 80,
+      "scored_neg": 398
+    },
+    {
+      "name": "femto_c2_ref2_test1",
+      "family": "femto",
+      "label_kind": "proxy",
+      "protocol": "FEMTO condition 2: train/val on Bearing2_2 (30/20 %), test Bearing2_1 whole run; negatives first 50 % of life, positives last 10 %",
+      "n_rows": 1708,
+      "splits": {
+        "test": 911,
+        "unused": 399,
+        "train": 239,
+        "val": 159
+      },
+      "scored_pos": 92,
+      "scored_neg": 455
+    },
+    {
+      "name": "femto_c3_ref1_test2",
+      "family": "femto",
+      "label_kind": "proxy",
+      "protocol": "FEMTO condition 3: train/val on Bearing3_1 (30/20 %), test Bearing3_2 whole run; negatives first 50 % of life, positives last 10 %",
+      "n_rows": 2152,
+      "splits": {
+        "test": 1637,
+        "unused": 258,
+        "train": 154,
+        "val": 103
+      },
+      "scored_pos": 164,
+      "scored_neg": 818
+    },
+    {
+      "name": "femto_c3_ref2_test1",
+      "family": "femto",
+      "label_kind": "proxy",
+      "protocol": "FEMTO condition 3: train/val on Bearing3_2 (30/20 %), test Bearing3_1 whole run; negatives first 50 % of life, positives last 10 %",
+      "n_rows": 2152,
+      "splits": {
+        "unused": 819,
+        "test": 515,
+        "train": 491,
+        "val": 327
+      },
+      "scored_pos": 52,
+      "scored_neg": 257
+    }
+  ],
+  "feature_tables": {
+    "cwru_normal12k.csv.gz": "7f4cd7e33785303d96fe19c7cb29d1c6599c46d77723aac05fb810756ce196cc",
+    "cwru_normal48k.csv.gz": "c92c92aad88241ef1fa62a2d1214f6cd31d7d2517cedf78e780f5b3bfa60ba00",
+    "femto.csv.gz": "6088ae3d8f7356d5b8ac9e57879746039c3201e91c027e78a2d75ad06715eb76",
+    "ims_test1.csv.gz": "1118e32785c23f2c8e9acf25bbba73ae3ce2f5172ec5703a23de01e660e631f0",
+    "ims_test2.csv.gz": "86bb0549c109caf8b5ac322854bd78f02b79d12a7a104b646ab3084cfe16e1c2",
+    "ims_test3.csv.gz": "9a64012cd16ad3df26815a225c084dea4b8dd5e16de9fbdcc11ba4f73fd65613"
+  },
+  "protected_artifacts_sha256_before": {
+    "outputs/models/autoencoder_SHARED.pt": "503a1bc295a205971e60f5fc40c2185cc830835d20cf30d7f5558767fb329285",
+    "data/processed/bearing_scalers.joblib": "7519c02472f033bf9221755f35775205b9c2cbeb178297f26d7886028e723648",
+    "outputs/predictions/threshold_definitions.json": "3b7070057700227c5b74a2393d2fc90b0da6a5b451eb976299a735d7dc5dc229"
+  },
+  "protected_artifacts_unchanged": true,
+  "status": "completed"
+}

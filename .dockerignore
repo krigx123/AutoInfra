@@ -1,0 +1,26 @@
+# Build context for Dockerfile.backend (and web/Dockerfile, which uses the repository root as context).
+.git
+.github
+**/__pycache__
+**/*.py[cod]
+.venv
+venv
+.env
+*.env
+.env.*
+!.env.example
+.pytest_cache
+.idea
+.vscode
+# web build products and dependencies are rebuilt inside the image
+web/node_modules
+web/.next
+web/test-results
+web/playwright-report
+web/tests/.auth
+web/tsconfig.tsbuildinfo
+# large local-only material (raw datasets and git-ignored checkpoints are rebuilt or not needed)
+data/raw
+outputs/models/*.pt
+docs/screenshots
+design

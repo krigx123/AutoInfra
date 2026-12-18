@@ -1,9 +1,8 @@
 import Link from "next/link";
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
-  { title: "Monitor", links: [["Fleet overview", "/app/fleet"], ["Asset register", "/app/assets"], ["Telemetry trends", "/app/trends"]] },
-  { title: "Diagnose", links: [["Anomaly inspector", "/app/inspector"], ["Risk assessment", "/app/risk"], ["Manual search", "/app/manuals"], ["ISO 10816-3 check", "/app/iso"]] },
-  { title: "Act", links: [["Incident report", "/app/report"]] },
+  { title: "Monitor", links: [["Overview", "/app/overview"], ["Machines", "/app/machines"], ["Alerts & diagnosis", "/app/alerts"]] },
+  { title: "Act", links: [["Incident reports", "/app/maintenance?tab=reports"], ["Manuals & procedures", "/app/maintenance?tab=manuals"]] },
   {
     title: "Project",
     links: [

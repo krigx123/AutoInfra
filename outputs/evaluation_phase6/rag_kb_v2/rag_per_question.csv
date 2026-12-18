@@ -1,0 +1,21 @@
+id,question,expected,top1,top1_similarity,first_relevant_rank,rr,answerable_with_cutoff,latency_ms_median,p@1,r@1,hit@1,p@3,r@3,hit@3,p@5,r@5,hit@5
+Q01,What RMS velocity range defines Zone C for a Group 2 machine on a rigid support?,REF-VIB-ISO10816-R2 p.6,REF-VIB-ISO10816-R2 p.6,0.6342,1,1.0,True,1.879,1.0,0.3333,1,0.3333,0.3333,1,0.2,0.3333,1
+Q02,Which zone boundaries apply to Group 1 machines on rigid supports?,REF-VIB-ISO10816-R2 p.6,REF-VIB-ISO10816-R2 p.6,0.6427,1,1.0,True,1.627,1.0,0.3333,1,0.6667,0.6667,1,0.6,1.0,1
+Q03,"What power rating and speed range does ISO 10816-3 cover, and what replaced it?",REF-VIB-ISO10816-R2 p.3; REF-VIB-ISO10816-R2 p.4,REF-VIB-ISO10816-R2 p.3,0.479,1,1.0,True,1.691,1.0,0.125,1,1.0,0.375,1,0.8,0.5,1
+Q04,What does AutoInfra require when the indicative zone is Zone D?,REF-VIB-ISO10816-R2 p.6,REF-VIB-ISO10816-R2 p.6,0.68,1,1.0,True,1.572,1.0,0.3333,1,0.6667,0.6667,1,0.4,0.6667,1
+Q05,Within how many days must a Zone C finding be physically verified?,REF-VIB-ISO10816-R2 p.6,REF-VIB-ISO10816-R2 p.6,0.4564,1,1.0,True,1.731,1.0,0.3333,1,0.6667,0.6667,1,0.6,1.0,1
+Q06,What does sensor saturation mean?,REF-VIB-ISO10816-R2 p.7,REF-VIB-ISO10816-R2 p.7,0.3858,1,1.0,True,1.5,1.0,0.25,1,0.6667,0.5,1,0.4,0.5,1
+Q07,How does AutoInfra estimate a velocity zone from acceleration?,REF-VIB-ISO10816-R2 p.3; REF-VIB-ISO10816-R2 p.5,REF-VIB-ISO10816-R2 p.6,0.5564,2,0.5,True,1.562,0.0,0.0,0,0.6667,0.25,1,0.4,0.25,1
+Q08,How should ALARM and TRIP levels be set relative to the zone boundaries?,REF-VIB-ISO10816-R2 p.6,REF-VIB-ISO10816-R2 p.6,0.5702,1,1.0,True,1.727,1.0,0.3333,1,1.0,1.0,1,0.6,1.0,1
+Q09,What causes outer race spalling?,REF-REX-ZA2115-R3 p.7,REF-REX-ZA2115-R3 p.7,0.6503,1,1.0,True,1.574,1.0,0.2,1,0.3333,0.2,1,0.2,0.2,1
+Q10,What is the difference between BPFO and BPFI?,REF-NSK-INSPECT-R5 p.5,REF-NSK-INSPECT-R5 p.5,0.6467,1,1.0,True,1.532,1.0,0.2,1,0.3333,0.2,1,0.4,0.4,1
+Q11,What does elevated kurtosis with normal RMS indicate?,REF-NSK-INSPECT-R5 p.4; REF-NSK-INSPECT-R5 p.5; REF-NSK-INSPECT-R5 p.6,REF-NSK-INSPECT-R5 p.6,0.6844,1,1.0,True,1.148,1.0,0.0714,1,0.6667,0.1429,1,0.6,0.2143,1
+Q12,What causes bearing overheating?,REF-NSK-INSPECT-R5 p.7,REF-REX-ZA2115-R3 p.7,0.5609,2,0.5,True,1.223,0.0,0.0,0,0.3333,0.25,1,0.2,0.25,1
+Q13,What are the possible symptoms of lubrication starvation?,REF-NSK-INSPECT-R5 p.6; REF-NSK-INSPECT-R5 p.7; REF-REX-ZA2115-R3 p.8,REF-NSK-INSPECT-R5 p.6,0.633,1,1.0,True,1.487,1.0,0.0714,1,1.0,0.2143,1,0.6,0.2143,1
+Q14,How should bearing contamination be investigated?,REF-NSK-INSPECT-R5 p.7; REF-REX-ZA2115-R3 p.8,REF-NSK-INSPECT-R5 p.7,0.5833,1,1.0,True,0.94,1.0,0.1111,1,0.3333,0.1111,1,0.2,0.1111,1
+Q15,Which technical reference supports a maintenance recommendation?,REF-NSK-INSPECT-R5 p.3; REF-REX-ZA2115-R3 p.3; REF-VIB-ISO10816-R2 p.3,REF-NSK-INSPECT-R5 p.3,0.4684,1,1.0,True,1.296,1.0,0.0833,1,0.6667,0.1667,1,0.6,0.25,1
+Q16,What is the outer race defect frequency of the IMS bearings at 2000 r/min?,REF-NSK-INSPECT-R5 p.5; REF-NSK-INSPECT-R5 p.6; REF-REX-ZA2115-R3 p.5,REF-REX-ZA2115-R3 p.7,0.6343,2,0.5,True,1.095,0.0,0.0,0,0.3333,0.0714,1,0.4,0.1429,1
+Q17,What is radial internal clearance and how is it measured on a spherical roller bearing?,REF-REX-ZA2115-R3 p.5,REF-REX-ZA2115-R3 p.5,0.7938,1,1.0,True,1.237,1.0,0.25,1,0.3333,0.25,1,0.2,0.25,1
+Q18,What are the symptoms of cage damage?,REF-REX-ZA2115-R3 p.8,REF-REX-ZA2115-R3 p.8,0.5994,1,1.0,True,1.116,1.0,0.2,1,0.3333,0.2,1,0.4,0.4,1
+Q19,What causes roller skidding?,REF-REX-ZA2115-R3 p.8,REF-REX-ZA2115-R3 p.10,0.4789,2,0.5,True,1.127,0.0,0.0,0,0.3333,0.2,1,0.2,0.2,1
+Q20,When should a rolling bearing be replaced?,REF-NSK-INSPECT-R5 p.8,REF-NSK-INSPECT-R5 p.3,0.5732,2,0.5,True,1.443,0.0,0.0,0,0.6667,0.5,1,0.4,0.5,1

@@ -163,7 +163,7 @@ export default async function Landing() {
           <p className="mt-6 max-w-[46ch] text-lg text-ink-2">Condition monitoring for maintenance teams, from raw vibration to signed-off repair.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             {/* A full page load, not a client-side transition: the browser shows its own progress and always gets an HTML document. */}
-            <a href="/app/fleet" className="btn btn-primary btn-lg">Open dashboard</a>
+            <a href="/app/overview" className="btn btn-primary btn-lg">Open dashboard</a>
             <a href="#how" className="btn btn-lg">See how it works</a>
           </div>
         </section>
@@ -306,7 +306,7 @@ export default async function Landing() {
                 <p className="mt-3 max-w-[52ch] text-muted">Trends, risk, manual search and the incident report are one click away.</p>
               </div>
             {/* A full page load, not a client-side transition: the browser shows its own progress and always gets an HTML document. */}
-            <a href="/app/fleet" className="btn btn-primary btn-lg">Open dashboard</a>
+            <a href="/app/overview" className="btn btn-primary btn-lg">Open dashboard</a>
             </div>
             <ul className="panels mt-10 sm:grid-cols-2 lg:grid-cols-4">
               {fleet.ok && fleet.data.bearings.map((b, i) => {
@@ -314,7 +314,7 @@ export default async function Landing() {
                 return (
                   <li key={b.bearing_id} className="p-5">
                     <div className="flex items-center justify-between gap-3">
-                      <Link href={`/app/trends?bearing=${b.bearing_id}`} className="measured text-ink no-underline hover:underline">{b.bearing_id}</Link>
+                      <Link href={`/app/machines?tab=rig&bearing=${b.bearing_id}`} className="measured text-ink no-underline hover:underline">{b.bearing_id}</Link>
                       <StatusChip level={riskLevel(b.risk_level)}>{sentence(b.risk_level)}</StatusChip>
                     </div>
                     <div className="mt-4">

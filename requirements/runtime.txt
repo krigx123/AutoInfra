@@ -1,0 +1,40 @@
+# Production runtime for the AutoInfra API container (Dockerfile.backend).
+# Only what the running API imports. Offline-only tools are left out on purpose:
+#   pyspark (spark/, ml/prepare_data.py batch feature pipeline), matplotlib / seaborn (EDA and
+#   evaluation plots), reportlab (regenerates the reference manuals), pytest (tests).
+# ML pins follow requirements/ml.txt; the rest are the versions the test suite last passed with.
+# torch is the CPU build: install with --extra-index-url https://download.pytorch.org/whl/cpu
+
+# --- ML / numerics (requirements/ml.txt) ---
+torch==2.15.0+cpu
+scikit-learn==1.9.1
+pandas==3.1.1
+numpy==2.5.4
+scipy==1.18.1
+pyarrow==26.0.1
+joblib==1.6.0
+
+# --- RAG (requirements/rag.txt) ---
+sentence-transformers==6.3.0
+transformers==5.27.1
+huggingface_hub==2.8.0
+faiss-cpu==1.16.1
+pymupdf==2.2
+pypdf==6.17.0
+
+# --- Database (requirements/database.txt) ---
+psycopg2-binary==2.9.13
+SQLAlchemy==2.1.10
+alembic==1.20.1
+
+# --- API, agents and auth (requirements/integration.txt) ---
+fastapi==0.168.1
+uvicorn==0.54.0
+httpx==0.29.0
+python-multipart==0.0.32
+langgraph==1.3.4
+argon2-cffi==25.1.0
+PyJWT==2.15.0
+pydantic==2.13.5
+python-dotenv==1.2.3
+requests==2.34.2

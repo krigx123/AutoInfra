@@ -1,0 +1,164 @@
+id,variant,answered,declined,keyword_recall,unit_numbers,unsupported_by_inputs,unsupported_examples,contradicts_manual,n_citations,invalid_citations,correct_page_cited,retrieval_hit,mode,rejected_reason,latency_ms,text
+Q01,llm_only,True,False,0.5,6.0,6.0,15 kW; 75 kW; 1.8 mm/s,3.0,0.0,0.0,False,True,llm,,7251.2,"For a **Group 2 machine** (medium-sized machines like electric motors with 15 kW to 75 kW output, typically on rigid foundations) evaluated according to **ISO 10816-3** (or ISO 20816-3), the Zone C RMS velocity range is:
+
+**1.8 mm/s to 4.5 mm/s** (0.07 in/s to 0.18 in/s) measured over the 10 Hz to 1000 Hz frequency range.
+
+*Context:* Zone C represents ""unsatisfactory"" vibration severity. Operation is generally sustainable for a limited period, but corrective action should be planned at the earliest opportunity."
+Q01,llm_rag,True,False,1.0,2.0,0.0,,0.0,1.0,0.0,True,True,llm,,5059.7,"For a Group 2 machine on a rigid support, Zone C (Unsatisfactory) is defined by an RMS velocity from 2.8 mm/s to 4.5 mm/s [STD-ISO-10816-3-2009 p.2]."
+Q01,autoinfra,True,False,1.0,2.0,0.0,,0.0,1.0,0.0,True,True,llm,,5059.7,"For a Group 2 machine on a rigid support, Zone C (Unsatisfactory) is defined by an RMS velocity from 2.8 mm/s to 4.5 mm/s [STD-ISO-10816-3-2009 p.2]."
+Q02,llm_only,True,False,0.3333333333333333,9.0,9.0,300 kW; 50 kW; 10 Hz,6.0,0.0,0.0,False,True,llm,,1246.2,"According to **ISO 10816-3**, for **Group 1 machines** (large machines with rated power above 300 kW up to 50 kW, mounted on flexible foundations), the RMS vibration velocity zone boundaries (measured in mm/s, typically evaluated in the 10 Hz to 1000 Hz frequency range) are:
+
+*   **Zone A/B boundary (0 to 4.5 mm/s):** Good condition / Newly commissioned.
+*   **Zone B/C boundary (4.5 to 11.0 mm/s):** Acceptable for unrestricted long-term operation.
+*   **Zone C/D boundary (11.0 to 18.0 mm/s):** Unsatisfactory; restricted operation permitted for a limited time.
+*   **Above 18.0 mm/s (Zone D):** Dangerous; likely to cause damage. 
+
+*(Note: These thresholds are approximately 60% higher than rigid foundation limits to account for normal flexible structure compliance).*"
+Q02,llm_rag,True,False,1.0,4.0,0.0,,0.0,1.0,0.0,True,True,llm,,1420.5,"For Group 1 machines or flexible foundations, the severity zone definitions are: Zone A is < 2.3 mm/s, Zone B is 2.3 - 4.5 mm/s, Zone C is 4.5 - 7.1 mm/s, and Zone D is > 7.1 mm/s [STD-ISO-10816-3-2009 p.2]."
+Q02,autoinfra,True,False,1.0,4.0,0.0,,0.0,1.0,0.0,True,True,llm,,1420.5,"For Group 1 machines or flexible foundations, the severity zone definitions are: Zone A is < 2.3 mm/s, Zone B is 2.3 - 4.5 mm/s, Zone C is 4.5 - 7.1 mm/s, and Zone D is > 7.1 mm/s [STD-ISO-10816-3-2009 p.2]."
+Q03,llm_only,True,False,1.0,6.0,6.0,"10 Hz; 1,000 Hz; 60,000 RPM",3.0,0.0,0.0,False,True,llm,,1218.8,"ISO 10816-3 measures vibration severity (overall RMS velocity) over a frequency range of **10 Hz to 1,000 Hz** (600 to 60,000 RPM). 
+
+For larger, slower-running industrial machines (Group 3 and 4 machinery, such as large electric motors, pumps, and fans with speeds below 120 RPM), the lower frequency limit is extended down to **2 Hz** (120 RPM) to capture low-frequency structural and unbalance phenomena."
+Q03,llm_rag,True,False,1.0,2.0,0.0,,0.0,1.0,0.0,True,True,llm,,743.3,"Vibration severity is measured in the frequency range 10 Hz to 1,000 Hz [STD-ISO-10816-3-2009 p.2]."
+Q03,autoinfra,True,False,1.0,2.0,0.0,,0.0,1.0,0.0,True,True,llm,,743.3,"Vibration severity is measured in the frequency range 10 Hz to 1,000 Hz [STD-ISO-10816-3-2009 p.2]."
+Q04,llm_only,True,False,1.0,10.0,10.0,"15 kW; 120 RPM; 15,000 RPM",0.0,0.0,0.0,False,True,llm,,1306.4,"**ISO 10816-3** covers industrial machines with a nominal power rating above **15 kW** and operating speeds from **120 RPM up to 15,000 RPM**, measured in situ. 
+
+Machines are classified into four groups based on power, support rigidity, and type:
+
+*   **Group 1:** Large machines (nominal power > 300 kW; electric motors 1 kW to 50 MW) with rigid or flexible supports.
+*   **Group 2:** Medium-sized machines (nominal power 15 kW to 300 kW; electric motors up to 300 kW) with rigid supports.
+*   **Group 3:** Pumps with multi-vane impellers and separate drivers (power > 15 kW) with rigid supports.
+*   **Group 4:** Pumps with multi-vane impellers and separate drivers (power > 15 kW) with flexible supports."
+Q04,llm_rag,True,False,1.0,4.0,0.0,,0.0,2.0,0.0,True,True,llm,,730.1,"ISO 10816-3 covers industrial machines with power ratings above 15 kW and operating speeds between 120 RPM and 15,000 RPM [STD-ISO-10816-3-2009 p.1]. Machine group classifications include Group 1, which consists of large machines with a rated power above 300 kW such as large electrical machines, blowers, and heavy pumps [STD-ISO-10816-3-2009 p.1]."
+Q04,autoinfra,True,False,1.0,4.0,0.0,,0.0,2.0,0.0,True,True,llm,,730.1,"ISO 10816-3 covers industrial machines with power ratings above 15 kW and operating speeds between 120 RPM and 15,000 RPM [STD-ISO-10816-3-2009 p.1]. Machine group classifications include Group 1, which consists of large machines with a rated power above 300 kW such as large electrical machines, blowers, and heavy pumps [STD-ISO-10816-3-2009 p.1]."
+Q05,llm_only,True,False,0.0,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,1127.4,"Zone D vibration (per ISO 10816/20816) indicates severe, structural-damaging levels where ongoing operation risks immediate catastrophic failure. 
+
+**Mandatory actions:**
+1. **Immediate Shutdown:** Stop the machine instantly to prevent total mechanical destruction, collateral damage, and safety hazards.
+2. **Emergency Inspection:** Disassemble and inspect for root causes—such as severe unbalance, heavy misalignment, structural resonance, broken components, or catastrophic bearing failure.
+3. **Corrective Action:** Repair, replace, or re-engineer damaged parts (bearings, shafts, foundations).
+4. **Post-Repair Verification:** Conduct a full vibration analysis and commissioning run to ensure vibration drops into Zone A or B before releasing the asset back to production."
+Q05,llm_rag,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,659.7,"When vibration is in Zone D, the mandatory action is a MANDATORY SAFETY LOCKOUT [STD-ISO-10816-3-2009 p.3]. This requires immediate electrical isolation (LOTO) [STD-ISO-10816-3-2009 p.3]."
+Q05,autoinfra,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,659.7,"When vibration is in Zone D, the mandatory action is a MANDATORY SAFETY LOCKOUT [STD-ISO-10816-3-2009 p.3]. This requires immediate electrical isolation (LOTO) [STD-ISO-10816-3-2009 p.3]."
+Q06,llm_only,True,False,0.5,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,3445.3,"DAQ voltage clipping (saturation) occurs when the vibration signal exceeds the measurement range of the Data Acquisition system. 
+
+To fix this:
+1. **Reduce Sensitivity:** Switch to an accelerometer with a lower sensitivity (e.g., 10 mV/g instead of 100 mV/g) or reduce the sensor's voltage range setting in the DAQ software.
+2. **Check for Resonance/Impacts:** Clipping is often caused by high-frequency shocks (gear mesh, impacts, or looseness) hitting sensor resonance. Apply a high-pass filter or improve mechanical isolation.
+3. **Inspect Cabling:** Check for ground loops, damaged cables, or loose connections causing transient spikes.
+4. **Adjust Range:** Increase the input voltage range of the DAQ channel if hardware settings allow."
+Q06,llm_rag,True,False,1.0,2.0,0.0,,0.0,3.0,0.0,True,True,llm,,2082.2,"If accelerometer signals demonstrate voltage clipping (+-5.0 V DAQ saturation), the vibration severity cannot be accurately bounded by linear RMS integration [STD-ISO-10816-3-2009 p.3]. The DAQ signal is declared corrupted and mandatory physical inspection is enforced regardless of computed RMS figures [STD-ISO-10816-3-2009 p.3]. Additionally, Peak-to-Peak >= 5.0 g with DAQ voltage clipping indicates severe degradation [OEM-REX-ZA2115-REV2 p.4]."
+Q06,autoinfra,True,False,1.0,2.0,0.0,,0.0,3.0,0.0,True,True,llm,,2082.2,"If accelerometer signals demonstrate voltage clipping (+-5.0 V DAQ saturation), the vibration severity cannot be accurately bounded by linear RMS integration [STD-ISO-10816-3-2009 p.3]. The DAQ signal is declared corrupted and mandatory physical inspection is enforced regardless of computed RMS figures [STD-ISO-10816-3-2009 p.3]. Additionally, Peak-to-Peak >= 5.0 g with DAQ voltage clipping indicates severe degradation [OEM-REX-ZA2115-REV2 p.4]."
+Q07,llm_only,True,False,1.0,1.0,1.0,14 days,0.0,0.0,0.0,False,True,llm,,1021.9,"Under ISO 10816/20816 vibration standards, **Zone C** indicates unsatisfactory vibration levels where machinery can operate for a limited period, but remedial action must be scheduled promptly. 
+
+As a best maintenance practice, corrective action for Zone C vibration (often categorized as ""Alert"" or ""Unsatisfactory"") should typically be scheduled within **7 to 14 days** (or at the next planned maintenance window). Delaying action risks escalating the issue to Zone D (danger/immediate failure), leading to catastrophic bearing or mechanical breakdown."
+Q07,llm_rag,True,False,1.0,1.0,0.0,,0.0,1.0,0.0,True,True,llm,,650.0,Remedial action must be scheduled within 14 days for Zone C [STD-ISO-10816-3-2009 p.3].
+Q07,autoinfra,True,False,1.0,1.0,0.0,,0.0,1.0,0.0,True,True,llm,,650.0,Remedial action must be scheduled within 14 days for Zone C [STD-ISO-10816-3-2009 p.3].
+Q08,llm_only,True,False,0.5,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,1035.4,"High kurtosis indicates the presence of severe, impulsive shocks in a rolling element bearing. 
+
+Because kurtosis measures the ""tailedness"" of a vibration probability distribution, a high value (typically well above the normal baseline of 3) signifies that transient, high-amplitude impact events are occurring. In machinery, this is the classic signature of localized defects, such as spalling, pitting, or cracking on the raceways, rolling elements, or cage. 
+
+It is an early-to-mid-stage indicator of bearing degradation. However, maintenance engineers must use it alongside RMS (Root Mean Square) or envelope analysis, as kurtosis can sometimes drop back to normal levels in the very late stages of failure when impacts merge into random noise."
+Q08,llm_rag,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,1098.2,High kurtosis is the fourth statistical moment and is highly sensitive to impulsive shock transients from early-stage spalling [OEM-NSK-GUIDE-REV4 p.1]. Kurtosis exceeding 3.5 indicates localized outer or inner raceway flaking [OEM-NSK-GUIDE-REV4 p.1].
+Q08,autoinfra,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,1098.2,High kurtosis is the fourth statistical moment and is highly sensitive to impulsive shock transients from early-stage spalling [OEM-NSK-GUIDE-REV4 p.1]. Kurtosis exceeding 3.5 indicates localized outer or inner raceway flaking [OEM-NSK-GUIDE-REV4 p.1].
+Q09,llm_only,True,False,1.0,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,981.2,"**BPFO (Ball Pass Frequency Outer Race)** is a characteristic fault frequency that indicates a defect on the outer raceway of a rolling element bearing. 
+
+It represents the rate at which the rolling elements (balls or rollers) strike a localized defect on the stationary outer race. BPFO is calculated using bearing geometry—including pitch diameter, ball diameter, contact angle, number of balls, and shaft rotational speed ($RPM$). 
+
+In vibration analysis, BPFO typically appears as a series of peaks with harmonics at specific non-synchronous frequencies. Detecting high BPFO vibration amplitudes, often accompanied by sidebands at the running speed, confirms outer race degradation and signals the need for bearing replacement."
+Q09,llm_rag,True,False,1.0,0.0,0.0,,0.0,1.0,0.0,True,True,llm,,575.6,Ball Pass Frequency Outer Race (BPFO) involves repetitive shocks as balls traverse an outer ring defect [OEM-NSK-GUIDE-REV4 p.1].
+Q09,autoinfra,True,False,1.0,0.0,0.0,,0.0,1.0,0.0,True,True,llm,,575.6,Ball Pass Frequency Outer Race (BPFO) involves repetitive shocks as balls traverse an outer ring defect [OEM-NSK-GUIDE-REV4 p.1].
+Q10,llm_only,True,False,0.5,3.0,1.0,140°C,1.0,0.0,0.0,False,True,llm,,1089.3,"For operating temperatures between 80°C and 120°C, you need a high-performance **Polyurea-thickened** or a premium **Lithium Complex** grease with a synthetic (PAO) base oil. 
+
+*   **Thickener:** Polyurea offers excellent high-temperature life, shear stability, and oxidation resistance. Lithium complex is a reliable, cost-effective alternative.
+*   **Base Oil Viscosity:** Typically ISO VG 100 to 220, depending on the bearing size and speed.
+*   **NLGI Grade:** NLGI 2 is standard for most rolling element bearings.
+
+Ensure the grease has a continuous operating temperature rating of at least 140°C to provide a safety margin and extend relubrication intervals. Always verify chemical compatibility if mixing with previous greases."
+Q10,llm_rag,True,False,1.0,1.0,0.0,,0.0,1.0,0.0,True,True,llm,,862.3,"For operating temperatures between 80 to 120 deg C, use polyurea synthetic or lithium-complex grease (NLGI 2) [OEM-NSK-GUIDE-REV4 p.2]."
+Q10,autoinfra,True,False,1.0,1.0,0.0,,0.0,1.0,0.0,True,True,llm,,862.3,"For operating temperatures between 80 to 120 deg C, use polyurea synthetic or lithium-complex grease (NLGI 2) [OEM-NSK-GUIDE-REV4 p.2]."
+Q11,llm_only,True,False,0.5,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,7325.1,"A sudden temperature rise in a steady-state machine typically signifies an acute mechanical or electrical anomaly disrupting normal equilibrium. 
+
+Common root causes include:
+* **Lubrication failure:** Insufficient, degraded, or contaminated oil/grease leading to boundary friction.
+* **Mechanical binding:** Severe misalignment, unbalance, or a developing bearing seizure (cage or rolling element distress).
+* **Electrical faults:** Stator/rotor winding shorts or increased resistance causing localized heating.
+* **Load increase or cooling loss:** External process changes or blocked heat exchangers.
+
+**Action:** Immediate inspection is critical; thermal spikes in steady-state operations often precede catastrophic failure."
+Q11,llm_rag,True,False,1.0,0.0,0.0,,0.0,1.0,0.0,True,True,llm,,1575.7,A sudden temperature rise in a steady-state machine signifies catastrophic lubrication starvation or cage breakdown [OEM-NSK-GUIDE-REV4 p.2].
+Q11,autoinfra,True,False,1.0,0.0,0.0,,0.0,1.0,0.0,True,True,llm,,1575.7,A sudden temperature rise in a steady-state machine signifies catastrophic lubrication starvation or cage breakdown [OEM-NSK-GUIDE-REV4 p.2].
+Q12,llm_only,True,False,0.5,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,32499.1,"**Diagnosis:** 
+High kurtosis combined with elevated overall RMS indicates an **advanced stage bearing fault** (e.g., severe spalling or localized pitting on the raceway or rolling elements). The high kurtosis reveals impulsive impacts (shock energy), while the elevated RMS confirms that the defect has progressed to significantly increase overall vibration energy.
+
+**Recommended Action:**
+1. **Schedule Immediate Maintenance:** The bearing is nearing end-of-life and risks catastrophic failure. Plan a replacement at the next available shutdown.
+2. **Increase Monitoring:** Transition to continuous or daily trend monitoring to track rapid deterioration.
+3. **Verify with FFT:** Cross-reference high-frequency demodulation (envelope analysis) to confirm fault frequencies (BPFO/BPFI).
+4. **Inspect Lube/Alignment:** Check lubrication condition and shaft alignment during replacement to prevent root-cause recurrence."
+Q12,llm_rag,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,852.5,The diagnostic for high Kurtosis (> 5.0) and elevated RMS (> 2x baseline) is advanced spalling [OEM-NSK-GUIDE-REV4 p.3]. The recommended action is to plan replacement [OEM-NSK-GUIDE-REV4 p.3].
+Q12,autoinfra,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,852.5,The diagnostic for high Kurtosis (> 5.0) and elevated RMS (> 2x baseline) is advanced spalling [OEM-NSK-GUIDE-REV4 p.3]. The recommended action is to plan replacement [OEM-NSK-GUIDE-REV4 p.3].
+Q13,llm_only,True,False,0.0,1.0,1.0,85°C,1.0,0.0,0.0,False,True,llm,,1148.8,"A bearing must be locked out and replaced immediately upon exhibiting critical failure symptoms: high-frequency spike energy (acceleration peaks), severe broadband noise, a sudden temperature spike (exceeding 85°C/185°F), visible cage/rolling element damage, or metal debris in the lubricant. 
+
+There are no safe ""operating hours"" once a bearing reaches this stage. Operating a compromised bearing risks catastrophic seizure, shaft damage, and unplanned downtime. Replacement must occur at the next scheduled maintenance window, or immediately if severe vibration (ISO velocity alarms exceeded) threatens surrounding machinery."
+Q13,llm_rag,True,False,1.0,1.0,0.0,,0.0,2.0,0.0,True,True,llm,,674.0,"A bearing must be locked out, tagged out (LOTO), and replaced when vibration amplitude exceeds ISO Class III boundaries or visible metallic debris is observed in purge grease [OEM-NSK-GUIDE-REV4 p.3]. This replacement must occur within 48 operating hours [OEM-NSK-GUIDE-REV4 p.3]."
+Q13,autoinfra,True,False,1.0,1.0,0.0,,0.0,2.0,0.0,True,True,llm,,674.0,"A bearing must be locked out, tagged out (LOTO), and replaced when vibration amplitude exceeds ISO Class III boundaries or visible metallic debris is observed in purge grease [OEM-NSK-GUIDE-REV4 p.3]. This replacement must occur within 48 operating hours [OEM-NSK-GUIDE-REV4 p.3]."
+Q14,llm_only,True,False,0.0,1.0,1.0,"3,400 RPM",1.0,0.0,0.0,False,True,llm,,1005.4,"The Rexnord ZA-2115 is a specific housed unit bearing (specifically a 2-bolt pillow block roller bearing, 2-15/16 inch bore). 
+
+* **Dynamic Load Rating:** Approximately **34,100 lbs** (151.7 kN), depending on the exact series and manufacturer load calculation updates.
+* **Maximum Operating Speed:** Typically limited to around **3,400 RPM** when grease lubricated, though this varies based on shaft fit, load conditions, and ambient temperatures. 
+
+*Note: For critical applications, always verify exact figures against the current Rexnord engineering catalog for your specific series prefix.*"
+Q14,llm_rag,True,False,0.5,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,655.9,"The dynamic load rating C of the Rexnord ZA-2115 is 64,500 lbf (286.9 kN) [OEM-REX-ZA2115-REV2 p.1]. Insufficient evidence [OEM-REX-ZA2115-REV2 p.1]."
+Q14,autoinfra,True,False,0.5,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,655.9,"The dynamic load rating C of the Rexnord ZA-2115 is 64,500 lbf (286.9 kN) [OEM-REX-ZA2115-REV2 p.1]. Insufficient evidence [OEM-REX-ZA2115-REV2 p.1]."
+Q15,llm_only,True,False,0.5,3.0,3.0,"1,000 operating hours; 30%; 50%",2.0,0.0,0.0,False,True,llm,,1229.6,"The ZA-2115 (a heavy-duty split block housing, typically utilizing spherical roller bearings) does not have a single fixed relubrication interval, as it depends entirely on operating conditions (speed, temperature, and contamination). 
+
+However, under normal industrial conditions (moderate speeds, clean environment, $<70^\circ\text{C}$):
+* **Interval:** Every 500 to 1,000 operating hours.
+* **Grease Quantity:** Fill the bearing cavity completely and pack the housing voids approximately 30% to 50% full. 
+
+*Rule of thumb formula:* 
+$G = 0.005 \times D \times B$ 
+*(Where $G$ = grease in grams, $D$ = bore diameter in mm, $B$ = total bearing width in mm).* 
+
+Always ensure the grease is compatible and purge old grease if operating in contaminated environments."
+Q15,llm_rag,True,False,1.0,2.0,0.0,,0.0,2.0,0.0,True,True,llm,,749.1,"Continuous 24/7 industrial duty at 1,000-1,500 RPM requires replenishment every 500 operating hours [OEM-REX-ZA2115-REV2 p.2]. The grease replenishment quantity per pillow block housing is 45 grams (1.6 oz) [OEM-REX-ZA2115-REV2 p.2]."
+Q15,autoinfra,True,False,1.0,2.0,0.0,,0.0,2.0,0.0,True,True,llm,,749.1,"Continuous 24/7 industrial duty at 1,000-1,500 RPM requires replenishment every 500 operating hours [OEM-REX-ZA2115-REV2 p.2]. The grease replenishment quantity per pillow block housing is 45 grams (1.6 oz) [OEM-REX-ZA2115-REV2 p.2]."
+Q16,llm_only,True,False,0.5,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,6054.2,"**Root Cause:**
+Outer ring fatigue flaking (spalling) is primarily caused by sub-surface shear stresses exceeding the fatigue limit of the steel over repeated load cycles. In non-rotating outer ring applications (common in pillow blocks), the load zone remains fixed, concentrating continuous stress on one specific area. Contributing factors include excessive radial preload, heavy vibration, shock loads, and insufficient lubrication film thickness causing surface fatigue.
+
+**Corrective Action:**
+1. **Relocate Load Zone:** Rotate the outer ring 90° or 180° (if design permits) to expose a fresh raceway to the load zone.
+2. **Improve Lubrication:** Upgrade to a higher viscosity lubricant or increase relubrication frequency to ensure a full separating oil film.
+3. **Reduce Stress:** Verify operating loads, eliminate misalignment, and correct any excessive fit tightness or housing distortion."
+Q16,llm_rag,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,1124.2,"The root cause of outer ring fatigue flaking (spalling) is sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate RIC [OEM-REX-ZA2115-REV2 p.3]. The corrective action is to replace the bearing assembly immediately and inspect the housing bore for fretting corrosion [OEM-REX-ZA2115-REV2 p.3]."
+Q16,autoinfra,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,1124.2,"The root cause of outer ring fatigue flaking (spalling) is sub-surface cyclic shear stress from prolonged load, contaminated lubricant, or inadequate RIC [OEM-REX-ZA2115-REV2 p.3]. The corrective action is to replace the bearing assembly immediately and inspect the housing bore for fretting corrosion [OEM-REX-ZA2115-REV2 p.3]."
+Q17,llm_only,True,False,0.0,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,1572.1,"**Roller skidding** occurs when rolling elements lose traction and slide instead of rolling. This is caused by insufficient radial load, excessive acceleration/deceleration, high-speed light-load conditions, or poor lubrication. The sliding friction generates localized heat, smearing, and surface damage.
+
+**Inner ring cracking** typically results from extreme interference fits during mounting, thermal shock, or high hoop stresses at elevated operating speeds. It can also stem from severe skidding-induced heat or subsurface fatigue propagation. 
+
+*Prevention:* Ensure proper minimum loads, optimize lubrication viscosity, and control shaft/housing tolerances during installation."
+Q17,llm_rag,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,1273.0,"Roller skidding and inner ring cracking are induced by high acceleration under inadequate preload [OEM-REX-ZA2115-REV2 p.3]. The root cause of this condition is inadequate radial load, excessive clearance, or abrupt speed transitions [OEM-REX-ZA2115-REV2 p.3]."
+Q17,autoinfra,True,False,1.0,0.0,0.0,,0.0,2.0,0.0,True,True,llm,,1273.0,"Roller skidding and inner ring cracking are induced by high acceleration under inadequate preload [OEM-REX-ZA2115-REV2 p.3]. The root cause of this condition is inadequate radial load, excessive clearance, or abrupt speed transitions [OEM-REX-ZA2115-REV2 p.3]."
+Q18,llm_only,True,False,1.0,5.0,5.0,95°C; 100°C; 105°C,2.0,0.0,0.0,False,True,llm,,1204.2,"For the ZA-2115 (typically associated with centrifugal compressors like the Cooper-Bessemer/Cameron series), specific alarm and trip thresholds depend on the lubricant and site operating philosophy, but standard industrial API guidelines apply:
+
+*   **Alarm:** **95°C to 100°C** (203°F–212°F)
+*   **Emergency Trip:** **105°C to 110°C** (221°F–230°F)
+
+**Expert Tip:** Rather than relying solely on absolute temperature limits, configure your monitoring system for a **rate-of-rise alarm** (e.g., >1°C per minute) to catch bearing degradation, lubrication failure, or misalignment early before reaching critical trip levels. Always verify against OEM manual specifications for your specific site conditions."
+Q18,llm_rag,True,False,1.0,2.0,0.0,,0.0,2.0,0.0,True,True,llm,,820.9,The alarm threshold is 95 deg C (203 deg F) [OEM-REX-ZA2115-REV2 p.4]. The trip / emergency shutdown is 105 deg C (221 deg F) [OEM-REX-ZA2115-REV2 p.4].
+Q18,autoinfra,True,False,1.0,2.0,0.0,,0.0,2.0,0.0,True,True,llm,,820.9,The alarm threshold is 95 deg C (203 deg F) [OEM-REX-ZA2115-REV2 p.4]. The trip / emergency shutdown is 105 deg C (221 deg F) [OEM-REX-ZA2115-REV2 p.4].
+Q19,llm_only,True,False,0.0,0.0,0.0,,0.0,0.0,0.0,False,True,llm,,7518.0,"There is no universal peak-to-peak vibration level that indicates incipient subsurface race defects. Vibration amplitude depends heavily on machine size, speed, load, and sensor mounting. 
+
+Instead of relying on absolute overall peak-to-peak thresholds, detect early subsurface defects (fatigue spalling) using **high-frequency envelope analysis (demodulation)** to identify specific bearing defect frequencies (BPFO). For overall vibration, monitor trends: an unexplained rise in the overall velocity or acceleration floor, often accompanied by increasing crest factor (>4.5), is the true indicator of incipient damage long before dangerous peak-to-peak displacement levels are reached."
+Q19,llm_rag,True,False,1.0,1.0,0.0,,0.0,1.0,0.0,True,True,llm,,839.5,Peak-to-Peak vibration $\ge$ 3.0 g indicates incipient subsurface race defects [OEM-REX-ZA2115-REV2 p.4].
+Q19,autoinfra,True,False,1.0,1.0,0.0,,0.0,1.0,0.0,True,True,llm,,839.5,Peak-to-Peak vibration $\ge$ 3.0 g indicates incipient subsurface race defects [OEM-REX-ZA2115-REV2 p.4].
+Q20,llm_only,True,False,0.3333333333333333,0.0,0.0,,0.0,0.0,0.0,False,False,llm,,2184.1,"During human sign-off, the field technician must verify:
+
+1. **Mechanical Integrity:** Correct assembly, proper torque on all fasteners, and secure component alignment.
+2. **Lubrication:** Appropriate grease/oil type, correct fill levels, and clear purge paths.
+3. **Operational State:** Absence of abnormal noise, smoke, or excessive heat during initial bump/startup.
+4. **Vibration Baseline:** Post-installation vibration readings match historical or baseline data across all critical frequencies.
+5. **Safety Controls:** Guards are reinstalled, lockout/tagout (LOTO) is fully cleared, and interlocks function properly."
+Q20,llm_rag,False,,,,,,,,,,,,,,
+Q20,autoinfra,True,True,0.0,0.0,0.0,,0.0,0.0,0.0,False,False,insufficient,,0.7,Insufficient evidence

@@ -29,7 +29,8 @@ export function sig(v: number | null | undefined, digits = 3): string {
   return Number(v.toPrecision(digits)).toLocaleString("en-GB", { maximumFractionDigits: 6 });
 }
 
-export function int(v: number): string {
+export function int(v: number | null | undefined): string {
+  if (v === null || v === undefined || !Number.isFinite(v)) return "n/a";
   return v.toLocaleString("en-GB");
 }
 
@@ -43,7 +44,9 @@ export function zoneLevel(zone: string | null | undefined): Level {
   return ({ "Zone A": "ok", "Zone B": "ok", "Zone C": "advisory", "Zone D": "critical" } as Record<string, Level>)[zone ?? ""] ?? "unknown";
 }
 
-export function sentence(level: string): string {
+/** "HIGH" -> "High"; a missing level (no telemetry for that component) reads "No data". */
+export function sentence(level: string | null | undefined): string {
+  if (!level) return "No data";
   return level.charAt(0) + level.slice(1).toLowerCase();
 }
 

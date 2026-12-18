@@ -28,6 +28,6 @@ def test_web_pages_render_report_and_signoff():
     env = {**os.environ, "PYTHON": os.environ.get("PYTHON", sys.executable)}
     proc = subprocess.run(
         [npx, "playwright", "test", "--reporter=line"],
-        cwd=WEB, env=env, capture_output=True, text=True, timeout=900,
+        cwd=WEB, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900,
     )
-    assert proc.returncode == 0, f"Playwright failed:\n{proc.stdout[-6000:]}\n{proc.stderr[-3000:]}"
+    assert proc.returncode == 0, f"Playwright failed:\n{(proc.stdout or '')[-6000:]}\n{(proc.stderr or '')[-3000:]}"

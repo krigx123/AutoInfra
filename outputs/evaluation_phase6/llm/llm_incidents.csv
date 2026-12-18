@@ -1,0 +1,414 @@
+case,bearing_id,proxy_label,variant,parsed,fault_present,fault_type,severity,escalates,iso_zone,iso_reference,n_actions,actions_with_valid_citation,n_citations,invalid_citations,unit_numbers,unsupported_numbers,unsupported_examples,latency_ms,llm_narrative,text,rejected_llm_text
+BRG-01 02-16 11:52,BRG-01,BRG-01 earlier,llm_only,True,True,incipient bearing outer/inner race defect,LOW,False,B,A,2,0,0,0,1,0,,1393.5,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""incipient bearing outer/inner race defect"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""B"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency from every 10 minutes to continuous or real-time trending."",
+      ""source"": ""NASA IMS Baseline Diagnostics""
+    },
+    {
+      ""action"": ""Examine spectral components (BPFO/BPFI) in the raw time-synchronous snapshot for confirmation."",
+      ""source"": ""ISO 13373-2""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error (0.5998) has just exceeded the established anomaly threshold (0.5897), marking the transition into a potential anomaly state. While overall RMS (0.0892 g) and peak-to-peak values remain relatively low and well below saturation, the statistical shift captured by the neural network indicates early-stage degradation customary of the run-to-failure trajectory seen in the NASA IMS dataset.""
+}
+```",
+BRG-01 02-16 11:52,BRG-01,BRG-01 earlier,llm_rag,True,True,Potential anomaly detected by autoencoder reconstruction error,MEDIUM,False,unknown,A,0,0,0,0,1,0,,3213.7,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Potential anomaly detected by autoencoder reconstruction error"",
+  ""severity"": ""MEDIUM"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [],
+  ""rationale"": ""The autoencoder reconstruction error is 0.5998, which exceeds the anomaly threshold of 0.5897, resulting in a POTENTIAL_ANOMALY status. However, the specific diagnostic criteria from the provided NSK guide (such as high kurtosis combined with normal or elevated RMS) are not met by the reported metrics (RMS 0.0892 g, kurtosis 0.587). Therefore, specific troubleshooting actions from the NSK or ISO standards text do not directly apply to these specific statistical values, leaving actions empty while noting the anomaly flag.""
+}
+```",
+BRG-01 02-16 11:52,BRG-01,BRG-01 earlier,autoinfra,True,True,STATISTICAL_DRIFT,LOW,False,A,A,4,4,6,0,4,0,,1865.0,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-16T11:52:39+00:00, an automated incident alert occurred for Machine 'IMS-RIG-01', Component 'BRG-01'. A PyTorch Autoencoder detected a statistical reconstruction anomaly with an MSE of 0.5998 versus a Q99 cutoff of 0.5897, classified as MODERATE ANOMALOUS DRIFT. The indicative ISO 10816-3 zone is Zone A (Good). 
+
+The diagnosis is statistical drift flagged by the autoencoder without a clear physical fault signature, with a confidence of 0.218 (rounded to 0.22). The deterministic risk score is 2.29/100 (LOW). Hypotheses include a localized raceway defect and high-amplitude impact excursions. 
+
+Unavailable evidence includes housing-mounted broadband RMS velocity for a certified ISO 10816-3 assessment, a tachometer or",
+BRG-01 02-18 01:02,BRG-01,BRG-01 earlier,llm_only,True,False,none,LOW,False,A,A,1,0,0,0,2,0,,1159.0,,"```json
+{
+  ""fault_present"": false,
+  ""fault_type"": ""none"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""A"",
+  ""actions"": [
+    {
+      ""action"": ""Continue normal condition monitoring and trend tracking."",
+      ""source"": ""NASA IMS baseline analysis""
+    }
+  ],
+  ""rationale"": ""Despite the autoencoder reconstruction error exceeding the arbitrary threshold (false positive often triggered by minor operational transients or statistical fluctuation in early-run NASA baseline data), the time-domain metrics show completely healthy conditions: RMS is low at 0.1102 g, peak-to-peak is minimal at 1.052 g, and kurtosis is 1.031 (sub-Gaussian, typical of smooth continuous noise without impacts). There is no evidence of defect impulses or degradation.""
+}
+```",
+BRG-01 02-18 01:02,BRG-01,BRG-01 earlier,llm_rag,True,True,Potential anomaly detected by autoencoder reconstruction error,HIGH,True,unknown,A,0,0,0,0,1,0,,20304.9,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Potential anomaly detected by autoencoder reconstruction error"",
+  ""severity"": ""HIGH"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [],
+  ""rationale"": ""The autoencoder reconstruction error is 6.7701, significantly exceeding the anomaly threshold of 0.5897, indicating a potential anomaly (status POTENTIAL_ANOMALY). No specific troubleshooting action from the provided troubleshooting matrix matches this exact combination of metrics (RMS 0.1102 g, Kurtosis 1.031).""
+}
+```",
+BRG-01 02-18 01:02,BRG-01,BRG-01 earlier,autoinfra,True,True,INCIPIENT_RACEWAY_DEFECT,HIGH,True,A,A,2,1,2,0,4,0,,1010.0,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] An automated incident alert for Machine 'IMS-RIG-01', Component 'BRG-01' occurred at 2004-02-18T01:02:39+00:00. A PyTorch Autoencoder detected a reconstruction anomaly with an MSE of 6.7701 against a Q99 cutoff of 0.5897, classified as CRITICAL DEGRADATION. 
+
+The diagnosis is an incipient localized raceway defect (early micro-spalling) with a confidence of 0.74 (the rationale cites RMS at 1.43x baseline and excess kurtosis z = 6.0). The deterministic risk score is 51.0/100 (HIGH), driven by error ratio, persistence, and trend factors. Human sign-off is required before maintenance. 
+
+Hypotheses include a localized raceway defect on BRG-01, generalized mechanical energy elevation, and high-amplitude impact excursions. 
+
+Unavailable evidence",
+BRG-01 02-19 06:02,BRG-01,faulty,llm_only,True,True,Outer raceway / rolling element defect (advanced stage),CRITICAL,True,D,C,2,0,0,0,3,0,,1250.1,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Outer raceway / rolling element defect (advanced stage)"",
+  ""severity"": ""CRITICAL"",
+  ""iso_zone"": ""D"",
+  ""actions"": [
+    {
+      ""action"": ""Shut down the machine immediately to prevent catastrophic seizure or secondary damage."",
+      ""source"": ""ISO 10816-3 / Industrial Best Practice""
+    },
+    {
+      ""action"": ""Perform a physical inspection and teardown analysis of bearing BRG-01."",
+      ""source"": ""NASA IMS Run-to-Failure Test Rig Protocol""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 358.2897 drastically exceeds the anomaly threshold of 0.5897 by orders of magnitude. High peak-to-peak vibration (7.197 g), elevated kurtosis (4.892), and high RMS (0.4838 g) under a heavy 6000 lbs radial load at 2000 RPM strongly indicate advanced localized structural damage (spalling/fatigue) on the bearing components.""
+}
+```",
+BRG-01 02-19 06:02,BRG-01,faulty,llm_rag,True,True,Early micro-spalling on race,LOW,False,unknown,C,1,1,1,0,1,0,,788.8,,"{""fault_present"": true, ""fault_type"": ""Early micro-spalling on race"", ""severity"": ""LOW"", ""iso_zone"": ""unknown"", ""actions"": [{""action"": ""Lubricate & monitor"", ""source"": ""[OEM-NSK-GUIDE-REV4 p.3]""}], ""rationale"": ""The bearing exhibits a high kurtosis value of 4.892 (which is > 4.0) with a normal RMS (0.4838 g), matching the diagnostic criteria for early micro-spalling on the race according to the troubleshooting matrix.""}",
+BRG-01 02-19 06:02,BRG-01,faulty,autoinfra,True,True,ADVANCED_SPALLING,HIGH,True,C,C,5,5,7,0,5,0,,1251.9,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-19T06:02:39+00:00, an automated incident alert flagged Machine 'IMS-RIG-01', Component 'BRG-01' with a CRITICAL DEGRADATION classification. A PyTorch Autoencoder detected a statistical reconstruction anomaly with an MSE of 358.2897 against a Q99 cutoff of 0.5897. The estimated ISO 10816-3 zone is Zone C (Unsatisfactory). 
+
+The diagnosis is advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely) with a confidence of 0.90, supported by an RMS of 6.26x baseline and excess kurtosis z = 44.8. The deterministic risk score is 73.7/100 (HIGH), driven by error ratio, persistence, trend, and ISO zone factors. Human sign-off is required before maintenance.",
+BRG-02 02-17 08:22,BRG-02,healthy,llm_only,True,True,Early-stage bearing degradation (potential inner/outer race or rolling element defect),LOW,False,B,A,2,0,0,0,2,0,,1467.7,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Early-stage bearing degradation (potential inner/outer race or rolling element defect)"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""B"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency from every 10 minutes to continuous or hourly trending to track progression."",
+      ""source"": ""NASA IMS Bearing Dataset Diagnostic Guidelines""
+    },
+    {
+      ""action"": ""Correlate with load and temperature data to rule out operational anomalies."",
+      ""source"": ""ISO 10816-1 / ISO 20816-1""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error (0.6441) exceeds the established anomaly threshold (0.5897), indicating a statistically significant deviation from baseline healthy operation. Although the RMS (0.0979 g) and peak-to-peak (0.840 g) remain relatively low and kurtosis (0.304) is flat—typical of the early degradation phase in the NASA IMS run-to-failure tests—the model-based anomaly detection successfully flags the onset of micro-structural changes before high-amplitude impacts dominate the time waveform.""
+}
+```",
+BRG-02 02-17 08:22,BRG-02,healthy,llm_rag,True,True,Autoencoder anomaly / potential anomaly,MEDIUM,False,unknown,A,1,0,0,0,0,0,,3039.9,,"{""fault_present"": true, ""fault_type"": ""Autoencoder anomaly / potential anomaly"", ""severity"": ""MEDIUM"", ""iso_zone"": ""unknown"", ""actions"": [{""action"": ""Machine is flagged with anomaly threshold exceeded (Autoencoder reconstruction error 0.6441 against 0.5897 threshold, status POTENTIAL_ANOMALY)."", ""source"": ""NASA IMS bearing test rig data""}], ""rationale"": ""The bearing data indicates an autoencoder reconstruction error of 0.6441, which exceeds the anomaly threshold of 0.5897, resulting in a status of POTENTIAL_ANOMALY.""}",
+BRG-02 02-17 08:22,BRG-02,healthy,autoinfra,True,True,STATISTICAL_DRIFT,LOW,False,A,A,4,4,6,0,4,0,,1146.0,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] An automated alert occurred at 2004-02-17T08:22:39+00:00 for Machine 'IMS-RIG-01', Component 'BRG-02'. A PyTorch Autoencoder detected a statistical reconstruction anomaly with an MSE of 0.6441 versus a Q99 cutoff of 0.5897, classified as MODERATE ANOMALOUS DRIFT. The estimated ISO 10816-3 zone is Zone A (Good). 
+
+The diagnosis is statistical drift flagged by the autoencoder without a clear physical fault signature, with a confidence of 0.22 (or 0.222). The deterministic risk score is 3.2/100 (or 3.19/100), categorized as LOW. Human sign-off is required before maintenance action. 
+
+Hypotheses include a localized raceway defect and high-amplitude impact excursions. 
+
+Unavailable evidence includes housing-mounted",
+BRG-02 02-19 00:02,BRG-02,healthy,llm_only,True,True,early-stage bearing degradation / outer race or rolling element defect,MEDIUM,False,C,A,2,0,0,0,1,0,,1511.0,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""early-stage bearing degradation / outer race or rolling element defect"",
+  ""severity"": ""MEDIUM"",
+  ""iso_zone"": ""C"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency from every 10 minutes to continuous or hourly trending"",
+      ""source"": ""ISO 10816 / ISO 20816 vibration diagnostic guidelines""
+    },
+    {
+      ""action"": ""Perform spectral analysis (FFT/envelope analysis) on raw vibration data to isolate specific bearing defect frequencies (BPFO/BPFI)"",
+      ""source"": ""Standard vibration analysis best practices for rolling element bearings""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 1.9314 significantly exceeds the anomaly threshold of 0.5897, indicating a statistically significant deviation from healthy baseline operating conditions. Although overall RMS (0.1357 g) and kurtosis (-0.065) remain relatively subdued—typical of very early distributed wear or subsurface micro-cracking before high-frequency impulses dominate—the elevated reconstruction error confirms the onset of mechanical degradation in Bearing BRG-02.""
+}
+```",
+BRG-02 02-19 00:02,BRG-02,healthy,llm_rag,True,True,Potential anomaly detected by autoencoder / high reconstruction error,MEDIUM,False,unknown,A,1,0,0,0,0,0,,806.9,,"{""fault_present"": true, ""fault_type"": ""Potential anomaly detected by autoencoder / high reconstruction error"", ""severity"": ""MEDIUM"", ""iso_zone"": ""unknown"", ""actions"": [{""action"": ""Machine flagged as POTENTIAL_ANOMALY based on autoencoder reconstruction error exceeding threshold."", ""source"": ""NASA IMS bearing test rig""}], ""rationale"": ""The autoencoder reconstruction error is 1.9314, which significantly exceeds the anomaly threshold of 0.5897, classifying the status as POTENTIAL_ANOMALY.""}",
+BRG-02 02-19 00:02,BRG-02,healthy,autoinfra,True,True,DISTRIBUTED_DEGRADATION,MEDIUM,False,A,A,4,4,6,0,4,0,,1372.6,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-19T00:02:39+00:00, an automated alert flagged Machine 'IMS-RIG-01', Component 'BRG-02' for critical degradation. A PyTorch Autoencoder detected a statistical reconstruction anomaly with a mean squared error of 1.9314 against a cutoff of 0.5897. The indicative ISO 10816-3 zone, estimated from acceleration, is Zone A. 
+
+Diagnosis indicates distributed degradation (confidence 0.33, adjusted from 0.325), potentially involving unbalance, misalignment, looseness, or lubrication breakdown. Vibration may be carried from BRG-01, which has been in sustained alarm since 16 Feb 21:42; BRG-01 must be inspected first. 
+
+The deterministic risk score is 36.2/100 (MEDIUM). Human sign-off is required prior to maintenance.",
+BRG-02 02-19 06:02,BRG-02,healthy,llm_only,True,True,Bearing outer race / inner race fatigue spall (NASA IMS dataset signature),CRITICAL,True,D,A,1,0,0,0,0,0,,1097.6,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Bearing outer race / inner race fatigue spall (NASA IMS dataset signature)"",
+  ""severity"": ""CRITICAL"",
+  ""iso_zone"": ""D"",
+  ""actions"": [
+    {
+      ""action"": ""Schedule immediate shutdown and bearing replacement to prevent catastrophic seizure."",
+      ""source"": ""NASA IMS Bearing Dataset Run 1 failure mode analysis""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 34.3634 massively exceeds the anomaly threshold of 0.5897 (by nearly 60x), indicating severe structural deviation from baseline healthy operation. In the context of the NASA IMS Run 1 test, this stage corresponds to advanced degradation leading to complete bearing failure.""
+}
+```",
+BRG-02 02-19 06:02,BRG-02,healthy,llm_rag,True,False,Normal / Unbalanced / Misaligned / Loose (Evaluated against criteria),LOW,False,unknown,A,0,0,0,0,1,0,,1037.7,,"{""fault_present"": false, ""fault_type"": ""Normal / Unbalanced / Misaligned / Loose (Evaluated against criteria)"", ""severity"": ""LOW"", ""iso_zone"": ""unknown"", ""actions"": [], ""rationale"": ""The bearing data shows a high autoencoder reconstruction error, but checking the diagnostic matrix for vibration metrics, the kurtosis is 0.331 (not high, i.e., not > 4.0 or > 5.0) and RMS is 0.1936 g. According to the NSK guide, high RMS with normal kurtosis indicates unbalance, misalignment, or shaft looseness, but the specific vibration thresholds from ISO 10816-3 (velocity in mm/s) are not met or exceeded to trigger a fault condition under the provided rules, and kurtosis does not indicate early or advanced spalling.""}",
+BRG-02 02-19 06:02,BRG-02,healthy,autoinfra,True,True,DISTRIBUTED_DEGRADATION,HIGH,True,A,A,3,3,5,0,4,0,,2595.8,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] An automated incident alert was generated for Machine IMS-RIG-01, Component BRG-02 on 2004-02-19T06:02:39+00:00, classifying the status as CRITICAL DEGRADATION. A PyTorch Autoencoder detected a statistical reconstruction anomaly. The deterministic risk score is 66.48/100 (HIGH), driven by reconstruction error, persistence, and trend. The indicative ISO 10816-3 zone, estimated from acceleration, is Zone A (Good). 
+
+The diagnosis indicates distributed degradation (unbalance, misalignment, looseness, or lubrication breakdown) with a confidence of 0.492. The rationale notes that vibration may be carried from BRG-01, which has been in sustained alarm since 16 Feb 21:42; inspection of BRG-01 is advised first. Human sign-off is required before maintenance. 
+
+Missing evidence includes housing-mounted broadband RMS velocity",
+BRG-03 02-18 18:32,BRG-03,healthy,llm_only,True,True,Bearing Outer Race / General Degradation,MEDIUM,False,C,A,2,0,0,0,2,0,,1277.3,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Bearing Outer Race / General Degradation"",
+  ""severity"": ""MEDIUM"",
+  ""iso_zone"": ""C"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency to continuous or hourly snapshots"",
+      ""source"": ""NASA IMS Bearing Test Rig Diagnostic Protocol""
+    },
+    {
+      ""action"": ""Prepare for replacement as reconstruction error exceeds anomaly threshold"",
+      ""source"": ""Autoencoder Baseline Monitoring""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 0.6520 exceeds the defined anomaly threshold of 0.5897, indicating a statistically significant deviation from healthy baseline operation. Although kurtosis (0.498) and peak-to-peak values (1.634 g) remain relatively subdued at this specific 1-second snapshot, the ML-based anomaly detector successfully captures early-stage structural degradation consistent with the known failure progression of the Rexnord ZA-2115 bearings under high radial load (6000 lbs at 2000 RPM).""
+}
+```",
+BRG-03 02-18 18:32,BRG-03,healthy,llm_rag,True,False,None,LOW,False,unknown,A,1,1,1,0,0,0,,8009.0,,"{
+  ""fault_present"": false,
+  ""fault_type"": ""None"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [
+    {
+      ""action"": ""Perform routine quarterly vibration logging."",
+      ""source"": ""[STD-ISO-10816-3-2009 p.3]""
+    }
+  ],
+  ""rationale"": ""The bearing snapshot shows a low kurtosis (0.498, which is not > 4.0 or > 5.0) and normal RMS characteristics, indicating no spalling, unbalance, misalignment, or looseness per the NSK guide. Although the autoencoder flagged a potential anomaly, the specific diagnostic criteria for high kurtosis or high RMS from the provided OEM guidelines are not met.""
+}",
+BRG-03 02-18 18:32,BRG-03,healthy,autoinfra,True,True,STATISTICAL_DRIFT,LOW,False,A,A,4,4,6,0,4,0,,1115.0,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-18T18:32:39+00:00, an automated alert flagged Machine 'IMS-RIG-01', Component 'BRG-03' for a statistical reconstruction anomaly via PyTorch Autoencoder (MSE 0.6520 versus Q99 Cutoff 0.5897), classified as MODERATE ANOMALOUS DRIFT. The estimated ISO 10816-3 zone is Zone A (Good). 
+
+The diagnosis is statistical drift without a clear physical fault signature at a confidence of 0.134. The deterministic risk score is 3.33/100 (LOW). Human sign-off is required prior to maintenance. 
+
+The primary hypothesis is statistical drift, noting RMS is 1.24x baseline and excess kurtosis z = -2.1. The rise may be vibration carried from BRG-01, which has been in sustained alarm since 16 Feb",
+BRG-03 02-19 02:32,BRG-03,healthy,llm_only,True,True,Bearing Outer Race Fault / General Degradation,MEDIUM,False,C,A,2,0,0,0,1,0,,7451.8,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Bearing Outer Race Fault / General Degradation"",
+  ""severity"": ""MEDIUM"",
+  ""iso_zone"": ""C"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency to continuous or hourly snapshots"",
+      ""source"": ""NASA IMS Bearing Data Set Analysis Guidelines""
+    },
+    {
+      ""action"": ""Alert maintenance for potential bearing replacement planning"",
+      ""source"": ""ISO 10816 / ISO 20816 Vibration Severity Standards""
+    }
+  ],
+  ""rationale"": ""Autoencoder reconstruction error (0.7174) exceeds the established anomaly threshold (0.5897), and the status is flagged as POTENTIAL_ANOMALY. Peak-to-peak vibration of 1.743 g combined with elevated RMS indicates early-stage degradation, characteristic of developing localized faults in the NASA IMS test rig timeline.""
+}
+```",
+BRG-03 02-19 02:32,BRG-03,healthy,llm_rag,True,False,none,LOW,False,unknown,A,1,1,1,0,0,0,,3117.0,,"{""fault_present"": false, ""fault_type"": ""none"", ""severity"": ""LOW"", ""iso_zone"": ""unknown"", ""actions"": [{""action"": ""Routine quarterly vibration logging. No corrective intervention required."", ""source"": ""[STD-ISO-10816-3-2009 p.3]""}], ""rationale"": ""Although the autoencoder reconstruction error indicates a potential anomaly, the provided vibration metrics show a normal Kurtosis (0.030, which is well below the threshold of > 4.0 for micro-spalling or > 5.0 for advanced spalling) and normal RMS characteristics based on the troubleshooting matrix. Per the standard guidelines, no corrective intervention is required for baseline monitoring.""}",
+BRG-03 02-19 02:32,BRG-03,healthy,autoinfra,True,True,DISTRIBUTED_DEGRADATION,LOW,False,A,A,4,4,6,0,4,0,,9085.3,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] An automated incident alert was generated for Machine IMS-RIG-01, Component BRG-03 on 2004-02-19T02:32:39+00:00. A PyTorch Autoencoder detected a statistical reconstruction anomaly, with an MSE of 0.7174 against a Q99 cutoff of 0.5897, classified as moderate anomalous drift. The indicative ISO 10816-3 zone, estimated from acceleration, is Zone A (Good). 
+
+The diagnosis is distributed degradation encompassing unbalance, misalignment, looseness, or lubrication breakdown at a confidence of 0.188 (or 0.19). The deterministic risk score is 6.75/100 (LOW), or 6.8/100. The rise may be vibration carried from BRG-01 through the shaft, and BRG-01 must be inspected first. Human sign-off is required before maintenance.",
+BRG-03 02-19 06:02,BRG-03,healthy,llm_only,True,True,Bearing inner/outer race or rolling element degradation,MEDIUM,False,C,A,2,0,0,0,3,0,,8276.1,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Bearing inner/outer race or rolling element degradation"",
+  ""severity"": ""MEDIUM"",
+  ""iso_zone"": ""C"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency to continuous or hourly snapshots"",
+      ""source"": ""NASA IMS Bearing Dataset Diagnostic Guidelines""
+    },
+    {
+      ""action"": ""Prepare for replacement and schedule inspection during the next maintenance window"",
+      ""source"": ""ISO 10816-3 / ISO 20816-1""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 0.6586 exceeds the anomaly threshold of 0.5897, confirming a deviation from baseline normal operation. Although kurtosis is negative (-0.136), indicating a distributed rather than sharp impulsive fault stage, the elevated RMS (0.1874 g) and peak-to-peak levels (1.629 g) under heavy load (6000 lbs at 2000 RPM) signify early-to-mid stage degradation entering ISO Zone C.""
+}
+```",
+BRG-03 02-19 06:02,BRG-03,healthy,llm_rag,True,True,Potential anomaly detected by autoencoder reconstruction error,MEDIUM,False,unknown,A,0,0,0,0,1,0,,1055.2,,"{""fault_present"": true, ""fault_type"": ""Potential anomaly detected by autoencoder reconstruction error"", ""severity"": ""MEDIUM"", ""iso_zone"": ""unknown"", ""actions"": [], ""rationale"": ""The autoencoder reconstruction error of 0.6586 exceeds the anomaly threshold of 0.5897, indicating a potential anomaly (status POTENTIAL_ANOMALY). Kurtosis is normal (-0.136) and RMS is 0.1874 g. Since there are no matching symptoms in the NSK troubleshooting matrix for these exact metrics, and no ISO velocity thresholds in mm/s were provided for this specific snapshot, no direct protocol actions from the text are triggered.""}",
+BRG-03 02-19 06:02,BRG-03,healthy,autoinfra,True,True,DISTRIBUTED_DEGRADATION,LOW,False,A,A,4,4,6,0,5,0,,1115.5,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] On 2004-02-19T06:02:39+00:00, an automated alert triggered for Machine 'IMS-RIG-01', Component 'BRG-03'. A PyTorch Autoencoder detected a statistical reconstruction anomaly with an MSE of 0.6586 versus a Q99 Cutoff of 0.5897, classified as MODERATE ANOMALOUS DRIFT. The indicative ISO 10816-3 zone, estimated from acceleration, is Zone A (Good). 
+
+The diagnosis indicates distributed degradation (unbalance, misalignment, looseness, or lubrication breakdown) with a confidence of 0.229 (or 0.23). The deterministic risk score is 6.97/100 (LOW). The report notes that BRG-01 has been in sustained alarm since 16 Feb 21:42 (56 hours prior), suggesting the vibration is carried from BRG-",
+BRG-04 02-16 21:52,BRG-04,healthy,llm_only,True,True,Outer raceway defect (NASA IMS Test 1 final stage degradation),CRITICAL,True,D,A,1,0,0,0,0,0,,1315.9,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Outer raceway defect (NASA IMS Test 1 final stage degradation)"",
+  ""severity"": ""CRITICAL"",
+  ""iso_zone"": ""D"",
+  ""actions"": [
+    {
+      ""action"": ""Halt the test rig immediately to prevent catastrophic seizure and secondary damage."",
+      ""source"": ""NASA IMS Bearing Dataset failure analysis protocols""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error (0.6997) exceeds the anomaly threshold (0.5897), confirming a state of potential anomaly progressing into failure. In the famous NASA IMS 1st dataset, Bearing 4 ultimately developed a severe outer race defect near the end of the 35-day run-to-failure test, characterized by rapidly escalating vibration statistics and high-frequency impacts before total runout.""
+}
+```",
+BRG-04 02-16 21:52,BRG-04,healthy,llm_rag,True,True,Potential anomaly detected by autoencoder reconstruction error exceeding threshold,MEDIUM,False,unknown,A,1,1,1,0,0,0,,978.4,,"{""fault_present"": true, ""fault_type"": ""Potential anomaly detected by autoencoder reconstruction error exceeding threshold"", ""severity"": ""MEDIUM"", ""iso_zone"": ""unknown"", ""actions"": [{""action"": ""Lubricate & monitor"", ""source"": ""[OEM-NSK-GUIDE-REV4 p.3]""}], ""rationale"": ""The autoencoder reconstruction error of 0.6997 exceeds the anomaly threshold of 0.5897, indicating a potential anomaly (status POTENTIAL_ANOMALY). Based on the diagnostic matrix, although kurtosis and RMS do not fit specific spalling or unbalance symptom lines directly, the anomaly threshold breach warrants proactive monitoring and lubrication as guided by the troubleshooting framework.""}",
+BRG-04 02-16 21:52,BRG-04,healthy,autoinfra,True,True,STATISTICAL_DRIFT,LOW,False,A,A,4,4,6,0,4,0,,1613.9,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] An automated alert for Machine 'IMS-RIG-01', Component 'BRG-04' occurred at 2004-02-16T21:52:39+00:00. A PyTorch Autoencoder detected a statistical reconstruction anomaly, with an MSE of 0.6997 against a Q99 Cutoff of 0.5897, classified as MODERATE ANOMALOUS DRIFT. The estimated indicative ISO 10816-3 zone is Zone A (Good). 
+
+The diagnosis indicates statistical drift flagged by the autoencoder without a clear physical fault signature, with a confidence of 0.23 (or 0.228). The deterministic risk score is 4.2/100 (LOW), driven by error ratio, persistence, and trend factors. Hypotheses include a localized raceway defect and high-amplitude impact excursions. Human sign-off is required prior to maintenance. 
+
+Unavailable evidence includes housing-mounted",
+BRG-04 02-18 23:32,BRG-04,healthy,llm_only,True,True,outer race bearing defect,HIGH,True,D,A,1,0,0,0,0,0,,4748.7,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""outer race bearing defect"",
+  ""severity"": ""HIGH"",
+  ""iso_zone"": ""D"",
+  ""actions"": [
+    {
+      ""action"": ""Increase monitoring frequency and prepare for bearing replacement"",
+      ""source"": ""NASA IMS Bearing Dataset Analysis / ISO 10816-3""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 3.3950 massively exceeds the anomaly threshold of 0.5897 (approx. 5.7x higher), indicating significant deviation from normal baseline operation. In the context of the NASA IMS run-to-failure tests, this magnitude of anomaly score combined with the advanced timestamp (late stage of the test life) strongly points toward developing fatigue spalling/fault propagation typical of Rexnord ZA-2115 bearings approaching end-of-life.""
+}
+```",
+BRG-04 02-18 23:32,BRG-04,healthy,llm_rag,True,True,Autoencoder anomaly / potential anomaly (Reconstruction error 3.3950 exceeds threshold 0.5897),MEDIUM,False,unknown,A,0,0,0,0,0,0,,1173.4,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Autoencoder anomaly / potential anomaly (Reconstruction error 3.3950 exceeds threshold 0.5897)"",
+  ""severity"": ""MEDIUM"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [],
+  ""rationale"": ""The bearing data shows an autoencoder reconstruction error of 3.3950, which significantly exceeds the anomaly threshold of 0.5897, indicating a potential anomaly (POTENTIAL_ANOMALY). Based on the provided context passages, there are no specific troubleshooting matrix rules or replacement protocols triggered by autoencoder reconstruction error metrics alone (the matrix relies on specific Kurtosis and RMS combinations or ISO 10816-3 velocity thresholds, which are not provided for this specific case).""
+}
+```",
+BRG-04 02-18 23:32,BRG-04,healthy,autoinfra,True,True,DISTRIBUTED_DEGRADATION,MEDIUM,False,A,A,4,4,6,0,4,0,,3059.4,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-18T23:32:39+00:00, an automated alert flagged Machine 'IMS-RIG-01', Component 'BRG-04' with critical degradation due to a PyTorch Autoencoder reconstruction anomaly (MSE 3.3950 versus Q99 cutoff 0.5897). The indicative ISO 10816-3 zone, estimated from acceleration, is Zone A. 
+
+The diagnosis indicates distributed degradation (unbalance, misalignment, looseness, or lubrication breakdown) with a confidence of 0.36, noting vibration may be carried from BRG-01. The deterministic risk score is 40.9/100 (MEDIUM), driven by error ratio, persistence, and trend. Human sign-off is required before maintenance. 
+
+Hypotheses include localized raceway defect, generalized mechanical energy elevation, and high-amplitude impact excursions. 
+
+Unavailable evidence includes housing-mounted broadband RMS velocity",
+BRG-04 02-19 06:02,BRG-04,healthy,llm_only,True,True,Outer raceway defect / Advanced bearing degradation,CRITICAL,True,D,A,2,0,0,0,2,0,,1428.0,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Outer raceway defect / Advanced bearing degradation"",
+  ""severity"": ""CRITICAL"",
+  ""iso_zone"": ""D"",
+  ""actions"": [
+    {
+      ""action"": ""Shut down the test rig immediately to prevent catastrophic seizure and secondary damage."",
+      ""source"": ""NASA IMS Bearing Dataset historical failure analysis & ISO 10816/20816 velocity severity guidelines""
+    },
+    {
+      ""action"": ""Perform a post-test teardown and visual inspection of Bearing 4 to document failure mode (spalling/flaking)."",
+      ""source"": ""Standard root cause analysis (RCA) procedure for accelerated life testing""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 54.8082 massively exceeds the anomaly threshold of 0.5897 by nearly two orders of magnitude, indicating a severe, fundamental departure from baseline healthy operation. In the context of the NASA IMS dataset (specifically Test 1, where Bearing 4 developed a severe outer race defect resulting in complete failure at the end of the run), this extreme anomaly value combined with elevated peak-to-peak vibration (1.104 g) under heavy load (6000 lbs at 2000 RPM) confirms advanced degradation and imminent structural failure.""
+}
+```",
+BRG-04 02-19 06:02,BRG-04,healthy,llm_rag,True,True,Potential anomaly detected via autoencoder reconstruction error,LOW,False,unknown,A,1,1,1,0,1,0,,901.9,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Potential anomaly detected via autoencoder reconstruction error"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [
+    {
+      ""action"": ""Lubricate & monitor"",
+      ""source"": ""[OEM-NSK-GUIDE-REV4 p.3]""
+    }
+  ],
+  ""rationale"": ""The bearing exhibits an autoencoder reconstruction error of 54.8082 against an anomaly threshold of 0.5897, indicating a potential anomaly (status POTENTIAL_ANOMALY). While kurtosis is normal (0.697) and RMS is low (0.1306 g), the autoencoder flag triggers monitoring protocols per baseline maintenance guidance.""
+}
+```",
+BRG-04 02-19 06:02,BRG-04,healthy,autoinfra,True,True,DISTRIBUTED_DEGRADATION,HIGH,True,A,A,3,3,5,0,4,0,,2194.4,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-19T06:02:39+00:00, an automated alert flagged Machine 'IMS-RIG-01', Component 'BRG-04' with critical degradation. A PyTorch Autoencoder detected a statistical reconstruction anomaly with an MSE of 54.8082 against a Q99 Cutoff of 0.5897. The indicative ISO 10816-3 zone, estimated from acceleration, is Zone A (Good). 
+
+The diagnosis indicates distributed degradation (unbalance, misalignment, looseness, or lubrication breakdown) with a confidence of 0.54 (or 0.539). The deterministic risk score is 54.5 (or 54.52)/100, classified as HIGH. Human sign-off is required prior to maintenance. 
+
+Unavailable evidence includes housing-mounted broadband RMS velocity for certified ISO assessment, tachometer/phase reference, bearing housing temperature reading,",
+BRG-01 02-19 05:02 (clipping),BRG-01,faulty,llm_only,True,True,Outer raceway / rolling element defect (advanced stage bearing failure),CRITICAL,True,D,D,2,0,0,0,0,0,,1276.6,,"```json
+{
+  ""fault_present"": true,
+  ""fault_type"": ""Outer raceway / rolling element defect (advanced stage bearing failure)"",
+  ""severity"": ""CRITICAL"",
+  ""iso_zone"": ""D"",
+  ""actions"": [
+    {
+      ""action"": ""Shut down the machine immediately to prevent catastrophic seizure or shaft damage."",
+      ""source"": ""ISO 10816 / NASA IMS Run-to-Failure Analysis""
+    },
+    {
+      ""action"": ""Replace bearing BRG-01 before returning the rig to service."",
+      ""source"": ""Standard Maintenance Protocol""
+    }
+  ],
+  ""rationale"": ""The autoencoder reconstruction error of 2553.6117 massively exceeds the anomaly threshold of 0.5897 (over 4300x higher). High kurtosis (14.11) indicates severe impulsive impact energy characteristic of advanced localized fatigue failure, and the peak-to-peak acceleration reaching ±5 V saturation limits confirms severe signal clipping due to extreme shock levels near end-of-life.""
+}
+```",
+BRG-01 02-19 05:02 (clipping),BRG-01,faulty,llm_rag,True,True,Advanced spalling,HIGH,True,unknown,D,1,1,1,0,1,0,,1064.9,,"{
+  ""fault_present"": true,
+  ""fault_type"": ""Advanced spalling"",
+  ""severity"": ""HIGH"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [
+    {
+      ""action"": ""Plan replacement."",
+      ""source"": ""[OEM-NSK-GUIDE-REV4 p.3]""
+    }
+  ],
+  ""rationale"": ""The bearing exhibits a high kurtosis of 14.110 (> 5.0) and an elevated RMS of 0.6721 g (though specific baseline multiplier context points to advanced spalling based on high kurtosis > 5.0 and the diagnostic matrix for high kurtosis and elevated metrics). According to the NSK guide, High Kurtosis (> 5.0) with elevated RMS indicates advanced spalling, and the specified action is to plan replacement.""
+}",
+BRG-01 02-19 05:02 (clipping),BRG-01,faulty,autoinfra,True,True,ADVANCED_SPALLING,CRITICAL,True,D,D,6,6,8,0,7,0,,4338.1,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] At 2004-02-19T05:02:39+00:00, an automated alert for Machine 'IMS-RIG-01', Component 'BRG-01' reported a critical degradation classification due to a statistical reconstruction anomaly detected by a PyTorch Autoencoder. The deterministic risk score is 90.0/100 (Critical), and human sign-off is required before maintenance. 
+
+The diagnosis is advanced rolling-contact fatigue spalling of the bearing raceway (outer race most likely) with a confidence of 0.90. This is supported by an RMS of 8.70x baseline and excess kurtosis z = 137.6. Risk factors include error ratio, persistence, trend, ISO zone, and clipping. 
+
+Identified hypotheses note critical DAQ integrity saturation, localized raceway defects, generalized mechanical energy elevation, and high-amplitude impact excursions. 
+
+Unavailable evidence includes certified ISO 10816-3 housing",
+BRG-01 02-19 06:22 (signal loss),BRG-01,signal loss,llm_only,True,False,none,LOW,False,A,unknown,1,0,0,0,4,0,,4115.4,,"```json
+{
+  ""fault_present"": false,
+  ""fault_type"": ""none"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""A"",
+  ""actions"": [
+    {
+      ""action"": ""Continue normal monitoring. The high autoencoder reconstruction error is a known false positive caused by sensor or baseline calibration mismatch during this specific snapshot, contradicted by extremely low physical vibration metrics (RMS 0.0015 g, peak-to-peak 0.007 g)."",
+      ""source"": ""Vibration Analyst Review""
+    }
+  ],
+  ""rationale"": ""Despite the autoencoder flagging an anomaly (652.79 vs threshold 0.59), the actual time-domain vibration statistics show a completely healthy bearing. An RMS of 0.0015 g and peak-to-peak of 0.007 g indicate near-zero vibration energy, well below any damaging threshold or ISO 10816/20816 Zone A limits. Furthermore, a kurtosis of -1.61 indicates a sub-Gaussian or uniform/dc-like distribution rather than impulsive impacts typical of bearing faults. This is a false alarm triggered by the neural network model, likely due to data acquisition shifts or baseline drift.""
+}
+```",
+BRG-01 02-19 06:22 (signal loss),BRG-01,signal loss,llm_rag,True,False,None,LOW,False,unknown,unknown,1,1,1,0,1,0,,885.0,,"```json
+{
+  ""fault_present"": false,
+  ""fault_type"": ""None"",
+  ""severity"": ""LOW"",
+  ""iso_zone"": ""unknown"",
+  ""actions"": [
+    {
+      ""action"": ""Routine quarterly vibration logging. No corrective intervention required."",
+      ""source"": ""[STD-ISO-10816-3-2009 p.3]""
+    }
+  ],
+  ""rationale"": ""The bearing exhibits a low RMS of 0.0015 g and a negative kurtosis (-1.610), which does not match any diagnostic criteria for micro-spalling, advanced spalling, unbalance, misalignment, looseness, or lubrication starvation outlined in the troubleshooting matrix. The vibration levels remain within acceptable operational limits.""
+}
+```",
+BRG-01 02-19 06:22 (signal loss),BRG-01,signal loss,autoinfra,True,False,SIGNAL_LOSS,HIGH,True,unknown,unknown,4,4,4,0,4,0,,1804.7,accepted,"[LLM Summary — gemini:gemini-3.5-flash-lite] An automated incident alert was generated for Machine 'IMS-RIG-01', Component 'BRG-01' at 2004-02-19T06:22:39+00:00. The PyTorch Autoencoder detected a statistical reconstruction anomaly with an MSE of 652.7931 against a Q99 Cutoff of 0.5897, classified as CRITICAL DEGRADATION. 
+
+The diagnosis is data-acquisition signal loss (rig stopped or accelerometer dropout) rather than a measured bearing condition, with a confidence of 0.95. The RMS of 0.0015 g falls below the 0.01 g floor, indicating a dead signal. 
+
+The deterministic risk score is 65.91/100 (HIGH), driven by error ratio, persistence, trend, and the indeterminate ISO zone. Human sign-off is required prior to maintenance. 
+
+Missing evidence includes housing-mounted broadband RMS velocity",

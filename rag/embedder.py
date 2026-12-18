@@ -130,8 +130,9 @@ class DenseEmbedder:
         return self._fallback_embed(texts)
 
     def embed_chunks(self, chunks: List[Dict[str, Any]]) -> np.ndarray:
-        """Embeds document chunks using their 'content' field."""
-        texts = [chunk["content"] for chunk in chunks]
+        """Embeds document chunks. Uses 'embed_text' (document title + section path + content, so a
+        passage carries its context) when the chunker provides it, else 'content'."""
+        texts = [chunk.get("embed_text") or chunk["content"] for chunk in chunks]
         return self.embed_texts(texts)
 
     def embed_query(self, query: str) -> np.ndarray:

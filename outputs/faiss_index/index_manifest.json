@@ -1,8 +1,8 @@
 {
   "embedding_engine": "hashed-projection-fallback",
   "dimension": 384,
-  "total_chunks": 23,
-  "chunk_size": 500,
+  "total_chunks": 398,
+  "chunk_size": 1000,
   "overlap": 100,
   "vector_engine": "faiss"
 }

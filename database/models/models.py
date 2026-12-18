@@ -98,6 +98,8 @@ class MaintenanceRecord(Base):
     description: Mapped[str | None] = mapped_column(Text)
     performed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # migration f4a9c2d71e08: the signed-in user who recorded it (NULL for records made before authentication)
+    performed_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="SET NULL"))
 
 
 class TechnicalDocument(Base):
@@ -108,6 +110,16 @@ class TechnicalDocument(Base):
     document_code: Mapped[str | None] = mapped_column(String(100), unique=True)
     file_path: Mapped[str | None] = mapped_column(Text)
     uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Source and provenance (migration e2b8d4a61c35); filled from data/manuals/source_registry.json
+    source_type: Mapped[str | None] = mapped_column(String(40))
+    source_name: Mapped[str | None] = mapped_column(String(255))
+    document_type: Mapped[str | None] = mapped_column(String(80))
+    document_url: Mapped[str | None] = mapped_column(Text)
+    publication_date: Mapped[str | None] = mapped_column(String(32))
+    verification_status: Mapped[str | None] = mapped_column(Text)
+    equipment_type: Mapped[str | None] = mapped_column(String(120))
+    bearing_type: Mapped[str | None] = mapped_column(String(160))
+    provenance: Mapped[dict | None] = mapped_column(JSONB)
 
 
 class DocumentChunk(Base):
@@ -119,6 +131,9 @@ class DocumentChunk(Base):
     page_number: Mapped[int | None] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # migration e2b8d4a61c35: last page of the chunk, and its retrieval metadata (topic, faults, status)
+    page_end: Mapped[int | None] = mapped_column(Integer)
+    chunk_metadata: Mapped[dict | None] = mapped_column(JSONB)
 
 
 class IngestBatch(Base):
@@ -168,3 +183,80 @@ class Notification(Base):
     dedupe_key: Mapped[str] = mapped_column(String(255), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class IncidentReport(Base):
+    """A generated incident report, stored as generated (added in migration c7e3b5a90f12)."""
+    __tablename__ = "incident_reports"
+
+    report_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    machine_id: Mapped[str] = mapped_column(String(100), ForeignKey("machines.machine_id"), nullable=False)
+    component_id: Mapped[str] = mapped_column(String(100), ForeignKey("components.component_id"), nullable=False)
+    event_timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    fault_code: Mapped[str | None] = mapped_column(String(60))
+    fault_hypothesis: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[float | None] = mapped_column(Float)
+    risk_score: Mapped[float | None] = mapped_column(Float)
+    risk_level: Mapped[str | None] = mapped_column(String(20))
+    iso_zone: Mapped[str | None] = mapped_column(String(30))
+    human_review_required: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    provider: Mapped[str | None] = mapped_column(String(120))
+    report: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --------------------------------------------------------------------------- authentication (migration f4a9c2d71e08)
+USER_ROLES = ("ADMIN", "ENGINEER", "TECHNICIAN")
+
+
+class User(Base):
+    """An application account. Passwords are stored only as Argon2id hashes (auth/security.py)."""
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('ADMIN', 'ENGINEER', 'TECHNICIAN')", name="ck_users_role"),
+        CheckConstraint("email = lower(email)", name="ck_users_email_lower"),
+        UniqueConstraint("email", name="uq_users_email"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    full_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    email: Mapped[str] = mapped_column(String(254), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    # Bumped on deactivation, role change and password change: every token issued before is rejected.
+    token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+
+class UserAssetAssignment(Base):
+    """Which bearings (components) a technician is assigned to."""
+    __tablename__ = "user_asset_assignments"
+    __table_args__ = (UniqueConstraint("user_id", "component_id", name="uq_user_asset"),)
+
+    assignment_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    component_id: Mapped[str] = mapped_column(String(100), ForeignKey("components.component_id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class RevokedToken(Base):
+    """Logged-out tokens (by JWT id) until they would have expired anyway."""
+    __tablename__ = "revoked_tokens"
+
+    jti: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class AppSetting(Base):
+    """Application-level settings an administrator can change (key/value)."""
+    __tablename__ = "app_settings"
+
+    key: Mapped[str] = mapped_column(String(100), primary_key=True)
+    value: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(UUID(as_uuid=True), ForeignKey("users.user_id", ondelete="SET NULL"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)

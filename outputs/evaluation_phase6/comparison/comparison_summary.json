@@ -4,7 +4,7 @@
     {
       "variant": "A template (no RAG)",
       "reports": 14,
-      "latency_ms_median": 0.018,
+      "latency_ms_median": 0.025,
       "actionable_items_mean": 1.0,
       "groundedness_items_mean": 0.0,
       "document_citations_mean": 0.0,
@@ -20,9 +20,9 @@
     {
       "variant": "B RAG",
       "reports": 14,
-      "latency_ms_median": 1.652,
-      "actionable_items_mean": 4.571,
-      "groundedness_items_mean": 1.0,
+      "latency_ms_median": 24.619,
+      "actionable_items_mean": 3.786,
+      "groundedness_items_mean": 0.893,
       "document_citations_mean": 0.0,
       "ungrounded_unit_numbers": 0,
       "diagnosis_with_confidence": 0.0,
@@ -36,10 +36,10 @@
     {
       "variant": "C full AutoInfra",
       "reports": 14,
-      "latency_ms_median": 91.679,
-      "actionable_items_mean": 4.571,
-      "groundedness_items_mean": 1.0,
-      "document_citations_mean": 6.357,
+      "latency_ms_median": 150.332,
+      "actionable_items_mean": 3.929,
+      "groundedness_items_mean": 0.964,
+      "document_citations_mean": 5.643,
       "ungrounded_unit_numbers": 0,
       "diagnosis_with_confidence": 1.0,
       "iso_zone_from_acceleration": 1.0,
@@ -95,9 +95,9 @@
     "llm_rag": "not run: no API key"
   },
   "run": {
-    "generated_utc": "2026-12-11T20:47:02+00:00",
+    "generated_utc": "2026-12-16T19:02:44+00:00",
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1523-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.44-fc-v2641-x86_64-with-glibc2.39",
     "cpu_count": 4,
     "embedding_engine": "hashed-projection-fallback",
     "llm_keys_present": {

@@ -55,7 +55,13 @@ def scores(s: pd.DataFrame) -> Dict[str, float]:
     rec = tp / (tp + fn) if tp + fn else 0.0
     f1 = 2 * prec * rec / (prec + rec) if prec + rec else 0.0
     ctrl = s[s["bearing_id"] != FAILED]
+    # ROC-AUC of the raw reconstruction error (threshold-free ranking quality); needs both classes.
+    auc = float("nan")
+    if "reconstruction_error" in s.columns and 0 < int(y.sum()) < len(y):
+        from sklearn.metrics import roc_auc_score
+        auc = float(roc_auc_score(y, s["reconstruction_error"].astype(float)))
     return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "precision": prec, "recall": rec, "f1": f1,
+            "fnr": fn / (tp + fn) if tp + fn else 0.0, "roc_auc": auc,
             "fpr_controls": float(ctrl["is_anomaly"].mean()) if len(ctrl) else float("nan"),
             "n_positive": int((y == 1).sum()), "n_negative": int((y == 0).sum())}
 
@@ -154,7 +160,7 @@ def main() -> None:
     ax.set_title("BRG-01 reconstruction error and first persistent alarm (shared AE)"); ax.legend(fontsize=8)
     fig.tight_layout(); fig.savefig(od / "lead_time_BRG01.png", dpi=130); plt.close(fig)
 
-    print(primary[["approach", "K", "precision", "recall", "f1", "fpr_controls"]].round(3).to_string(index=False))
+    print(primary[["approach", "K", "precision", "recall", "f1", "fnr", "roc_auc", "fpr_controls"]].round(3).to_string(index=False))
     print(lt[["approach", "bearing_id", "persistence_windows", "first_persistent_alarm", "lead_time_to_end_h",
               "lead_time_to_first_clipping_h"]].to_string(index=False))
 
